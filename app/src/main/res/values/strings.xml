@@ -98,4 +98,12 @@
     <string name="notif_channel_reminder_name">Daily Sync Reminders</string>
     <string name="notif_channel_reminder_desc">Optional evening reminder if attendance has not been synced today</string>
     <string name="notif_public_reminder_body">Attendance sync reminder — unlock device to view</string>
+
+    <!-- Home Screen Schedule Widget -->
+    <string name="schedule_widget_title">Class Schedule</string>
+    <string name="schedule_widget_description">Displays today\'s classes, live &amp; next-class countdown, and per-subject attendance status.</string>
+    <string name="schedule_widget_empty">No timetable saved yet. Add classes or import a classmate\'s section JSON.</string>
+    <string name="schedule_widget_setup_cta">Set Schedule</string>
+    <string name="schedule_widget_edit">Edit</string>
+    <string name="schedule_widget_refresh_symbol">&#8635;</string>
 </resources>

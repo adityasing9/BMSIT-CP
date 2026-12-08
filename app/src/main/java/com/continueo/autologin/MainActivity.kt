@@ -20,14 +20,17 @@ import com.continueo.autologin.security.CredentialManager
 import com.continueo.autologin.ui.navigation.Screen
 import com.continueo.autologin.ui.screens.HomeScreen
 import com.continueo.autologin.ui.screens.LoginScreen
+import com.continueo.autologin.ui.screens.ScheduleScreen
 import com.continueo.autologin.ui.screens.SettingsScreen
 import com.continueo.autologin.ui.screens.SetupScreen
 import com.continueo.autologin.ui.theme.ContineoAutoLoginTheme
 import com.continueo.autologin.ui.theme.ThemeManager
+import com.continueo.autologin.widget.ScheduleWidgetProvider
 
 class MainActivity : ComponentActivity() {
 
     private var widgetLoginRequestId by mutableStateOf(0)
+    private var widgetScheduleRequestId by mutableStateOf(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -40,7 +43,8 @@ class MainActivity : ComponentActivity() {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     AppNavigation(
                         themeManager = themeManager,
-                        widgetLoginRequestId = widgetLoginRequestId
+                        widgetLoginRequestId = widgetLoginRequestId,
+                        widgetScheduleRequestId = widgetScheduleRequestId
                     )
                 }
             }
@@ -56,10 +60,17 @@ class MainActivity : ComponentActivity() {
     private fun handleWidgetIntent(intent: Intent?) {
         if (intent == null) return
         val action = intent.getStringExtra(AttendanceWidgetProvider.EXTRA_WIDGET_ACTION) ?: intent.action
-        if (action == AttendanceWidgetProvider.ACTION_WIDGET_LOGIN) {
-            widgetLoginRequestId++
-            intent.removeExtra(AttendanceWidgetProvider.EXTRA_WIDGET_ACTION)
-            intent.action = Intent.ACTION_MAIN
+        when (action) {
+            AttendanceWidgetProvider.ACTION_WIDGET_LOGIN -> {
+                widgetLoginRequestId++
+                intent.removeExtra(AttendanceWidgetProvider.EXTRA_WIDGET_ACTION)
+                intent.action = Intent.ACTION_MAIN
+            }
+            ScheduleWidgetProvider.ACTION_WIDGET_SCHEDULE -> {
+                widgetScheduleRequestId++
+                intent.removeExtra(AttendanceWidgetProvider.EXTRA_WIDGET_ACTION)
+                intent.action = Intent.ACTION_MAIN
+            }
         }
     }
 }
@@ -67,7 +78,8 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun AppNavigation(
     themeManager: ThemeManager,
-    widgetLoginRequestId: Int = 0
+    widgetLoginRequestId: Int = 0,
+    widgetScheduleRequestId: Int = 0
 ) {
     val navController = rememberNavController()
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -80,6 +92,15 @@ fun AppNavigation(
         if (widgetLoginRequestId > 0 && credentialManager.hasCredentials()) {
             navController.navigate(Screen.Login.route) {
                 popUpTo(Screen.Home.route) { inclusive = false }
+            }
+        }
+    }
+
+    LaunchedEffect(widgetScheduleRequestId) {
+        if (widgetScheduleRequestId > 0 && credentialManager.hasCredentials()) {
+            navController.navigate(Screen.Schedule.route) {
+                popUpTo(Screen.Home.route) { inclusive = false }
+                launchSingleTop = true
             }
         }
     }
@@ -116,6 +137,9 @@ fun AppNavigation(
                 onNavigateToLogin = {
                     navController.navigate(Screen.Login.route)
                 },
+                onNavigateToSchedule = {
+                    navController.navigate(Screen.Schedule.route)
+                },
                 onNavigateToSettings = {
                     navController.navigate(Screen.Settings.route)
                 },
@@ -135,10 +159,21 @@ fun AppNavigation(
             )
         }
 
+        composable(Screen.Schedule.route) {
+            ScheduleScreen(
+                onNavigateBack = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
         composable(Screen.Settings.route) {
             SettingsScreen(
                 onNavigateBack = {
                     navController.popBackStack()
+                },
+                onNavigateToSchedule = {
+                    navController.navigate(Screen.Schedule.route)
                 },
                 onNavigateToAddAccount = {
                     editingAccount = null

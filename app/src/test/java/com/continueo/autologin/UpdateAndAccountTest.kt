@@ -5,6 +5,10 @@ import com.continueo.autologin.models.AccountProfile
 import com.continueo.autologin.models.AttendanceSnapshot
 import com.continueo.autologin.models.AttendanceStatus
 import com.continueo.autologin.models.Credentials
+import com.continueo.autologin.models.ScheduleDay
+import com.continueo.autologin.models.ScheduleEntry
+import com.continueo.autologin.models.ScheduleTimelineHelper
+import com.continueo.autologin.models.SectionSchedule
 import com.continueo.autologin.models.SubjectAttendance
 import com.continueo.autologin.utils.AttendanceUiHelper
 import com.continueo.autologin.utils.FeedbackCategory
@@ -303,5 +307,115 @@ class UpdateAndAccountTest {
 
         val delayMs = AttendanceUiHelper.computeInitialDelayMillis(nowMillis, targetHour = 18, targetMinute = 0)
         assertTrue(delayMs in 60_000L..86_400_000L)
+    }
+
+    @Test
+    fun testScheduleDayParsingAndTimeFormatting() {
+        assertEquals(ScheduleDay.MONDAY, ScheduleDay.fromCode("mon"))
+        assertEquals(ScheduleDay.SATURDAY, ScheduleDay.fromCode("Saturday"))
+        assertEquals(ScheduleDay.SUNDAY, ScheduleDay.fromCode("SUN"))
+        assertNull(ScheduleDay.fromCode("FUNDAY"))
+
+        assertEquals(540, ScheduleTimelineHelper.parseTime24h("09:00"))
+        assertEquals(825, ScheduleTimelineHelper.parseTime24h("13:45"))
+        assertNull(ScheduleTimelineHelper.parseTime24h("25:00"))
+        assertNull(ScheduleTimelineHelper.parseTime24h("09:65"))
+
+        assertEquals("9:00 AM", ScheduleTimelineHelper.formatTime12h(540))
+        assertEquals("1:45p", ScheduleTimelineHelper.formatCompactTime12h(825))
+    }
+
+    @Test
+    fun testScheduleTimelineResolutionAndCountdowns() {
+        val monMorning = ScheduleEntry(
+            id = "e1",
+            day = ScheduleDay.MONDAY,
+            courseCode = "BCS501",
+            subjectName = "Software Engineering",
+            room = "B-204",
+            startMinutes = 9 * 60,
+            endMinutes = 9 * 60 + 55
+        )
+        val monMid = ScheduleEntry(
+            id = "e2",
+            day = ScheduleDay.MONDAY,
+            courseCode = "BAI502",
+            subjectName = "Data Comm",
+            room = "B-204",
+            startMinutes = 11 * 60 + 5,
+            endMinutes = 12 * 60
+        )
+        val tueMorning = ScheduleEntry(
+            id = "e3",
+            day = ScheduleDay.TUESDAY,
+            courseCode = "BAI503",
+            startMinutes = 9 * 60,
+            endMinutes = 9 * 60 + 55
+        )
+        val schedule = SectionSchedule(
+            sectionLabel = "SEM 05 SEC B",
+            entries = listOf(tueMorning, monMid, monMorning)
+        )
+
+        val live = ScheduleTimelineHelper.resolveTimeline(schedule, ScheduleDay.MONDAY, nowMinutes = 9 * 60 + 20)
+        assertEquals("LIVE NOW", live.statusBadge)
+        assertEquals("e1", live.currentClass?.id)
+        assertEquals("e2", live.nextClass?.id)
+        assertFalse(live.isPreviewNextDay)
+
+        val upcoming = ScheduleTimelineHelper.resolveTimeline(schedule, ScheduleDay.MONDAY, nowMinutes = 10 * 60 + 45)
+        assertEquals("UP NEXT", upcoming.statusBadge)
+        assertNull(upcoming.currentClass)
+        assertEquals("e2", upcoming.nextClass?.id)
+
+        val done = ScheduleTimelineHelper.resolveTimeline(schedule, ScheduleDay.MONDAY, nowMinutes = 16 * 60)
+        assertEquals("DONE TODAY", done.statusBadge)
+        assertNull(done.currentClass)
+        assertEquals("e3", done.nextClass?.id)
+
+        val sunday = ScheduleTimelineHelper.resolveTimeline(schedule, ScheduleDay.SUNDAY, nowMinutes = 10 * 60)
+        assertTrue(sunday.isPreviewNextDay)
+        assertEquals(ScheduleDay.MONDAY, sunday.displayDay)
+        assertEquals("NEXT • MON", sunday.statusBadge)
+        assertEquals("e1", sunday.nextClass?.id)
+    }
+
+    @Test
+    fun testScheduleAttendanceMatching() {
+        val snapshot = AttendanceSnapshot(
+            accountId = "acc-1",
+            accountName = "Aaditya",
+            overallPercentage = null,
+            subjects = listOf(
+                SubjectAttendance("BCS501", 88),
+                SubjectAttendance("BAI502", 79)
+            ),
+            updatedAtMillis = 123456L
+        )
+        val matchedCode = ScheduleEntry(
+            id = "c1",
+            day = ScheduleDay.MONDAY,
+            courseCode = "BCS501",
+            startMinutes = 540,
+            endMinutes = 595
+        )
+        val matchedPrefix = ScheduleEntry(
+            id = "c2",
+            day = ScheduleDay.MONDAY,
+            courseCode = "BAI502 - Lab",
+            startMinutes = 600,
+            endMinutes = 655
+        )
+        val unmatched = ScheduleEntry(
+            id = "c3",
+            day = ScheduleDay.MONDAY,
+            courseCode = "BRMK507",
+            startMinutes = 700,
+            endMinutes = 755
+        )
+
+        assertEquals(88, ScheduleTimelineHelper.attendanceForClass(matchedCode, snapshot)?.clampedPercentage)
+        assertEquals(79, ScheduleTimelineHelper.attendanceForClass(matchedPrefix, snapshot)?.clampedPercentage)
+        assertNull(ScheduleTimelineHelper.attendanceForClass(unmatched, snapshot))
     }
 }

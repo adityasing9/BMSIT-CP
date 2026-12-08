@@ -8,6 +8,7 @@ import com.continueo.autologin.models.AccountProfile
 import com.continueo.autologin.models.Credentials
 import com.continueo.autologin.notifications.AttendanceNotificationManager
 import com.continueo.autologin.widget.AttendanceWidgetProvider
+import com.continueo.autologin.widget.ScheduleWidgetProvider
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
@@ -88,6 +89,7 @@ class CredentialManager(context: Context) {
             .putString(KEY_ID_CARD, account.credentials.idCardNumber)
             .apply()
         AttendanceWidgetProvider.refreshAllWidgets(appContext)
+        ScheduleWidgetProvider.refreshAllWidgets(appContext)
     }
 
     fun saveAccount(account: AccountProfile) {
@@ -115,6 +117,7 @@ class CredentialManager(context: Context) {
 
         editor.apply()
         AttendanceWidgetProvider.refreshAllWidgets(appContext)
+        ScheduleWidgetProvider.refreshAllWidgets(appContext)
     }
 
     fun deleteAccount(accountId: String) {
@@ -147,7 +150,9 @@ class CredentialManager(context: Context) {
         }
         editor.apply()
         AttendanceSnapshotStore(appContext).deleteSnapshot(accountId)
+        ScheduleStore(appContext).deleteSchedule(accountId)
         AttendanceWidgetProvider.refreshAllWidgets(appContext)
+        ScheduleWidgetProvider.refreshAllWidgets(appContext)
     }
 
     /**
@@ -194,8 +199,10 @@ class CredentialManager(context: Context) {
         sharedPreferences.edit().clear().apply()
         setDesktopMode(desktopMode)
         AttendanceSnapshotStore(appContext).clearAll()
+        ScheduleStore(appContext).clearAll()
         AttendanceNotificationManager.cancelAttendanceNotification(appContext)
         AttendanceWidgetProvider.refreshAllWidgets(appContext)
+        ScheduleWidgetProvider.refreshAllWidgets(appContext)
     }
 
     fun hasCredentials(): Boolean {

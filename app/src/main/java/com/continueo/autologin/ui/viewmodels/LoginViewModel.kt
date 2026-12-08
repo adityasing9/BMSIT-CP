@@ -6,6 +6,7 @@ import com.continueo.autologin.models.AttendanceSnapshot
 import com.continueo.autologin.notifications.AttendanceNotificationManager
 import com.continueo.autologin.security.AttendanceSnapshotStore
 import com.continueo.autologin.widget.AttendanceWidgetProvider
+import com.continueo.autologin.widget.ScheduleWidgetProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -173,6 +174,7 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
                 if (snapshot != null && snapshot.hasData) {
                     snapshotStore.saveSnapshot(snapshot)
                     AttendanceWidgetProvider.refreshAllWidgets(getApplication())
+                    ScheduleWidgetProvider.refreshAllWidgets(getApplication())
                     snapshot
                 } else {
                     null

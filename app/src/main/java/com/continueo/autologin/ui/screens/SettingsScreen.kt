@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Widgets
@@ -64,6 +65,7 @@ import com.continueo.autologin.ui.theme.ColorAccent
 import com.continueo.autologin.ui.theme.ThemeManager
 import com.continueo.autologin.utils.ShareUtils
 import com.continueo.autologin.widget.AttendanceWidgetProvider
+import com.continueo.autologin.widget.ScheduleWidgetProvider
 import com.continueo.autologin.utils.UpdateInfo
 import com.continueo.autologin.utils.UpdateManager
 import kotlinx.coroutines.launch
@@ -72,6 +74,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun SettingsScreen(
     onNavigateBack: () -> Unit,
+    onNavigateToSchedule: () -> Unit,
     onNavigateToAddAccount: () -> Unit,
     onNavigateToEditAccount: (AccountProfile) -> Unit,
     onCredentialsCleared: () -> Unit,
@@ -638,11 +641,31 @@ fun SettingsScreen(
 
             // Home Screen Widget Section
             Text(
-                text = "Home Screen Widget",
+                text = "Home Screen Widgets & Schedule",
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(start = 16.dp, top = 24.dp, bottom = 8.dp)
             )
+
+            ListItem(
+                headlineContent = { Text("Class Schedule & Timetable") },
+                supportingContent = { Text("Manage Mon–Sat classes, live attendance badges & shareable section JSON") },
+                leadingContent = {
+                    Icon(
+                        imageVector = Icons.Default.Schedule,
+                        contentDescription = "Class Schedule",
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                },
+                trailingContent = {
+                    FilledTonalButton(onClick = onNavigateToSchedule) {
+                        Text("Open")
+                    }
+                },
+                modifier = Modifier.clickable { onNavigateToSchedule() }
+            )
+
+            HorizontalDivider()
 
             ListItem(
                 headlineContent = { Text("Add Attendance Widget to Home") },
@@ -676,6 +699,46 @@ fun SettingsScreen(
                         Toast.makeText(
                             context,
                             "Long-press home screen > Widgets > BMSIT CP to add widget",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                }
+            )
+
+            HorizontalDivider()
+
+            ListItem(
+                headlineContent = { Text("Add Schedule Widget to Home") },
+                supportingContent = { Text("Pin today's classes, next-class countdown & live subject attendance badges") },
+                leadingContent = {
+                    Icon(
+                        imageVector = Icons.Default.Widgets,
+                        contentDescription = "Schedule Widget",
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                },
+                trailingContent = {
+                    FilledTonalButton(
+                        onClick = {
+                            val requested = ScheduleWidgetProvider.requestPinWidget(context)
+                            if (!requested) {
+                                Toast.makeText(
+                                    context,
+                                    "Long-press home screen > Widgets > BMSIT CP > Class Schedule",
+                                    Toast.LENGTH_LONG
+                                ).show()
+                            }
+                        }
+                    ) {
+                        Text("Pin")
+                    }
+                },
+                modifier = Modifier.clickable {
+                    val requested = ScheduleWidgetProvider.requestPinWidget(context)
+                    if (!requested) {
+                        Toast.makeText(
+                            context,
+                            "Long-press home screen > Widgets > BMSIT CP > Class Schedule",
                             Toast.LENGTH_LONG
                         ).show()
                     }
@@ -1465,6 +1528,7 @@ fun SettingsScreen(
                         val result = credentialManager.importBackupJson(importInputText)
                         result.onSuccess { count ->
                             AttendanceWidgetProvider.refreshAllWidgets(context)
+                            ScheduleWidgetProvider.refreshAllWidgets(context)
                             refreshAccounts()
                             Toast.makeText(context, "Successfully imported $count account(s)!", Toast.LENGTH_SHORT).show()
                             showImportDialog = false

@@ -11,7 +11,7 @@
 [![Security](https://img.shields.io/badge/Storage-AES--256--GCM%20Encrypted-green?logo=securityscorecard&logoColor=white)](https://developer.android.com/reference/androidx/security/crypto/EncryptedSharedPreferences)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-**A high-performance Android utility that automates the two-step login process for the BMSIT&M ContinueO Portal, renders an authentic 1280px desktop experience on mobile, pins a live visual attendance widget on your home screen, delivers visual notification-bar alerts & serverless announcements, supports multiple student accounts, and enables in-app downloads.**
+**A high-performance Android utility that automates the two-step login process for the BMSIT&M ContinueO Portal, renders an authentic 1280px desktop experience on mobile, pins live visual Attendance & Class Schedule widgets on your home screen, delivers visual notification-bar alerts & serverless announcements, supports shareable section timetables and multiple student accounts, and enables in-app downloads.**
 
 [🌐 **Website & Download Hub (bmsit-cp.vercel.app)**](https://bmsit-cp.vercel.app) • [📥 Direct Download](#-direct-download) • [✨ Key Features](#-key-features) • [📊 Widget & Alerts](#-2-visual-home-screen-attendance-widget) • [🔄 How It Works](#-how-it-works) • [🔒 Security](#-13-security--privacy-first) • [🏗️ Build from Source](#-building-from-source) • [❓ FAQ](#-frequently-asked-questions-faq)
 
@@ -34,7 +34,8 @@ Furthermore, mobile browsers often render the portal in a cramped single-column 
 - **One-Tap 2-Step Login:** Completes USN, DOB dropdowns, and ID Card verification in seconds.
 - **Visual Home Screen Attendance Widget:** Pin a live resizable widget showing your overall circular attendance ring, up to **8 subject progress bars** (`≥85%` green, `75–84%` amber, `<75%` red), 1-tap `Switch Account`, `Sync`, and `Portal ↗`.
 - **Notification Bar Mini-Dashboard & Alerts:** Dismissible expanded visual notification sorting lowest-attendance subjects first, **Lock-Screen Privacy** (`VISIBILITY_PRIVATE`), **Daily Sync Reminders**, **6-Hour Background Update Alerts**, and **Serverless Remote Announcements** via `version.json` without needing app updates.
-- **Multiple Accounts:** Store multiple student profiles and switch between them on the Home Screen, Widget, or Notification Bar with one tap.
+- **Weekly Class Schedule & Live Widget:** Build your Mon–Sat timetable with auto-suggested portal course codes, **Live Now / Up Next** countdowns, per-class synced attendance `%` badges, **Shareable Section JSON** for classmates, and a resizable **Class Schedule Home Screen Widget**.
+- **Multiple Accounts:** Store multiple student profiles and switch between them on the Home Screen, Widgets, or Notification Bar with one tap.
 - **Full In-App File Downloads:** Download `[NOTES]`, circulars, and syllabus PDFs directly through Android's native `DownloadManager` with session cookies preserved.
 - **Built-In Feedback & Complaint System:** Report bugs or submit suggestions directly in-app or at [bmsit-cp.vercel.app/feedback](https://bmsit-cp.vercel.app/feedback) via Web3Forms, with anonymous submission support and zero credential sharing.
 - **Open in External Browser:** One-tap option to launch the portal in Chrome, Brave, or Firefox from the Home Screen, Login bar, Widget, or Notification.
@@ -50,7 +51,7 @@ Grab the latest compiled APK directly from GitHub Releases or the web hub:
 
 | Release Asset | Description | Direct Link |
 | :--- | :--- | :--- |
-| **`BMSIT-CP.apk`** | Latest compiled Android APK (`v1.2.20`) | [⬇️ **Download APK**](https://github.com/adityasing9/BMSIT-CP/releases/download/latest/BMSIT-CP.apk) |
+| **`BMSIT-CP.apk`** | Latest compiled Android APK (`v1.2.21`) | [⬇️ **Download APK**](https://github.com/adityasing9/BMSIT-CP/releases/download/latest/BMSIT-CP.apk) |
 | **GitHub Releases** | Release notes, changelog & assets | [📦 **View Releases**](https://github.com/adityasing9/BMSIT-CP/releases/tag/latest) |
 | **Web Download Hub** | Overview, Android guide & feedback portal | [🌐 **bmsit-cp.vercel.app**](https://bmsit-cp.vercel.app) |
 
@@ -63,7 +64,8 @@ Grab the latest compiled APK directly from GitHub Releases or the web hub:
 | Feature / Experience | Standard Web Browser | With BMSIT CP |
 | :--- | :--- | :--- |
 | **Login Time** | 45–60 seconds of repetitive typing | **~2–3 seconds (Single Tap)** |
-| **Home Screen Glance** | None — must log in every time | **Live 8-subject visual attendance widget + circular ring** |
+| **Home Screen Glance** | None — must log in every time | **Live Attendance Ring & Class Schedule Widgets** |
+| **Timetable & Countdowns** | Static PDF or screenshot | **Live / Up Next countdown + synced attendance % + Share JSON** |
 | **Notification Alerts** | None | **Visual mini-dashboard, shortage alerts & daily reminders** |
 | **Remote Notices** | None | **Serverless `version.json` announcements without APK rebuilds** |
 | **Multiple Accounts** | Log out, retype USN + DOB + ID Card | **Instant 1-tap account switching (App, Widget & Notification)** |
@@ -102,6 +104,13 @@ Grab the latest compiled APK directly from GitHub Releases or the web hub:
   - Publishers can deliver portal downtime notices, exam alerts, or feature announcements cleanly by editing the `"announcement"` block in `version.json` — **zero app rebuild or update needed** (deduplicated by announcement `id` and version-range targeted).
 - **Background APK Update Alerts:** Automatically checks every 6 hours and posts a clean status-bar alert with a **Download APK** shortcut when a newer release drops.
 - **Customizable Daily Sync Reminders:** `DailySyncReminderWorker` reminds you once daily (`9 AM`, `6 PM`, or `8 PM`) **only if your attendance hasn't been synced yet today**.
+
+### 📅 4. Weekly Class Schedule & Shareable Timetable Widget
+- **Mon–Sat Timetable Editor (`ScheduleScreen.kt`):** Add classes quickly using your synced portal course codes (auto-suggested from `AttendanceSnapshotStore`), BMSIT period presets (`9:00–9:55`, `11:05–12:00`, Labs, etc.), native Time Pickers, Room/Faculty tags, and multi-day repeat checkboxes.
+- **Live Attendance % Badges:** Every class card inside the app and on the Home Screen Widget automatically displays its matching attendance percentage badge (`≥85%` green, `75–84%` amber, `<75%` red) from your synced Contineo snapshot.
+- **Current & Next Class Countdowns:** Computes **`LIVE NOW` (`Xm left`)**, **`UP NEXT` (`Starts in Xm`)**, **`DONE TODAY`**, or weekend **`NEXT • MON`** preview automatically.
+- **One-Student Section JSON Sharing:** Export your section's schedule as clean **`bmsit_cp_schedule_v1` JSON** (`Copy` or `Share`), import & merge/replace from classmates, or copy across multiple saved accounts.
+- **Resizable Schedule Home Screen Widget (`ScheduleWidgetProvider.kt`):** Pin directly from **Settings → Home Screen Widgets & Schedule → Pin** (plus manual `↻` countdown refresh, `Switch` account, and 1-tap `Edit` deep-link).
 
 ### 🔄 4. In-App Update Alerts & 1-Tap Browser Install
 - **Multi-Tier Update Engine:** Checks Fastly CDN (`raw.githubusercontent.com`), HTTP 302 GitHub release redirects, and the GitHub REST API — immune to mobile ISP API rate limits.
@@ -274,11 +283,13 @@ app/src/main/java/com/continueo/autologin/
 │
 ├── models/
 │   ├── AttendanceModels.kt                    # AttendanceStatus, SubjectAttendance & AttendanceSnapshot models
-│   └── Credentials.kt                         # Credentials & multi-account AccountProfile models
+│   ├── Credentials.kt                         # Credentials & multi-account AccountProfile models
+│   └── ScheduleModels.kt                      # ScheduleDay, ScheduleEntry, SectionSchedule & timeline countdown helper
 │
 ├── security/
 │   ├── AttendanceSnapshotStore.kt             # Non-sensitive per-account display cache for Widget & Notifications
-│   └── CredentialManager.kt                   # Multi-account AES-256 EncryptedSharedPreferences storage & backup I/O
+│   ├── CredentialManager.kt                   # Multi-account AES-256 EncryptedSharedPreferences storage & backup I/O
+│   └── ScheduleStore.kt                       # Per-account weekly timetable persistence & bmsit_cp_schedule_v1 JSON sharing
 │
 ├── automation/
 │   ├── AttendanceExtractor.kt                 # Multi-strategy JS extractor (Billboard.js gauges/bars, .sc-progress, tables)
@@ -288,7 +299,8 @@ app/src/main/java/com/continueo/autologin/
 │   └── WebViewManager.kt                      # Desktop viewport, page load callbacks, cookies & DownloadManager bridge
 │
 ├── widget/
-│   └── AttendanceWidgetProvider.kt            # Resizable Home Screen Attendance Widget provider & system pinner
+│   ├── AttendanceWidgetProvider.kt            # Resizable Home Screen Attendance Widget provider & system pinner
+│   └── ScheduleWidgetProvider.kt              # Live Class Schedule Home Screen Widget with next-class countdown & attendance %
 │
 ├── notifications/
 │   ├── AttendanceNotificationManager.kt       # Visual mini-dashboard, shortage alerts, lock-screen privacy & remote notices
@@ -303,9 +315,10 @@ app/src/main/java/com/continueo/autologin/
 │   │   └── NavGraph.kt                        # Compose Navigation routes
 │   ├── screens/
 │   │   ├── SetupScreen.kt                     # Add / edit student account credentials
-│   │   ├── HomeScreen.kt                      # Account switcher, announcement banner, OTA popup, Feedback & "LOGIN NOW"
+│   │   ├── HomeScreen.kt                      # Account switcher, Class Schedule preview card, announcements, OTA & "LOGIN NOW"
 │   │   ├── LoginScreen.kt                     # WebView dashboard, status timeline, sync toast & desktop toggle
-│   │   └── SettingsScreen.kt                  # Accounts, backup/restore, Widget Pin, Notification alerts & Feedback
+│   │   ├── ScheduleScreen.kt                  # Interactive Mon–Sat timetable editor, course quick-picks & Section JSON share/import
+│   │   └── SettingsScreen.kt                  # Accounts, backup/restore, Widget Pins, Notification alerts & Feedback
 │   ├── theme/                                 # ThemeManager, AMOLED dark mode, Material You & accent palettes
 │   └── viewmodels/
 │       └── LoginViewModel.kt                  # Automation orchestration & post-login attendance extraction trigger
@@ -335,7 +348,12 @@ You can save as many accounts as you need (e.g. for siblings or multiple wards),
 
 <details>
 <summary><b>2. How does the Home Screen Attendance Widget work and stay updated?</b></summary>
-Because BMSIT's Contineo portal uses login verification/reCAPTCHA, BMSIT CP uses a <b>Sync-on-Login Snapshot</b>: whenever you log in or refresh your portal dashboard in the app, <code>AttendanceExtractor</code> parses Contineo's Billboard.js attendance gauge/charts and saves non-sensitive subject percentages locally for your active account. Pin the widget from <b>Settings → Home Screen Widget → Pin</b> (or long-press your launcher → <b>Widgets → BMSIT CP</b>), and tap <b>Sync</b> / <b>Login & Sync</b> on the widget anytime to refresh.
+Because BMSIT's Contineo portal uses login verification/reCAPTCHA, BMSIT CP uses a <b>Sync-on-Login Snapshot</b>: whenever you log in or refresh your portal dashboard in the app, <code>AttendanceExtractor</code> parses Contineo's Billboard.js attendance gauge/charts and saves non-sensitive subject percentages locally for your active account. Pin the widget from <b>Settings → Home Screen Widgets & Schedule → Pin</b> (or long-press your launcher → <b>Widgets → BMSIT CP</b>), and tap <b>Sync</b> / <b>Login & Sync</b> on the widget anytime to refresh.
+</details>
+
+<details>
+<summary><b>3. How do Class Schedule & Section JSON Sharing work?</b></summary>
+Open the <b>Class Schedule</b> card on the Home Screen (or in <b>Settings → Class Schedule & Timetable</b>) to add Mon–Sat classes with 1-tap synced course code chips, BMSIT slot presets, and live attendance % matching. Once one classmate builds a section timetable, tap <b>Share JSON</b> to send it in your class group so everyone else can paste and import the entire week in seconds, then pin the <b>Class Schedule</b> widget to track <code>LIVE NOW</code> and <code>UP NEXT</code> countdowns right from your home screen.
 </details>
 
 <details>

@@ -24,27 +24,40 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Feedback
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.BrightnessMedium
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import com.continueo.autologin.R
 import com.continueo.autologin.automation.ContineoSelectors
 import com.continueo.autologin.models.AccountProfile
+import com.continueo.autologin.models.AttendanceSnapshot
+import com.continueo.autologin.models.AttendanceStatus
+import com.continueo.autologin.models.ScheduleDay
+import com.continueo.autologin.models.ScheduleTimelineHelper
+import com.continueo.autologin.models.SectionSchedule
 import com.continueo.autologin.notifications.AttendanceNotificationManager
 import com.continueo.autologin.notifications.NotificationPreferences
+import com.continueo.autologin.security.AttendanceSnapshotStore
 import com.continueo.autologin.security.CredentialManager
+import com.continueo.autologin.security.ScheduleStore
+import java.util.Calendar
 import com.continueo.autologin.ui.components.FeedbackDialog
 import com.continueo.autologin.ui.theme.AppThemeMode
 import com.continueo.autologin.ui.theme.ThemeManager
@@ -57,6 +70,7 @@ import com.continueo.autologin.utils.UpdateManager
 @Composable
 fun HomeScreen(
     onNavigateToLogin: () -> Unit,
+    onNavigateToSchedule: () -> Unit,
     onNavigateToSettings: () -> Unit,
     onNavigateToAddAccount: () -> Unit,
     themeManager: ThemeManager
@@ -64,6 +78,8 @@ fun HomeScreen(
     val context = LocalContext.current
     val credentialManager = remember { CredentialManager(context) }
     val notificationPrefs = remember { NotificationPreferences(context) }
+    val scheduleStore = remember { ScheduleStore(context) }
+    val snapshotStore = remember { AttendanceSnapshotStore(context) }
 
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
@@ -71,6 +87,13 @@ fun HomeScreen(
 
     var accounts by remember { mutableStateOf(credentialManager.getAllAccounts()) }
     var activeAccount by remember { mutableStateOf(credentialManager.getActiveAccount()) }
+    var schedule by remember {
+        mutableStateOf(activeAccount?.let { scheduleStore.getSchedule(it.id) } ?: SectionSchedule())
+    }
+    var snapshot by remember {
+        mutableStateOf(activeAccount?.let { snapshotStore.getSnapshot(it.id) })
+    }
+    var nowCalendar by remember { mutableStateOf(Calendar.getInstance()) }
 
     var showAccountSwitcher by remember { mutableStateOf(false) }
     var showFeedbackDialog by remember { mutableStateOf(false) }
@@ -116,10 +139,26 @@ fun HomeScreen(
         }
     }
 
-    // Refresh accounts when returning to screen
+    // Refresh accounts and timetable when returning to screen
     fun refreshAccounts() {
-        accounts = credentialManager.getAllAccounts()
-        activeAccount = credentialManager.getActiveAccount()
+        val loaded = credentialManager.getAllAccounts()
+        val current = credentialManager.getActiveAccount()
+        accounts = loaded
+        activeAccount = current
+        schedule = current?.let { scheduleStore.getSchedule(it.id) } ?: SectionSchedule()
+        snapshot = current?.let { snapshotStore.getSnapshot(it.id) }
+        nowCalendar = Calendar.getInstance()
+    }
+
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                refreshAccounts()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
     LaunchedEffect(Unit) {
@@ -576,6 +615,152 @@ fun HomeScreen(
             }
         }
 
+        Spacer(modifier = Modifier.height(14.dp))
+
+        // Class Schedule Quick-Glance Card
+        ElevatedCard(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { onNavigateToSchedule() },
+            colors = CardDefaults.elevatedCardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)
+            )
+        ) {
+            Column(modifier = Modifier.padding(14.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Schedule,
+                            contentDescription = "Class Schedule",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = "Class Schedule",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold
+                        )
+                        if (schedule.sectionLabel.isNotBlank()) {
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Surface(
+                                shape = RoundedCornerShape(6.dp),
+                                color = MaterialTheme.colorScheme.primaryContainer
+                            ) {
+                                Text(
+                                    text = schedule.sectionLabel,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                    }
+                    Text(
+                        text = if (schedule.hasClasses) "View All ↗" else "Set Up →",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                if (!schedule.hasClasses) {
+                    Text(
+                        text = "Add your Mon–Sat timetable or import a classmate's section JSON for live countdowns & widget sync.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                } else {
+                    val today = ScheduleDay.fromCalendarDay(nowCalendar.get(Calendar.DAY_OF_WEEK))
+                    val nowMins = nowCalendar.get(Calendar.HOUR_OF_DAY) * 60 + nowCalendar.get(Calendar.MINUTE)
+                    val timeline = ScheduleTimelineHelper.resolveTimeline(schedule, today, nowMins)
+                    val heroEntry = timeline.currentClass ?: timeline.nextClass
+                    val heroAtt = heroEntry?.let { ScheduleTimelineHelper.attendanceForClass(it, snapshot) }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Surface(
+                                shape = RoundedCornerShape(6.dp),
+                                color = MaterialTheme.colorScheme.primary
+                            ) {
+                                Text(
+                                    text = timeline.statusBadge,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onPrimary,
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = timeline.statusDetail,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        if (heroAtt != null) {
+                            val pctColor = when (heroAtt.status) {
+                                AttendanceStatus.SAFE -> Color(0xFF16A34A)
+                                AttendanceStatus.WARNING -> Color(0xFFD97706)
+                                AttendanceStatus.DANGER -> Color(0xFFDC2626)
+                            }
+                            Text(
+                                text = "${heroAtt.clampedPercentage}%",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = pctColor
+                            )
+                        }
+                    }
+
+                    if (heroEntry != null) {
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = heroEntry.displayHeadline,
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        val meta = buildString {
+                            append(heroEntry.formattedTimeRange)
+                            if (heroEntry.room.isNotBlank()) {
+                                append(" • ")
+                                append(heroEntry.room.trim())
+                            }
+                        }
+                        Text(
+                            text = meta,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
+        }
+
         Spacer(modifier = Modifier.weight(1f))
 
         Row(
@@ -645,7 +830,7 @@ fun HomeScreen(
                                 .padding(vertical = 4.dp)
                                 .clickable {
                                     credentialManager.setActiveAccountId(account.id)
-                                    activeAccount = account
+                                    refreshAccounts()
                                     showAccountSwitcher = false
                                 },
                             shape = MaterialTheme.shapes.medium,
