@@ -43,8 +43,14 @@ fun ContineoAutoLoginTheme(
     if (!view.isInEditMode) {
         SideEffect {
             val window = (view.context as Activity).window
-            window.statusBarColor = colorScheme.primary.toArgb()
-            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !isDark
+            val statusColor = colorScheme.primary.toArgb()
+            if (window.statusBarColor != statusColor) {
+                window.statusBarColor = statusColor
+            }
+            val controller = WindowCompat.getInsetsController(window, view)
+            if (controller.isAppearanceLightStatusBars != !isDark) {
+                controller.isAppearanceLightStatusBars = !isDark
+            }
         }
     }
 

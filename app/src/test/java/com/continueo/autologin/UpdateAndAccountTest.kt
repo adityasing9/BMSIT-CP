@@ -11,8 +11,10 @@ import com.continueo.autologin.models.ScheduleTimelineHelper
 import com.continueo.autologin.models.SectionSchedule
 import com.continueo.autologin.models.SubjectAttendance
 import com.continueo.autologin.utils.AttendanceUiHelper
+import com.continueo.autologin.utils.DisplayRefreshRateHelper
 import com.continueo.autologin.utils.FeedbackCategory
 import com.continueo.autologin.utils.FeedbackManager
+import com.continueo.autologin.utils.RefreshRateCandidate
 import com.continueo.autologin.utils.RemoteAnnouncement
 import com.continueo.autologin.utils.UpdateManager
 import org.junit.Assert.assertEquals
@@ -467,5 +469,23 @@ class UpdateAndAccountTest {
         assertEquals(AttendanceStatus.SAFE, allZeroSummary.severity)
         assertFalse(AttendanceUiHelper.shouldPostNotification(allZeroSnapshot, onlyBelowThreshold = true, thresholdPercent = 85))
         assertTrue(AttendanceUiHelper.shouldPostNotification(allZeroSnapshot, onlyBelowThreshold = false, thresholdPercent = 85))
+    }
+
+    @Test
+    fun testDisplayRefreshRateSelectionPicksMaxAtNativeResolution() {
+        val modes = listOf(
+            RefreshRateCandidate(modeId = 1, physicalWidth = 1080, physicalHeight = 2400, refreshRate = 60f),
+            RefreshRateCandidate(modeId = 2, physicalWidth = 1080, physicalHeight = 2400, refreshRate = 120f),
+            RefreshRateCandidate(modeId = 3, physicalWidth = 1080, physicalHeight = 2400, refreshRate = 144f),
+            RefreshRateCandidate(modeId = 4, physicalWidth = 720, physicalHeight = 1600, refreshRate = 165f)
+        )
+
+        assertEquals(
+            3,
+            DisplayRefreshRateHelper.pickHighestModeId(modes, currentWidth = 1080, currentHeight = 2400)
+        )
+        assertNull(
+            DisplayRefreshRateHelper.pickHighestModeId(emptyList(), currentWidth = 1080, currentHeight = 2400)
+        )
     }
 }

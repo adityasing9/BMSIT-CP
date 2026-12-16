@@ -27,8 +27,8 @@ jobs:
     - name: Grant execute permission for gradlew
       run: chmod +x gradlew
 
-    - name: Build Debug APK
-      run: ./gradlew assembleDebug --stacktrace
+    - name: Build Release APK
+      run: ./gradlew assembleRelease --stacktrace
 
     - name: Prepare APK
       shell: bash
@@ -37,9 +37,9 @@ jobs:
         echo "=== Listing all outputs ==="
         find app/build/outputs/ -type f || true
         
-        APK_FILE=$(find app/build/outputs/apk/debug/ -name "*.apk" -type f | head -n 1)
+        APK_FILE=$(find app/build/outputs/apk/release/ -name "*.apk" -type f | head -n 1)
         if [ -z "$APK_FILE" ]; then
-          echo "No APK found in app/build/outputs/apk/debug/! Searching everywhere..."
+          echo "No APK found in app/build/outputs/apk/release/! Searching everywhere..."
           APK_FILE=$(find . -name "*.apk" -type f | head -n 1)
         fi
 

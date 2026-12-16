@@ -43,14 +43,18 @@ fun SetupScreen(
     var expandedMonth by remember { mutableStateOf(false) }
     var expandedYear by remember { mutableStateOf(false) }
 
-    val days = (1..31).map { it.toString().padStart(2, '0') }
-    val months = listOf(
-        "Jan" to "01", "Feb" to "02", "Mar" to "03", "Apr" to "04",
-        "May" to "05", "Jun" to "06", "Jul" to "07", "Aug" to "08",
-        "Sep" to "09", "Oct" to "10", "Nov" to "11", "Dec" to "12"
-    )
-    val currentYear = Calendar.getInstance().get(Calendar.YEAR)
-    val years = (currentYear downTo 1955).map { it.toString() }
+    val days = remember { (1..31).map { it.toString().padStart(2, '0') } }
+    val months = remember {
+        listOf(
+            "Jan" to "01", "Feb" to "02", "Mar" to "03", "Apr" to "04",
+            "May" to "05", "Jun" to "06", "Jul" to "07", "Aug" to "08",
+            "Sep" to "09", "Oct" to "10", "Nov" to "11", "Dec" to "12"
+        )
+    }
+    val years = remember {
+        val currentYear = Calendar.getInstance().get(Calendar.YEAR)
+        (currentYear downTo 1955).map { it.toString() }
+    }
 
     var usnError by remember { mutableStateOf(false) }
     var dayError by remember { mutableStateOf(false) }

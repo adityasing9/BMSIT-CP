@@ -21,6 +21,10 @@
 #-renamesourcefileattribute SourceFile
 
 -keep class com.continueo.autologin.** { *; }
+-keepclassmembers class * {
+    @android.webkit.JavascriptInterface <methods>;
+}
+-keepattributes *Annotation*,Signature,InnerClasses
 
 # Compile-only annotations referenced by Tink (androidx.security:security-crypto)
 -dontwarn com.google.errorprone.annotations.CanIgnoreReturnValue

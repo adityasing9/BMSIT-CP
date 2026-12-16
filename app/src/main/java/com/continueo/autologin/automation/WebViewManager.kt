@@ -6,15 +6,17 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
+import android.os.Build
 import android.os.Environment
 import android.webkit.*
 import android.widget.Toast
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
 
@@ -45,6 +47,9 @@ class WebViewManager {
         }
 
         webView.setLayerType(android.view.View.LAYER_TYPE_HARDWARE, null)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            webView.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, true)
+        }
         webView.isVerticalScrollBarEnabled = true
         webView.isHorizontalScrollBarEnabled = true
 
@@ -173,14 +178,15 @@ class WebViewManager {
             }
         }
 
+    fun prepareForNavigation() {
+        _pageLoaded.value = false
+    }
+
     suspend fun waitForPageLoad(timeoutMs: Long): Boolean {
-        var elapsed = 0L
-        val interval = 100L
-        while (!_pageLoaded.value && elapsed < timeoutMs) {
-            delay(interval)
-            elapsed += interval
-        }
-        return _pageLoaded.value
+        return withTimeoutOrNull(timeoutMs) {
+            pageLoaded.first { it }
+            true
+        } ?: false
     }
 
     suspend fun getDomViewportWidth(webView: WebView): Int {

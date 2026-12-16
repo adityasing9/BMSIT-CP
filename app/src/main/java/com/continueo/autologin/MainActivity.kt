@@ -1,13 +1,15 @@
 package com.continueo.autologin
 
 import android.content.Intent
-import androidx.compose.runtime.LaunchedEffect
-import com.continueo.autologin.widget.AttendanceWidgetProvider
-
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.*
@@ -25,6 +27,8 @@ import com.continueo.autologin.ui.screens.SettingsScreen
 import com.continueo.autologin.ui.screens.SetupScreen
 import com.continueo.autologin.ui.theme.ContineoAutoLoginTheme
 import com.continueo.autologin.ui.theme.ThemeManager
+import com.continueo.autologin.utils.DisplayRefreshRateHelper
+import com.continueo.autologin.widget.AttendanceWidgetProvider
 import com.continueo.autologin.widget.ScheduleWidgetProvider
 
 class MainActivity : ComponentActivity() {
@@ -35,6 +39,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        DisplayRefreshRateHelper.applyMaxRefreshRate(this)
         handleWidgetIntent(intent)
         val themeManager = ThemeManager(applicationContext)
         setContent {
@@ -48,6 +53,18 @@ class MainActivity : ComponentActivity() {
                     )
                 }
             }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        DisplayRefreshRateHelper.applyMaxRefreshRate(this)
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            DisplayRefreshRateHelper.applyMaxRefreshRate(this)
         }
     }
 
@@ -74,6 +91,8 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
+
+private const val NAV_TRANSITION_MS = 180
 
 @Composable
 fun AppNavigation(
@@ -109,10 +128,36 @@ fun AppNavigation(
 
     NavHost(
         navController = navController,
-        startDestination = startDestination
+        startDestination = startDestination,
+        enterTransition = {
+            slideIntoContainer(
+                towards = AnimatedContentTransitionScope.SlideDirection.Start,
+                animationSpec = tween(NAV_TRANSITION_MS, easing = FastOutSlowInEasing)
+            ) + fadeIn(animationSpec = tween(NAV_TRANSITION_MS))
+        },
+        exitTransition = {
+            slideOutOfContainer(
+                towards = AnimatedContentTransitionScope.SlideDirection.Start,
+                targetOffset = { it / 4 },
+                animationSpec = tween(NAV_TRANSITION_MS, easing = FastOutSlowInEasing)
+            ) + fadeOut(animationSpec = tween(NAV_TRANSITION_MS))
+        },
+        popEnterTransition = {
+            slideIntoContainer(
+                towards = AnimatedContentTransitionScope.SlideDirection.End,
+                initialOffset = { it / 4 },
+                animationSpec = tween(NAV_TRANSITION_MS, easing = FastOutSlowInEasing)
+            ) + fadeIn(animationSpec = tween(NAV_TRANSITION_MS))
+        },
+        popExitTransition = {
+            slideOutOfContainer(
+                towards = AnimatedContentTransitionScope.SlideDirection.End,
+                animationSpec = tween(NAV_TRANSITION_MS, easing = FastOutSlowInEasing)
+            ) + fadeOut(animationSpec = tween(NAV_TRANSITION_MS))
+        }
     ) {
         composable(Screen.Setup.route) {
-            val allAccounts = credentialManager.getAllAccounts()
+            val allAccounts = remember { credentialManager.getAllAccounts() }
             val canGoBack = allAccounts.isNotEmpty()
 
             SetupScreen(

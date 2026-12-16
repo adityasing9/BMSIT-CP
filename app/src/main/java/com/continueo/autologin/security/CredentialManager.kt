@@ -17,57 +17,66 @@ class CredentialManager(context: Context) {
 
     private val appContext = context.applicationContext
 
-    private val masterKey = MasterKey.Builder(context)
-        .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
-        .build()
-
-    private val sharedPreferences: SharedPreferences = EncryptedSharedPreferences.create(
-        context,
-        PREFS_NAME,
-        masterKey,
-        EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-        EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
-    )
+    private val sharedPreferences: SharedPreferences
+        get() = getOrCreatePrefs(appContext)
 
     init {
         migrateLegacyCredentialsIfNeeded()
     }
 
     private fun migrateLegacyCredentialsIfNeeded() {
-        if (!sharedPreferences.contains(KEY_ACCOUNTS_JSON) && sharedPreferences.contains(KEY_USN)) {
-            val usn = sharedPreferences.getString(KEY_USN, null)
-            val dobDay = sharedPreferences.getString(KEY_DOB_DAY, null)
-            val dobMonth = sharedPreferences.getString(KEY_DOB_MONTH, null)
-            val dobYear = sharedPreferences.getString(KEY_DOB_YEAR, null)
-            val idCard = sharedPreferences.getString(KEY_ID_CARD, null)
+        if (legacyMigrationChecked) return
+        synchronized(cacheLock) {
+            if (legacyMigrationChecked) return
+            val prefs = sharedPreferences
+            if (!prefs.contains(KEY_ACCOUNTS_JSON) && prefs.contains(KEY_USN)) {
+                val usn = prefs.getString(KEY_USN, null)
+                val dobDay = prefs.getString(KEY_DOB_DAY, null)
+                val dobMonth = prefs.getString(KEY_DOB_MONTH, null)
+                val dobYear = prefs.getString(KEY_DOB_YEAR, null)
+                val idCard = prefs.getString(KEY_ID_CARD, null)
 
-            if (usn != null && dobDay != null && dobMonth != null && dobYear != null && idCard != null) {
-                val legacyCreds = Credentials(usn, dobDay, dobMonth, dobYear, idCard)
-                if (legacyCreds.isValid()) {
-                    val defaultAccount = AccountProfile(
-                        id = UUID.randomUUID().toString(),
-                        label = usn,
-                        credentials = legacyCreds
-                    )
-                    val accounts = listOf(defaultAccount)
-                    sharedPreferences.edit()
-                        .putString(KEY_ACCOUNTS_JSON, serializeAccounts(accounts))
-                        .putString(KEY_ACTIVE_ACCOUNT_ID, defaultAccount.id)
-                        .apply()
+                if (usn != null && dobDay != null && dobMonth != null && dobYear != null && idCard != null) {
+                    val legacyCreds = Credentials(usn, dobDay, dobMonth, dobYear, idCard)
+                    if (legacyCreds.isValid()) {
+                        val defaultAccount = AccountProfile(
+                            id = UUID.randomUUID().toString(),
+                            label = usn,
+                            credentials = legacyCreds
+                        )
+                        val accounts = listOf(defaultAccount)
+                        prefs.edit()
+                            .putString(KEY_ACCOUNTS_JSON, serializeAccounts(accounts))
+                            .putString(KEY_ACTIVE_ACCOUNT_ID, defaultAccount.id)
+                            .apply()
+                        cachedAccounts = accounts
+                        cachedActiveId = defaultAccount.id
+                    }
                 }
             }
+            legacyMigrationChecked = true
         }
     }
 
     fun getAllAccounts(): List<AccountProfile> {
-        val jsonStr = sharedPreferences.getString(KEY_ACCOUNTS_JSON, null)
-        return deserializeAccounts(jsonStr)
+        cachedAccounts?.let { return it }
+        synchronized(cacheLock) {
+            cachedAccounts?.let { return it }
+            val jsonStr = sharedPreferences.getString(KEY_ACCOUNTS_JSON, null)
+            val loaded = deserializeAccounts(jsonStr).toList()
+            cachedAccounts = loaded
+            return loaded
+        }
     }
 
     fun getActiveAccount(): AccountProfile? {
         val accounts = getAllAccounts()
         if (accounts.isEmpty()) return null
-        val activeId = sharedPreferences.getString(KEY_ACTIVE_ACCOUNT_ID, null)
+        val activeId = cachedActiveId ?: synchronized(cacheLock) {
+            cachedActiveId ?: sharedPreferences.getString(KEY_ACTIVE_ACCOUNT_ID, null).also {
+                cachedActiveId = it
+            }
+        }
         return accounts.find { it.id == activeId } ?: accounts.first().also {
             setActiveAccountId(it.id)
         }
@@ -80,75 +89,86 @@ class CredentialManager(context: Context) {
     fun setActiveAccountId(accountId: String) {
         val accounts = getAllAccounts()
         val account = accounts.find { it.id == accountId } ?: return
-        sharedPreferences.edit()
-            .putString(KEY_ACTIVE_ACCOUNT_ID, account.id)
-            .putString(KEY_USN, account.credentials.usn)
-            .putString(KEY_DOB_DAY, account.credentials.dobDay)
-            .putString(KEY_DOB_MONTH, account.credentials.dobMonth)
-            .putString(KEY_DOB_YEAR, account.credentials.dobYear)
-            .putString(KEY_ID_CARD, account.credentials.idCardNumber)
-            .apply()
+        synchronized(cacheLock) {
+            sharedPreferences.edit()
+                .putString(KEY_ACTIVE_ACCOUNT_ID, account.id)
+                .putString(KEY_USN, account.credentials.usn)
+                .putString(KEY_DOB_DAY, account.credentials.dobDay)
+                .putString(KEY_DOB_MONTH, account.credentials.dobMonth)
+                .putString(KEY_DOB_YEAR, account.credentials.dobYear)
+                .putString(KEY_ID_CARD, account.credentials.idCardNumber)
+                .apply()
+            cachedActiveId = account.id
+        }
         AttendanceWidgetProvider.refreshAllWidgets(appContext)
         ScheduleWidgetProvider.refreshAllWidgets(appContext)
     }
 
     fun saveAccount(account: AccountProfile) {
-        val accounts = getAllAccounts().toMutableList()
-        val existingIndex = accounts.indexOfFirst { it.id == account.id }
-        if (existingIndex >= 0) {
-            accounts[existingIndex] = account
-        } else {
-            accounts.add(account)
+        synchronized(cacheLock) {
+            val accounts = getAllAccounts().toMutableList()
+            val existingIndex = accounts.indexOfFirst { it.id == account.id }
+            if (existingIndex >= 0) {
+                accounts[existingIndex] = account
+            } else {
+                accounts.add(account)
+            }
+
+            val editor = sharedPreferences.edit()
+                .putString(KEY_ACCOUNTS_JSON, serializeAccounts(accounts))
+
+            val currentActiveId = cachedActiveId ?: sharedPreferences.getString(KEY_ACTIVE_ACCOUNT_ID, null)
+            if (currentActiveId == null || currentActiveId == account.id || accounts.size == 1) {
+                editor.putString(KEY_ACTIVE_ACCOUNT_ID, account.id)
+                editor.putString(KEY_USN, account.credentials.usn)
+                editor.putString(KEY_DOB_DAY, account.credentials.dobDay)
+                editor.putString(KEY_DOB_MONTH, account.credentials.dobMonth)
+                editor.putString(KEY_DOB_YEAR, account.credentials.dobYear)
+                editor.putString(KEY_ID_CARD, account.credentials.idCardNumber)
+                cachedActiveId = account.id
+            }
+
+            editor.apply()
+            cachedAccounts = accounts.toList()
         }
-
-        val editor = sharedPreferences.edit()
-            .putString(KEY_ACCOUNTS_JSON, serializeAccounts(accounts))
-
-        // If this is the only account or currently active, ensure it is set as active
-        val currentActiveId = sharedPreferences.getString(KEY_ACTIVE_ACCOUNT_ID, null)
-        if (currentActiveId == null || currentActiveId == account.id || accounts.size == 1) {
-            editor.putString(KEY_ACTIVE_ACCOUNT_ID, account.id)
-            editor.putString(KEY_USN, account.credentials.usn)
-            editor.putString(KEY_DOB_DAY, account.credentials.dobDay)
-            editor.putString(KEY_DOB_MONTH, account.credentials.dobMonth)
-            editor.putString(KEY_DOB_YEAR, account.credentials.dobYear)
-            editor.putString(KEY_ID_CARD, account.credentials.idCardNumber)
-        }
-
-        editor.apply()
         AttendanceWidgetProvider.refreshAllWidgets(appContext)
         ScheduleWidgetProvider.refreshAllWidgets(appContext)
     }
 
     fun deleteAccount(accountId: String) {
-        val accounts = getAllAccounts().toMutableList()
-        val removeIndex = accounts.indexOfFirst { it.id == accountId }
-        if (removeIndex < 0) return
+        synchronized(cacheLock) {
+            val accounts = getAllAccounts().toMutableList()
+            val removeIndex = accounts.indexOfFirst { it.id == accountId }
+            if (removeIndex < 0) return
 
-        accounts.removeAt(removeIndex)
-        val editor = sharedPreferences.edit()
-            .putString(KEY_ACCOUNTS_JSON, serializeAccounts(accounts))
+            accounts.removeAt(removeIndex)
+            val editor = sharedPreferences.edit()
+                .putString(KEY_ACCOUNTS_JSON, serializeAccounts(accounts))
 
-        val currentActiveId = sharedPreferences.getString(KEY_ACTIVE_ACCOUNT_ID, null)
-        if (currentActiveId == accountId) {
-            if (accounts.isNotEmpty()) {
-                val nextActive = accounts.first()
-                editor.putString(KEY_ACTIVE_ACCOUNT_ID, nextActive.id)
-                editor.putString(KEY_USN, nextActive.credentials.usn)
-                editor.putString(KEY_DOB_DAY, nextActive.credentials.dobDay)
-                editor.putString(KEY_DOB_MONTH, nextActive.credentials.dobMonth)
-                editor.putString(KEY_DOB_YEAR, nextActive.credentials.dobYear)
-                editor.putString(KEY_ID_CARD, nextActive.credentials.idCardNumber)
-            } else {
-                editor.remove(KEY_ACTIVE_ACCOUNT_ID)
-                editor.remove(KEY_USN)
-                editor.remove(KEY_DOB_DAY)
-                editor.remove(KEY_DOB_MONTH)
-                editor.remove(KEY_DOB_YEAR)
-                editor.remove(KEY_ID_CARD)
+            val currentActiveId = cachedActiveId ?: sharedPreferences.getString(KEY_ACTIVE_ACCOUNT_ID, null)
+            if (currentActiveId == accountId) {
+                if (accounts.isNotEmpty()) {
+                    val nextActive = accounts.first()
+                    editor.putString(KEY_ACTIVE_ACCOUNT_ID, nextActive.id)
+                    editor.putString(KEY_USN, nextActive.credentials.usn)
+                    editor.putString(KEY_DOB_DAY, nextActive.credentials.dobDay)
+                    editor.putString(KEY_DOB_MONTH, nextActive.credentials.dobMonth)
+                    editor.putString(KEY_DOB_YEAR, nextActive.credentials.dobYear)
+                    editor.putString(KEY_ID_CARD, nextActive.credentials.idCardNumber)
+                    cachedActiveId = nextActive.id
+                } else {
+                    editor.remove(KEY_ACTIVE_ACCOUNT_ID)
+                    editor.remove(KEY_USN)
+                    editor.remove(KEY_DOB_DAY)
+                    editor.remove(KEY_DOB_MONTH)
+                    editor.remove(KEY_DOB_YEAR)
+                    editor.remove(KEY_ID_CARD)
+                    cachedActiveId = null
+                }
             }
+            editor.apply()
+            cachedAccounts = accounts.toList()
         }
-        editor.apply()
         AttendanceSnapshotStore(appContext).deleteSnapshot(accountId)
         ScheduleStore(appContext).deleteSchedule(accountId)
         AttendanceWidgetProvider.refreshAllWidgets(appContext)
@@ -181,12 +201,12 @@ class CredentialManager(context: Context) {
             return active.credentials
         }
 
-        // Fallback to legacy single-account preference keys
-        val usn = sharedPreferences.getString(KEY_USN, null)
-        val dobDay = sharedPreferences.getString(KEY_DOB_DAY, null)
-        val dobMonth = sharedPreferences.getString(KEY_DOB_MONTH, null)
-        val dobYear = sharedPreferences.getString(KEY_DOB_YEAR, null)
-        val idCard = sharedPreferences.getString(KEY_ID_CARD, null)
+        val prefs = sharedPreferences
+        val usn = prefs.getString(KEY_USN, null)
+        val dobDay = prefs.getString(KEY_DOB_DAY, null)
+        val dobMonth = prefs.getString(KEY_DOB_MONTH, null)
+        val dobYear = prefs.getString(KEY_DOB_YEAR, null)
+        val idCard = prefs.getString(KEY_ID_CARD, null)
 
         if (usn != null && dobDay != null && dobMonth != null && dobYear != null && idCard != null) {
             return Credentials(usn, dobDay, dobMonth, dobYear, idCard)
@@ -196,8 +216,13 @@ class CredentialManager(context: Context) {
 
     fun deleteCredentials() {
         val desktopMode = isDesktopMode()
-        sharedPreferences.edit().clear().apply()
-        setDesktopMode(desktopMode)
+        synchronized(cacheLock) {
+            sharedPreferences.edit().clear().apply()
+            cachedAccounts = emptyList()
+            cachedActiveId = null
+            cachedDesktopMode = desktopMode
+            sharedPreferences.edit().putBoolean(KEY_DESKTOP_MODE, desktopMode).apply()
+        }
         AttendanceSnapshotStore(appContext).clearAll()
         ScheduleStore(appContext).clearAll()
         AttendanceNotificationManager.cancelAttendanceNotification(appContext)
@@ -210,11 +235,20 @@ class CredentialManager(context: Context) {
     }
 
     fun isDesktopMode(): Boolean {
-        return sharedPreferences.getBoolean(KEY_DESKTOP_MODE, true)
+        cachedDesktopMode?.let { return it }
+        synchronized(cacheLock) {
+            cachedDesktopMode?.let { return it }
+            val value = sharedPreferences.getBoolean(KEY_DESKTOP_MODE, true)
+            cachedDesktopMode = value
+            return value
+        }
     }
 
     fun setDesktopMode(enabled: Boolean) {
-        sharedPreferences.edit().putBoolean(KEY_DESKTOP_MODE, enabled).apply()
+        synchronized(cacheLock) {
+            cachedDesktopMode = enabled
+            sharedPreferences.edit().putBoolean(KEY_DESKTOP_MODE, enabled).apply()
+        }
     }
 
     /**
@@ -270,26 +304,31 @@ class CredentialManager(context: Context) {
                 return Result.failure(Exception("No valid accounts found in backup"))
             }
 
-            val existing = getAllAccounts().toMutableList()
             var count = 0
-            for (acc in imported) {
-                val idx = existing.indexOfFirst {
-                    it.credentials.usn.equals(acc.credentials.usn, ignoreCase = true)
+            val existingList: List<AccountProfile>
+            synchronized(cacheLock) {
+                val existing = getAllAccounts().toMutableList()
+                for (acc in imported) {
+                    val idx = existing.indexOfFirst {
+                        it.credentials.usn.equals(acc.credentials.usn, ignoreCase = true)
+                    }
+                    if (idx >= 0) {
+                        existing[idx] = acc
+                    } else {
+                        existing.add(acc)
+                    }
+                    count++
                 }
-                if (idx >= 0) {
-                    existing[idx] = acc
-                } else {
-                    existing.add(acc)
-                }
-                count++
+
+                sharedPreferences.edit()
+                    .putString(KEY_ACCOUNTS_JSON, serializeAccounts(existing))
+                    .apply()
+                existingList = existing.toList()
+                cachedAccounts = existingList
             }
 
-            sharedPreferences.edit()
-                .putString(KEY_ACCOUNTS_JSON, serializeAccounts(existing))
-                .apply()
-
-            if (getActiveAccount() == null && existing.isNotEmpty()) {
-                setActiveAccountId(existing.first().id)
+            if (getActiveAccount() == null && existingList.isNotEmpty()) {
+                setActiveAccountId(existingList.first().id)
             }
 
             Result.success(count)
@@ -348,5 +387,52 @@ class CredentialManager(context: Context) {
         private const val KEY_DOB_YEAR = "key_dob_year"
         private const val KEY_ID_CARD = "key_id_card"
         private const val KEY_DESKTOP_MODE = "key_desktop_mode"
+
+        private val cacheLock = Any()
+
+        @Volatile
+        private var sharedPrefsInstance: SharedPreferences? = null
+
+        @Volatile
+        private var cachedAccounts: List<AccountProfile>? = null
+
+        @Volatile
+        private var cachedActiveId: String? = null
+
+        @Volatile
+        private var cachedDesktopMode: Boolean? = null
+
+        @Volatile
+        private var legacyMigrationChecked: Boolean = false
+
+        private fun getOrCreatePrefs(appContext: Context): SharedPreferences {
+            sharedPrefsInstance?.let { return it }
+            synchronized(cacheLock) {
+                sharedPrefsInstance?.let { return it }
+                val masterKey = MasterKey.Builder(appContext)
+                    .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
+                    .build()
+                val prefs = EncryptedSharedPreferences.create(
+                    appContext,
+                    PREFS_NAME,
+                    masterKey,
+                    EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+                    EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
+                )
+                sharedPrefsInstance = prefs
+                return prefs
+            }
+        }
+
+        fun warmup(context: Context) {
+            try {
+                val manager = CredentialManager(context.applicationContext)
+                manager.getAllAccounts()
+                manager.getActiveAccount()
+                manager.isDesktopMode()
+            } catch (_: Exception) {
+                // Safe no-op if hardware keystore is temporarily locked during Direct Boot
+            }
+        }
     }
 }

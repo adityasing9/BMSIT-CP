@@ -109,8 +109,8 @@ fun HomeScreen(
         val currentVersionCode = UpdateManager.getCurrentVersionCode(context)
         val remoteConfigResult = UpdateManager.fetchVersionJsonSnapshot(context)
         var resolvedUpdate: UpdateInfo? = null
-        remoteConfigResult.onSuccess { snapshot ->
-            val ann = snapshot.announcement
+        remoteConfigResult.onSuccess { remoteSnapshot ->
+            val ann = remoteSnapshot.announcement
             if (notificationPrefs.remoteAnnouncementsEnabled &&
                 ann != null &&
                 ann.shouldDeliver(currentVersionCode, notificationPrefs.lastSeenAnnouncementId)
@@ -121,16 +121,16 @@ fun HomeScreen(
                 }
                 notificationPrefs.lastSeenAnnouncementId = ann.id
             }
-            if (snapshot.updateInfo?.isUpdateAvailable == true) {
-                resolvedUpdate = snapshot.updateInfo
+            if (remoteSnapshot.updateInfo?.isUpdateAvailable == true) {
+                resolvedUpdate = remoteSnapshot.updateInfo
             }
         }
         if (resolvedUpdate != null) {
             updateInfo = resolvedUpdate
             showUpdatePopup = true
-        } else {
-            val result = UpdateManager.checkForUpdates(context)
-            result.onSuccess { info ->
+        } else if (remoteConfigResult.isFailure) {
+            // Only hit fallback GitHub redirect/API when version.json CDN check fails
+            UpdateManager.checkForUpdates(context).onSuccess { info ->
                 if (info.isUpdateAvailable) {
                     updateInfo = info
                     showUpdatePopup = true
@@ -143,10 +143,12 @@ fun HomeScreen(
     fun refreshAccounts() {
         val loaded = credentialManager.getAllAccounts()
         val current = credentialManager.getActiveAccount()
-        accounts = loaded
-        activeAccount = current
-        schedule = current?.let { scheduleStore.getSchedule(it.id) } ?: SectionSchedule()
-        snapshot = current?.let { snapshotStore.getSnapshot(it.id) }
+        val nextSchedule = current?.let { scheduleStore.getSchedule(it.id) } ?: SectionSchedule()
+        val nextSnapshot = current?.let { snapshotStore.getSnapshot(it.id) }
+        if (accounts != loaded) accounts = loaded
+        if (activeAccount != current) activeAccount = current
+        if (schedule != nextSchedule) schedule = nextSchedule
+        if (snapshot != nextSnapshot) snapshot = nextSnapshot
         nowCalendar = Calendar.getInstance()
     }
 

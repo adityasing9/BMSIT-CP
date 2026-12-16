@@ -47,8 +47,8 @@ class AutomationEngine(
     companion object {
         private const val PAGE_LOAD_TIMEOUT = 15_000L
         private const val ELEMENT_DETECT_TIMEOUT = 8_000L
-        private const val POST_SUBMIT_DELAY = 400L
-        private const val DETECTION_INTERVAL = 150L
+        private const val POST_SUBMIT_DELAY = 120L
+        private const val DETECTION_INTERVAL = 75L
     }
 
     fun attachWebView(wv: WebView) {
@@ -92,6 +92,7 @@ class AutomationEngine(
             // Step 1: Load the portal
             _automationState.value = AutomationState.LOADING_PORTAL
             addStatus("Opening BMSIT CP…")
+            webViewManager.prepareForNavigation()
             withContext(Dispatchers.Main) {
                 wv.loadUrl(ContineoSelectors.PORTAL_URL)
             }
@@ -103,8 +104,8 @@ class AutomationEngine(
             }
             addStatus("✓ Portal loaded")
 
-            // Give DOM a moment to fully render
-            delay(1500)
+            // Brief yield so initial DOM script handlers attach
+            delay(50)
 
             // Step 3: Detect what page we're on
             _automationState.value = AutomationState.DETECTING_PAGE
@@ -170,6 +171,7 @@ class AutomationEngine(
         _automationState.value = AutomationState.SUBMITTING_LOGIN
         addStatus("Submitting login…")
 
+        webViewManager.prepareForNavigation()
         val submitResult = executeAndParse(wv, adapter.submitLoginForm())
         if (!submitResult.optBoolean("success", false)) {
             throw AutomationException(
@@ -233,7 +235,7 @@ class AutomationEngine(
 
         var filled = false
         var lastError = "ID Card input not found"
-        val maxAttempts = 30 // 30 * 250ms = 7.5 seconds
+        val maxAttempts = 60 // 60 * 100ms = 6 seconds
         for (attempt in 1..maxAttempts) {
             val fillResult = executeAndParse(wv, adapter.fillIdCardPage(creds.idCardNumber))
             if (fillResult.optBoolean("success", false)) {
@@ -242,7 +244,7 @@ class AutomationEngine(
             } else {
                 lastError = fillResult.optString("error", lastError)
             }
-            delay(250)
+            delay(100)
         }
 
         if (!filled) {
@@ -271,6 +273,7 @@ class AutomationEngine(
         _automationState.value = AutomationState.SUBMITTING_ID_CARD
         addStatus("Completing login…")
 
+        webViewManager.prepareForNavigation()
         val submitResult = executeAndParse(wv, adapter.submitIdCardForm())
         if (!submitResult.optBoolean("success", false)) {
             throw AutomationException(
