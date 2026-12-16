@@ -15,6 +15,7 @@ import com.continueo.autologin.utils.DisplayRefreshRateHelper
 import com.continueo.autologin.utils.FeedbackCategory
 import com.continueo.autologin.utils.FeedbackManager
 import com.continueo.autologin.utils.RefreshRateCandidate
+import com.continueo.autologin.utils.RefreshRateMismatchKind
 import com.continueo.autologin.utils.RemoteAnnouncement
 import com.continueo.autologin.utils.UpdateManager
 import org.junit.Assert.assertEquals
@@ -555,6 +556,44 @@ class UpdateAndAccountTest {
         assertEquals(
             listOf(60, 90, 120, 144),
             DisplayRefreshRateHelper.collectSupportedHz(seamlessVrrModes, 1080, 2400)
+        )
+
+        val seamlessOverride60 = DisplayRefreshRateHelper.selectRefreshRate(
+            modes,
+            currentWidth = 1080,
+            currentHeight = 2400,
+            targetHz = 60,
+            preferSeamlessOnly = true
+        )
+        assertEquals(0, seamlessOverride60?.preferredModeId)
+        assertEquals(60f, seamlessOverride60?.preferredRefreshRate ?: 0f, 0.01f)
+
+        assertEquals(
+            RefreshRateMismatchKind.LOCKED_HIGHER,
+            DisplayRefreshRateHelper.evaluateMismatch(
+                activeHz = 120,
+                desiredEffectiveHz = 60,
+                maxSupportedHz = 144,
+                unsupportedMode = false
+            )
+        )
+        assertEquals(
+            RefreshRateMismatchKind.CAPPED_LOWER,
+            DisplayRefreshRateHelper.evaluateMismatch(
+                activeHz = 120,
+                desiredEffectiveHz = 144,
+                maxSupportedHz = 144,
+                unsupportedMode = false
+            )
+        )
+        assertEquals(
+            RefreshRateMismatchKind.NONE,
+            DisplayRefreshRateHelper.evaluateMismatch(
+                activeHz = 120,
+                desiredEffectiveHz = 120,
+                maxSupportedHz = 144,
+                unsupportedMode = false
+            )
         )
     }
 }

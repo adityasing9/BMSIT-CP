@@ -81,7 +81,8 @@ class MainActivity : ComponentActivity() {
         if (hasFocus && ::themeManager.isInitialized) {
             DisplayRefreshRateHelper.applyRefreshRate(
                 activity = this,
-                targetHz = themeManager.themeSettings.value.refreshRateMode.targetHz
+                targetHz = themeManager.themeSettings.value.refreshRateMode.targetHz,
+                forceReapply = true
             )
         }
     }

@@ -68,6 +68,7 @@ import com.continueo.autologin.ui.theme.ColorAccent
 import com.continueo.autologin.ui.theme.RefreshRateMode
 import com.continueo.autologin.ui.theme.ThemeManager
 import com.continueo.autologin.utils.DisplayRefreshRateHelper
+import com.continueo.autologin.utils.RefreshRateMismatchKind
 import com.continueo.autologin.utils.ShareUtils
 import com.continueo.autologin.widget.AttendanceWidgetProvider
 import com.continueo.autologin.widget.ScheduleWidgetProvider
@@ -99,7 +100,7 @@ fun SettingsScreen(
     // Theme states
     var showThemeDialog by remember { mutableStateOf(false) }
     val themeSettings by themeManager.themeSettings.collectAsState()
-    val hostActivity = remember(context) { context as? Activity }
+    val hostActivity = remember(context) { DisplayRefreshRateHelper.unwrapActivity(context) }
     var refreshRateInfo by remember {
         mutableStateOf(hostActivity?.let { DisplayRefreshRateHelper.getRefreshRateInfo(it) })
     }
@@ -149,14 +150,32 @@ fun SettingsScreen(
 
     LaunchedEffect(themeSettings.refreshRateMode, hostActivity) {
         if (hostActivity != null) {
+            val targetHz = themeSettings.refreshRateMode.targetHz
             DisplayRefreshRateHelper.applyRefreshRate(
                 activity = hostActivity,
-                targetHz = themeSettings.refreshRateMode.targetHz
+                targetHz = targetHz,
+                forceReapply = true
             )
-            // Sample across mode-switch settle window while rendering a frame so LTPO reflects change
-            for (waitMs in longArrayOf(60L, 180L, 350L)) {
+            delay(120L)
+            val afterFirstSample = DisplayRefreshRateHelper.getRefreshRateInfo(hostActivity)
+            refreshRateInfo = afterFirstSample
+
+            // If hardware ignored direct modeId switch, retry once using seamless VRR frame-rate vote only
+            if (targetHz != null &&
+                afterFirstSample != null &&
+                kotlin.math.abs(afterFirstSample.activeHz - targetHz) > 3
+            ) {
+                DisplayRefreshRateHelper.applyRefreshRate(
+                    activity = hostActivity,
+                    targetHz = targetHz,
+                    preferSeamlessOnly = true,
+                    forceReapply = true
+                )
+            }
+
+            // Re-sample past typical OEM ~1s touch-boost decay without re-waking the compositor
+            for (waitMs in longArrayOf(280L, 650L, 950L)) {
                 delay(waitMs)
-                hostActivity.window?.decorView?.postInvalidateOnAnimation()
                 refreshRateInfo = DisplayRefreshRateHelper.getRefreshRateInfo(hostActivity)
             }
         }
@@ -568,24 +587,34 @@ fun SettingsScreen(
                         Text(statusText)
 
                         val requestedHz = selectedRefreshMode.targetHz
-                        val unsupportedNote = if (panelInfo != null &&
+                        val unsupportedMode = panelInfo != null &&
                             requestedHz != null &&
                             panelInfo.supportedHz.none { kotlin.math.abs(it - requestedHz) <= 3 }
-                        ) {
+                        val unsupportedNote = if (unsupportedMode && panelInfo != null && requestedHz != null) {
                             "${requestedHz} Hz isn't reported by this panel — using closest supported mode (max ${panelInfo.maxSupportedHz} Hz)."
                         } else null
 
                         val desiredEffectiveHz = requestedHz ?: (panelInfo?.maxSupportedHz ?: 0)
-                        val osCappedNote = if (unsupportedNote == null &&
-                            panelInfo != null &&
-                            desiredEffectiveHz >= 90 &&
-                            panelInfo.maxSupportedHz >= desiredEffectiveHz &&
-                            panelInfo.activeHz < desiredEffectiveHz - 3
-                        ) {
-                            "OS currently reports ${panelInfo.activeHz} Hz — Android/OEM Display settings or battery/adaptive mode may override app rate requests."
-                        } else null
+                        val mismatchKind = if (panelInfo != null) {
+                            DisplayRefreshRateHelper.evaluateMismatch(
+                                activeHz = panelInfo.activeHz,
+                                desiredEffectiveHz = desiredEffectiveHz,
+                                maxSupportedHz = panelInfo.maxSupportedHz,
+                                unsupportedMode = unsupportedMode
+                            )
+                        } else {
+                            RefreshRateMismatchKind.NONE
+                        }
 
-                        val hintText = unsupportedNote ?: osCappedNote
+                        val osMismatchNote = when (mismatchKind) {
+                            RefreshRateMismatchKind.LOCKED_HIGHER ->
+                                "Requested ${desiredEffectiveHz} Hz, but OS holds ${panelInfo?.activeHz} Hz — Android Display settings (High / Auto-select), OEM app profile, or touch-boost is overriding app rate requests."
+                            RefreshRateMismatchKind.CAPPED_LOWER ->
+                                "Requested ${desiredEffectiveHz} Hz, but OS limits display to ${panelInfo?.activeHz} Hz — check Android Display settings, App-specific refresh rate / Game Space, or Battery Saver."
+                            RefreshRateMismatchKind.NONE -> null
+                        }
+
+                        val hintText = unsupportedNote ?: osMismatchNote
                         if (hintText != null) {
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
@@ -608,7 +637,11 @@ fun SettingsScreen(
                                     onClick = {
                                         themeManager.setRefreshRateMode(mode)
                                         hostActivity?.let { act ->
-                                            DisplayRefreshRateHelper.applyRefreshRate(act, mode.targetHz)
+                                            DisplayRefreshRateHelper.applyRefreshRate(
+                                                activity = act,
+                                                targetHz = mode.targetHz,
+                                                forceReapply = true
+                                            )
                                         }
                                     },
                                     label = { Text(mode.shortLabel) }
@@ -616,7 +649,7 @@ fun SettingsScreen(
                             }
                         }
 
-                        if (osCappedNote != null) {
+                        if (osMismatchNote != null) {
                             TextButton(
                                 onClick = { DisplayRefreshRateHelper.openAndroidDisplaySettings(context) },
                                 contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)
