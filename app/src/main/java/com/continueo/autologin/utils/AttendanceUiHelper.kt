@@ -47,21 +47,28 @@ object AttendanceUiHelper {
         thresholdPercent: Int = 85
     ): AttendanceAlertSummary {
         val threshold = thresholdPercent.coerceIn(50, 95)
-        val sorted = snapshot.subjects.sortedBy { it.clampedPercentage }
+        val scoredSubjects = snapshot.activeSubjects
+        val sorted = scoredSubjects.sortedBy { it.clampedPercentage }
         val overall = snapshot.displayOverallPercentage
         val belowCount = sorted.count { it.clampedPercentage < threshold }
         val dangerCount = sorted.count { it.clampedPercentage < 75 }
         val lowest = sorted.firstOrNull()
+        val hasEffectiveOverall = overall != null &&
+            (scoredSubjects.isNotEmpty() || snapshot.overallPercentage != null)
 
         val severity = when {
-            dangerCount > 0 || (overall != null && overall < 75) -> AttendanceStatus.DANGER
-            belowCount > 0 || (overall != null && overall < threshold) -> AttendanceStatus.WARNING
+            dangerCount > 0 || (hasEffectiveOverall && overall!! < 75) -> AttendanceStatus.DANGER
+            belowCount > 0 || (hasEffectiveOverall && overall!! < threshold) -> AttendanceStatus.WARNING
             else -> AttendanceStatus.SAFE
         }
 
         val headline = when {
             sorted.isEmpty() -> {
-                if (overall != null) "Overall attendance: $overall%" else "Attendance synced"
+                when {
+                    snapshot.subjects.isNotEmpty() -> "No active attendance recorded"
+                    overall != null -> "Overall attendance: $overall%"
+                    else -> "Attendance synced"
+                }
             }
             dangerCount > 0 -> {
                 val extra = if (belowCount > dangerCount) " • $belowCount below $threshold%" else ""
@@ -75,6 +82,7 @@ object AttendanceUiHelper {
         val subline = when {
             lowestDetail != null && overall != null -> "$overall% avg • $lowestDetail"
             lowestDetail != null -> lowestDetail
+            overall != null && snapshot.subjects.isNotEmpty() -> "0% subjects excluded from average"
             overall != null -> "Updated overall summary"
             else -> "Tap to open BMSIT CP"
         }
@@ -106,8 +114,11 @@ object AttendanceUiHelper {
         if (!snapshot.hasData) return false
         if (!onlyBelowThreshold) return true
         val summary = buildAlertSummary(snapshot, thresholdPercent)
-        val overall = snapshot.displayOverallPercentage
-        return summary.belowThresholdCount > 0 || (overall != null && overall < thresholdPercent.coerceIn(50, 95))
+        val overall = summary.overallPercentage
+        val hasEffectiveOverall = overall != null &&
+            (summary.sortedSubjects.isNotEmpty() || snapshot.overallPercentage != null)
+        return summary.belowThresholdCount > 0 ||
+            (hasEffectiveOverall && overall!! < thresholdPercent.coerceIn(50, 95))
     }
 
     fun formatSafeAccountName(

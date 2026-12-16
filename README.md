@@ -18,7 +18,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/adityasing9/BMSIT-CP/releases/download/latest/BMSIT-CP.apk"><img src="https://img.shields.io/badge/Download_BMSIT_CP-v1.2.21_APK-2563EB?style=for-the-badge&logo=android&logoColor=white" alt="Download BMSIT CP v1.2.21 APK" /></a>
+  <a href="https://github.com/adityasing9/BMSIT-CP/releases/download/latest/BMSIT-CP.apk"><img src="https://img.shields.io/badge/Download_BMSIT_CP-v1.2.22_APK-2563EB?style=for-the-badge&logo=android&logoColor=white" alt="Download BMSIT CP v1.2.22 APK" /></a>
   <a href="https://bmsit-cp.vercel.app"><img src="https://img.shields.io/badge/Open_Web_Hub-bmsit--cp.vercel.app-0F172A?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Open Web Hub" /></a>
 </p>
 
@@ -99,7 +99,7 @@ Every manual visit to the **BMSIT&M ContinueO Parent Portal** (`https://student.
 
 | Release Asset | Description | Direct Link |
 | :--- | :--- | :--- |
-| **`BMSIT-CP.apk`** | Latest signed Android APK (`v1.2.21`) | [⬇️ **Download APK**](https://github.com/adityasing9/BMSIT-CP/releases/download/latest/BMSIT-CP.apk) |
+| **`BMSIT-CP.apk`** | Latest signed Android APK (`v1.2.22`) | [⬇️ **Download APK**](https://github.com/adityasing9/BMSIT-CP/releases/download/latest/BMSIT-CP.apk) |
 | **GitHub Releases** | Release history, artifacts & checksums | [📦 **View Releases**](https://github.com/adityasing9/BMSIT-CP/releases/tag/latest) |
 | **Web Hub** | Overview, Android sideload guide & feedback | [🌐 **bmsit-cp.vercel.app**](https://bmsit-cp.vercel.app) |
 | **Feedback Portal** | Bug reports, suggestions & portal changes | [💬 **Submit Feedback**](https://bmsit-cp.vercel.app/feedback) |
@@ -120,7 +120,7 @@ Every manual visit to the **BMSIT&M ContinueO Parent Portal** (`https://student.
 
 ## ⚖️ Why BMSIT CP?
 
-| Experience | Standard Mobile Browser | BMSIT CP (`v1.2.21`) |
+| **Experience** | **Standard Mobile Browser** | **BMSIT CP (`v1.2.22`)** |
 | :--- | :--- | :--- |
 | **Login Time** | 45–60s of repetitive typing | **~2–3 seconds (Single Tap)** |
 | **Home Screen Glance** | None — must log in every time | **Live Attendance Ring & Class Schedule Widgets** |
@@ -144,7 +144,7 @@ Every manual visit to the **BMSIT&M ContinueO Parent Portal** (`https://student.
 - **Privacy-First Fallback Masking:** If an account has no custom display label, widgets and notifications automatically mask the USN (`1T***02`) and never expose DOB or ID Card numbers.
 
 ### 📊 2. Visual Home Screen Attendance Widget
-- **Overall Circular Progress Ring:** Renders an anti-aliased Canvas arc (`≥85%` green, `75–84%` amber, `<75%` red) displaying your overall attendance snapshot.
+- **Overall Circular Progress Ring:** Renders an anti-aliased Canvas arc (`≥85%` green, `75–84%` amber, `<75%` red) displaying your overall attendance snapshot (automatically excluding unstarted `0%` subjects from the average and notification alert counts).
 - **Up to 8 Subject Progress Bars:** Clean **4×2 grid** (`widget_attendance.xml`) with individual percentages and color bars; adapts automatically to 4 cells when resized compactly (`OPTION_APPWIDGET_MIN_HEIGHT`).
 - **Contineo-Native Extractor (`AttendanceExtractor.kt`):**
   - Parses BMSIT Contineo's **Billboard.js** runtime (`window.bb.instance`, including multi-ring attendance gauges) and SVG `.bb-chart-arc` / `.bb-bars` DOM while cleanly skipping CIE/Marks charts.

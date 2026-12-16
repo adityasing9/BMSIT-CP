@@ -418,4 +418,54 @@ class UpdateAndAccountTest {
         assertEquals(79, ScheduleTimelineHelper.attendanceForClass(matchedPrefix, snapshot)?.clampedPercentage)
         assertNull(ScheduleTimelineHelper.attendanceForClass(unmatched, snapshot))
     }
+
+    @Test
+    fun testZeroPercentSubjectsExcludedFromAverageAndAlerts() {
+        val mixedZeroSnapshot = AttendanceSnapshot(
+            accountId = "acc-zero-mix",
+            accountName = "Aaditya",
+            overallPercentage = null,
+            subjects = listOf(
+                SubjectAttendance("BCS501", 90),
+                SubjectAttendance("BAI502", 86),
+                SubjectAttendance("BAI506", 0),
+                SubjectAttendance("BAIP508", 0)
+            ),
+            updatedAtMillis = 1_000_000L
+        )
+        assertEquals(2, mixedZeroSnapshot.activeSubjects.size)
+        assertEquals(88, mixedZeroSnapshot.displayOverallPercentage)
+
+        val summary = AttendanceUiHelper.buildAlertSummary(mixedZeroSnapshot, thresholdPercent = 85)
+        assertEquals(88, summary.overallPercentage)
+        assertEquals(0, summary.belowThresholdCount)
+        assertEquals(0, summary.dangerCount)
+        assertEquals("BAI502", summary.lowestSubject?.name)
+        assertEquals(2, summary.sortedSubjects.size)
+        assertEquals(AttendanceStatus.SAFE, summary.severity)
+        assertEquals("ON TRACK", summary.badgeText)
+        assertFalse(AttendanceUiHelper.shouldPostNotification(mixedZeroSnapshot, onlyBelowThreshold = true, thresholdPercent = 85))
+
+        val explicitZeroOverallSnapshot = mixedZeroSnapshot.copy(overallPercentage = 0)
+        assertEquals(88, explicitZeroOverallSnapshot.displayOverallPercentage)
+
+        val allZeroSnapshot = AttendanceSnapshot(
+            accountId = "acc-all-zero",
+            accountName = "Student",
+            overallPercentage = null,
+            subjects = listOf(
+                SubjectAttendance("BAI506", 0),
+                SubjectAttendance("BAIP508", 0)
+            ),
+            updatedAtMillis = 1_000_000L
+        )
+        assertEquals(0, allZeroSnapshot.displayOverallPercentage)
+        val allZeroSummary = AttendanceUiHelper.buildAlertSummary(allZeroSnapshot, thresholdPercent = 85)
+        assertEquals(0, allZeroSummary.belowThresholdCount)
+        assertEquals(0, allZeroSummary.dangerCount)
+        assertTrue(allZeroSummary.sortedSubjects.isEmpty())
+        assertEquals(AttendanceStatus.SAFE, allZeroSummary.severity)
+        assertFalse(AttendanceUiHelper.shouldPostNotification(allZeroSnapshot, onlyBelowThreshold = true, thresholdPercent = 85))
+        assertTrue(AttendanceUiHelper.shouldPostNotification(allZeroSnapshot, onlyBelowThreshold = false, thresholdPercent = 85))
+    }
 }

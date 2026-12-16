@@ -1,18 +1,18 @@
 {
-  "versionCode": 24,
-  "versionName": "1.2.21",
-  "releaseTitle": "BMSIT CP v1.2.21",
-  "releaseNotes": "• Added Weekly Class Schedule & Timetable editor with synced course quick-picks and BMSIT slot presets\n• Added Resizable Class Schedule Home Screen Widget showing Live/Next class countdown, room, and live attendance %\n• Added 1-tap Shareable Section JSON (export/import & copy across accounts) so classmates can share a section timetable once",
+  "versionCode": 25,
+  "versionName": "1.2.22",
+  "releaseTitle": "BMSIT CP v1.2.22",
+  "releaseNotes": "• Excluded 0% attendance subjects when calculating the overall average percentage\n• Excluded 0% attendance subjects from low-attendance warning counts and notification shortage alerts",
   "downloadUrl": "https://github.com/adityasing9/BMSIT-CP/releases/download/latest/BMSIT-CP.apk",
   "htmlUrl": "https://github.com/adityasing9/BMSIT-CP/releases/latest",
   "web3formsAccessKey": "605e48ce-89a3-44c9-b19c-c2fe53896441",
   "announcement": {
-    "id": "v1.2.21-schedule-launch",
+    "id": "v1.2.22-zero-exclusion",
     "enabled": false,
-    "title": "Class Schedule & Widget Ready",
-    "message": "Build your Mon-Sat timetable or import your classmate's Section JSON right from the Home screen.",
-    "actionUrl": "https://bmsit-cp.vercel.app",
-    "actionLabel": "Open Hub",
+    "title": "Smarter Attendance Average",
+    "message": "Subjects with 0% attendance are now excluded from overall averages and shortage alerts.",
+    "actionUrl": "https://github.com/adityasing9/BMSIT-CP/releases/latest",
+    "actionLabel": "Update Now",
     "minVersionCode": 23,
     "maxVersionCode": 999999
   }

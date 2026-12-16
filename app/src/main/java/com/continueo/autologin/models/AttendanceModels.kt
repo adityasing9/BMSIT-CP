@@ -29,12 +29,20 @@ data class AttendanceSnapshot(
     val subjects: List<SubjectAttendance>,
     val updatedAtMillis: Long
 ) {
+    /**
+     * Subjects with recorded attendance (> 0%). Subjects at 0% are excluded when
+     * computing the average and low-attendance alert counts.
+     */
+    val activeSubjects: List<SubjectAttendance>
+        get() = subjects.filter { it.clampedPercentage > 0 }
+
     val displayOverallPercentage: Int?
-        get() = overallPercentage?.coerceIn(0, 100)
-            ?: if (subjects.isNotEmpty()) {
-                subjects.map { it.clampedPercentage }.average().toInt().coerceIn(0, 100)
-            } else {
-                null
+        get() = overallPercentage?.coerceIn(0, 100)?.takeIf { it > 0 || activeSubjects.isEmpty() }
+            ?: when {
+                activeSubjects.isNotEmpty() ->
+                    activeSubjects.map { it.clampedPercentage }.average().toInt().coerceIn(0, 100)
+                subjects.isNotEmpty() -> 0
+                else -> null
             }
 
     val hasData: Boolean
