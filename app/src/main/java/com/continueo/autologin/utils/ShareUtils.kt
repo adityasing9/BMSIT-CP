@@ -17,11 +17,11 @@ object ShareUtils {
 
     private const val TAG = "ShareUtils"
 
-    const val APP_WEBSITE_URL = "https://bmsit-cp.vercel.app"
-    const val DOWNLOAD_PAGE_URL = "https://bmsit-cp.vercel.app/download"
+    const val APP_WEBSITE_URL = "https://bmsit-cp-web.vercel.app"
+    const val DOWNLOAD_PAGE_URL = "https://bmsit-cp-web.vercel.app/download"
     const val GITHUB_RELEASES_URL = "https://github.com/adityasing9/BMSIT-CP/releases/latest"
-    const val EXTENSION_URL = "https://bmsit-cp.vercel.app/extension"
-    const val FEEDBACK_URL = "https://bmsit-cp.vercel.app/feedback"
+    const val EXTENSION_URL = "https://bmsit-cp-web.vercel.app/extension"
+    const val FEEDBACK_URL = "https://bmsit-cp-web.vercel.app/feedback"
 
     fun openWebsite(context: Context) {
         UpdateManager.openInBrowser(context, APP_WEBSITE_URL)

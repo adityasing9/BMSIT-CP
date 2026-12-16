@@ -18,7 +18,7 @@ enum class FeedbackCategory(val label: String, val subjectPrefix: String) {
 object FeedbackManager {
 
     const val WEB3FORMS_SUBMIT_URL = "https://api.web3forms.com/submit"
-    const val FEEDBACK_WEB_URL = "https://bmsit-cp.vercel.app/feedback"
+    const val FEEDBACK_WEB_URL = "https://bmsit-cp-web.vercel.app/feedback"
 
     /**
      * Public Web3Forms Access Key.
@@ -170,7 +170,7 @@ object FeedbackManager {
                 doOutput = true
                 setRequestProperty("Content-Type", "application/json; charset=UTF-8")
                 setRequestProperty("Accept", "application/json")
-                setRequestProperty("Origin", "https://bmsit-cp.vercel.app")
+                setRequestProperty("Origin", "https://bmsit-cp-web.vercel.app")
                 setRequestProperty("Referer", FEEDBACK_WEB_URL)
                 setRequestProperty(
                     "User-Agent",

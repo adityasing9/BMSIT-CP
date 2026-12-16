@@ -256,7 +256,7 @@ class UpdateAndAccountTest {
             enabled = true,
             title = "Portal Maintenance",
             message = "BMSIT portal maintenance tonight",
-            actionUrl = "https://bmsit-cp.vercel.app",
+            actionUrl = "https://bmsit-cp-web.vercel.app",
             minVersionCode = 20,
             maxVersionCode = 30
         )
@@ -266,7 +266,7 @@ class UpdateAndAccountTest {
         assertFalse(notice.shouldDeliver(currentVersionCode = 19, lastSeenId = ""))
         assertFalse(notice.shouldDeliver(currentVersionCode = 31, lastSeenId = ""))
         assertFalse(notice.copy(enabled = false).shouldDeliver(currentVersionCode = 23, lastSeenId = ""))
-        assertEquals("https://bmsit-cp.vercel.app", notice.sanitizedActionUrl())
+        assertEquals("https://bmsit-cp-web.vercel.app", notice.sanitizedActionUrl())
         assertEquals("", notice.copy(actionUrl = "javascript:alert(1)").sanitizedActionUrl())
     }
 

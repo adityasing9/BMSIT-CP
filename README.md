@@ -9,7 +9,7 @@
 <p>
   <a href="https://github.com/adityasing9/BMSIT-CP/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/adityasing9/BMSIT-CP/build.yml?branch=main&label=Build%20%26%20Release&logo=githubactions&logoColor=white" alt="Build & Release APK" /></a>
   <a href="https://github.com/adityasing9/BMSIT-CP/releases/tag/latest"><img src="https://img.shields.io/github/v/release/adityasing9/BMSIT-CP?color=007AFF&label=Latest%20APK&logo=github" alt="Latest Release" /></a>
-  <a href="https://bmsit-cp.vercel.app"><img src="https://img.shields.io/badge/Website-bmsit--cp.vercel.app-2563eb?logo=vercel&logoColor=white" alt="Website" /></a>
+  <a href="https://bmsit-cp-web.vercel.app"><img src="https://img.shields.io/badge/Website-bmsit--cp--web.vercel.app-2563eb?logo=vercel&logoColor=white" alt="Website" /></a>
   <a href="https://developer.android.com"><img src="https://img.shields.io/badge/Android-8.0%2B%20(API%2026%2B)-3DDC84?logo=android&logoColor=white" alt="Android Min SDK" /></a>
   <a href="https://kotlinlang.org"><img src="https://img.shields.io/badge/Kotlin-1.9.22-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin" /></a>
   <a href="https://developer.android.com/jetpack/compose"><img src="https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?logo=jetpackcompose&logoColor=white" alt="Jetpack Compose" /></a>
@@ -19,7 +19,7 @@
 
 <p>
   <a href="https://github.com/adityasing9/BMSIT-CP/releases/download/latest/BMSIT-CP.apk"><img src="https://img.shields.io/badge/Download_BMSIT_CP-Latest_APK-2563EB?style=for-the-badge&logo=android&logoColor=white" alt="Download Latest BMSIT CP APK" /></a>
-  <a href="https://bmsit-cp.vercel.app"><img src="https://img.shields.io/badge/Open_Web_Hub-bmsit--cp.vercel.app-0F172A?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Open Web Hub" /></a>
+  <a href="https://bmsit-cp-web.vercel.app"><img src="https://img.shields.io/badge/Open_Web_Hub-bmsit--cp--web.vercel.app-0F172A?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Open Web Hub" /></a>
 </p>
 
 <p>
@@ -101,8 +101,8 @@ Every manual visit to the **BMSIT&M ContinueO Parent Portal** (`https://student.
 | :--- | :--- | :--- |
 | **`BMSIT-CP.apk` (Always Latest)** | Latest signed Android APK (versioned `BMSIT-CP-v*.apk` on Releases) | [⬇️ **Download Latest APK**](https://github.com/adityasing9/BMSIT-CP/releases/download/latest/BMSIT-CP.apk) |
 | **GitHub Releases** | Release history, artifacts & checksums | [📦 **View Releases**](https://github.com/adityasing9/BMSIT-CP/releases/tag/latest) |
-| **Web Hub** | Overview, Android sideload guide & feedback | [🌐 **bmsit-cp.vercel.app**](https://bmsit-cp.vercel.app) |
-| **Feedback Portal** | Bug reports, suggestions & portal changes | [💬 **Submit Feedback**](https://bmsit-cp.vercel.app/feedback) |
+| **Web Hub** | Overview, Android sideload guide & feedback | [🌐 **bmsit-cp-web.vercel.app**](https://bmsit-cp-web.vercel.app) |
+| **Feedback Portal** | Bug reports, suggestions & portal changes | [💬 **Submit Feedback**](https://bmsit-cp-web.vercel.app/feedback) |
 
 </td>
     <td align="center" valign="middle" width="25%">
@@ -177,7 +177,7 @@ Every manual visit to the **BMSIT&M ContinueO Parent Portal** (`https://student.
 - **Unified Release Keystore:** Signed consistently so OTA updates upgrade cleanly without signature conflicts.
 
 ### 💬 6. Built-In Feedback & Complaint System
-- **Powered by Web3Forms (`FeedbackDialog.kt` & `FeedbackManager.kt`):** Send bug reports, portal layout changes, or feature ideas directly from the Home Screen, Settings, Portal Error screen, or [bmsit-cp.vercel.app/feedback](https://bmsit-cp.vercel.app/feedback).
+- **Powered by Web3Forms (`FeedbackDialog.kt` & `FeedbackManager.kt`):** Send bug reports, portal layout changes, or feature ideas directly from the Home Screen, Settings, Portal Error screen, or [bmsit-cp-web.vercel.app/feedback](https://bmsit-cp-web.vercel.app/feedback).
 - **Privacy Safe:** Contact field is optional (`Anonymous` supported), device metadata is opt-in, and student credentials are never attached.
 
 ### 🌐 7. Open Portal in External Browser
@@ -264,7 +264,7 @@ Once users run **`v1.2.20+`** (`versionCode >= 23`), maintainers can push announ
   "enabled": true,
   "title": "Exam Hall Ticket Live",
   "message": "Portal hall tickets are available. Tap below or Sync inside BMSIT CP.",
-  "actionUrl": "https://bmsit-cp.vercel.app",
+  "actionUrl": "https://bmsit-cp-web.vercel.app",
   "actionLabel": "Open Hub",
   "minVersionCode": 23,
   "maxVersionCode": 999999
@@ -475,7 +475,7 @@ Android requires upgrades to match the existing APK signing key. Starting from <
 <ol>
   <li>Open <b>Settings → Data Management → Export Accounts Backup</b> and save your JSON.</li>
   <li>Uninstall the old pre-v1.2.0 build once.</li>
-  <li>Install the latest APK from <a href="https://github.com/adityasing9/BMSIT-CP/releases/tag/latest">GitHub Releases</a> or <a href="https://bmsit-cp.vercel.app">bmsit-cp.vercel.app</a>.</li>
+  <li>Install the latest APK from <a href="https://github.com/adityasing9/BMSIT-CP/releases/tag/latest">GitHub Releases</a> or <a href="https://bmsit-cp-web.vercel.app">bmsit-cp-web.vercel.app</a>.</li>
   <li>Restore via <b>Settings → Import Accounts Backup</b>.</li>
 </ol>
 </details>
@@ -490,7 +490,7 @@ If **BMSIT CP** saves you time on campus, consider giving this repo a ⭐ **star
 
 [![Star on GitHub](https://img.shields.io/badge/Star_on_GitHub-BMSIT--CP-F59E0B?style=for-the-badge&logo=github&logoColor=white)](https://github.com/adityasing9/BMSIT-CP)
 [![Follow @adityasing9](https://img.shields.io/badge/Follow-%40adityasing9-1E293B?style=for-the-badge&logo=github&logoColor=white)](https://github.com/adityasing9)
-[![Send Feedback](https://img.shields.io/badge/Send_Feedback-bmsit--cp.vercel.app-16A34A?style=for-the-badge&logo=googleforms&logoColor=white)](https://bmsit-cp.vercel.app/feedback)
+[![Send Feedback](https://img.shields.io/badge/Send_Feedback-bmsit--cp--web.vercel.app-16A34A?style=for-the-badge&logo=googleforms&logoColor=white)](https://bmsit-cp-web.vercel.app/feedback)
 
 </div>
 

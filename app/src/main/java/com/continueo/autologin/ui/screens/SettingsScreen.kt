@@ -1161,7 +1161,7 @@ fun SettingsScreen(
 
             ListItem(
                 headlineContent = { Text("Feedback Form on Website") },
-                supportingContent = { Text("Open bmsit-cp.vercel.app/feedback in browser") },
+                supportingContent = { Text("Open bmsit-cp-web.vercel.app/feedback in browser") },
                 leadingContent = {
                     Icon(
                         painter = painterResource(id = R.drawable.ic_globe),
@@ -1258,7 +1258,7 @@ fun SettingsScreen(
 
             ListItem(
                 headlineContent = { Text("Official Website") },
-                supportingContent = { Text("bmsit-cp.vercel.app • Guides, Extension & Downloads") },
+                supportingContent = { Text("bmsit-cp-web.vercel.app • Guides, Extension & Downloads") },
                 leadingContent = {
                     Icon(
                         painter = painterResource(id = R.drawable.ic_globe),
