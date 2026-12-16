@@ -1,7 +1,13 @@
 package com.continueo.autologin.utils
 
 import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.hardware.display.DisplayManager
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
 import android.view.Display
 import android.view.WindowManager
 import kotlin.math.abs
@@ -25,6 +31,7 @@ data class RefreshRateSelection(
 
 data class DisplayRefreshInfo(
     val activeHz: Int,
+    val modeHz: Int,
     val maxSupportedHz: Int,
     val supportedHz: List<Int>
 )
@@ -88,7 +95,6 @@ object DisplayRefreshRateHelper {
         val targetFloat = targetHz.toFloat()
         val exactMatches = options.filter { abs(it.rate - targetFloat) <= HZ_TOLERANCE }
         val chosen = if (exactMatches.isNotEmpty()) {
-            // Prefer an exact Display.Mode entry over a seamless alternative when available
             exactMatches
                 .sortedWith(
                     compareByDescending<RateOption> { it.isDirectMode }
@@ -96,7 +102,6 @@ object DisplayRefreshRateHelper {
                 )
                 .first()
         } else {
-            // Fall back to the highest supported rate <= targetHz, else nearest rate
             options.filter { it.rate <= targetFloat + HZ_TOLERANCE }
                 .maxWithOrNull(compareBy<RateOption> { it.rate }.thenBy { it.isDirectMode })
                 ?: options.minByOrNull { abs(it.rate - targetFloat) }!!
@@ -155,11 +160,21 @@ object DisplayRefreshRateHelper {
 
             val params = window.attributes
             if (params.preferredDisplayModeId != selection.preferredModeId ||
-                params.preferredRefreshRate != selection.preferredRefreshRate
+                abs(params.preferredRefreshRate - selection.preferredRefreshRate) > 0.1f
             ) {
                 params.preferredDisplayModeId = selection.preferredModeId
                 params.preferredRefreshRate = selection.preferredRefreshRate
                 window.attributes = params
+
+                val decor = window.decorView
+                if (decor.isAttachedToWindow) {
+                    try {
+                        activity.windowManager?.updateViewLayout(decor, params)
+                    } catch (_: Exception) {
+                        // Safe fallback if window token state changed concurrently
+                    }
+                    decor.postInvalidateOnAnimation()
+                }
             }
         } catch (_: Exception) {
             // Keep resilient across OEM display implementations
@@ -177,16 +192,54 @@ object DisplayRefreshRateHelper {
                 currentWidth = currentMode.physicalWidth,
                 currentHeight = currentMode.physicalHeight
             )
-            val activeHz = display.refreshRate.roundToInt().coerceAtLeast(currentMode.refreshRate.roundToInt())
-            val maxSupported = (supportedHz.maxOrNull() ?: activeHz).coerceAtLeast(activeHz)
+            val modeHz = currentMode.refreshRate.roundToInt()
+            val liveHz = if (display.refreshRate > 1f) {
+                display.refreshRate.roundToInt()
+            } else {
+                modeHz
+            }
+            val maxSupported = (supportedHz.maxOrNull() ?: maxOf(liveHz, modeHz))
+                .coerceAtLeast(maxOf(liveHz, modeHz))
             DisplayRefreshInfo(
-                activeHz = activeHz,
+                activeHz = liveHz,
+                modeHz = modeHz,
                 maxSupportedHz = maxSupported,
-                supportedHz = supportedHz.ifEmpty { listOf(activeHz) }
+                supportedHz = supportedHz.ifEmpty { listOf(liveHz) }
             )
         } catch (_: Exception) {
             null
         }
+    }
+
+    fun registerDisplayListener(context: Context, onChanged: () -> Unit): () -> Unit {
+        val dm = context.getSystemService(Context.DISPLAY_SERVICE) as? DisplayManager ?: return {}
+        val listener = object : DisplayManager.DisplayListener {
+            override fun onDisplayAdded(displayId: Int) {}
+            override fun onDisplayRemoved(displayId: Int) {}
+            override fun onDisplayChanged(displayId: Int) {
+                onChanged()
+            }
+        }
+        return try {
+            dm.registerDisplayListener(listener, Handler(Looper.getMainLooper()))
+            val unregister: () -> Unit = {
+                try {
+                    dm.unregisterDisplayListener(listener)
+                } catch (_: Exception) {}
+            }
+            unregister
+        } catch (_: Exception) {
+            {}
+        }
+    }
+
+    fun openAndroidDisplaySettings(context: Context) {
+        try {
+            val intent = Intent(Settings.ACTION_DISPLAY_SETTINGS).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(intent)
+        } catch (_: Exception) {}
     }
 
     @Suppress("DEPRECATION")

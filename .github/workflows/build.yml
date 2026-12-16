@@ -27,6 +27,14 @@ jobs:
     - name: Grant execute permission for gradlew
       run: chmod +x gradlew
 
+    - name: Extract App Version
+      id: get_version
+      shell: bash
+      run: |
+        VERSION=$(grep 'versionName = ' app/build.gradle.kts | head -n 1 | sed -E 's/.*"([^"]+)".*/\1/')
+        echo "version=$VERSION" >> $GITHUB_OUTPUT
+        echo "Detected app version: $VERSION"
+
     - name: Build Release APK
       run: ./gradlew assembleRelease --stacktrace
 
@@ -36,7 +44,7 @@ jobs:
         mkdir -p release-apk
         echo "=== Listing all outputs ==="
         find app/build/outputs/ -type f || true
-        
+
         APK_FILE=$(find app/build/outputs/apk/release/ -name "*.apk" -type f | head -n 1)
         if [ -z "$APK_FILE" ]; then
           echo "No APK found in app/build/outputs/apk/release/! Searching everywhere..."
@@ -45,8 +53,9 @@ jobs:
 
         if [ -n "$APK_FILE" ] && [ -f "$APK_FILE" ]; then
           echo "Found APK at: $APK_FILE"
-          cp -v "$APK_FILE" release-apk/BMSIT-CP.apk
-          cp -v "$APK_FILE" release-apk/ContinueO-AutoLogin.apk
+          VERSION="${{ steps.get_version.outputs.version }}"
+          cp -v "$APK_FILE" "release-apk/BMSIT-CP-v${VERSION}.apk"
+          cp -v "$APK_FILE" "release-apk/BMSIT-CP.apk"
           ls -lh release-apk/
         else
           echo "ERROR: No APK file was generated during build!"
@@ -56,18 +65,10 @@ jobs:
     - name: Upload Artifact
       uses: actions/upload-artifact@v4
       with:
-        name: bmsit-cp-apk
-        path: release-apk/BMSIT-CP.apk
+        name: bmsit-cp-v${{ steps.get_version.outputs.version }}-apk
+        path: release-apk/BMSIT-CP-v${{ steps.get_version.outputs.version }}.apk
         if-no-files-found: warn
         retention-days: 14
-
-    - name: Extract App Version
-      id: get_version
-      shell: bash
-      run: |
-        VERSION=$(grep 'versionName = ' app/build.gradle.kts | head -n 1 | sed -E 's/.*"([^"]+)".*/\1/')
-        echo "version=$VERSION" >> $GITHUB_OUTPUT
-        echo "Detected app version: $VERSION"
 
     - name: Delete old release
       run: |
@@ -82,11 +83,11 @@ jobs:
         name: "BMSIT CP v${{ steps.get_version.outputs.version }}"
         body: |
           ### BMSIT CP v${{ steps.get_version.outputs.version }}
-          - Automated build generated from commit `${{ github.sha }}`
-          - Direct APK download available below (`BMSIT-CP.apk`).
+          - Automated R8-optimized release build generated from commit `${{ github.sha }}`
+          - Download **`BMSIT-CP-v${{ steps.get_version.outputs.version }}.apk`** below (or `BMSIT-CP.apk` static latest link).
         files: |
+          release-apk/BMSIT-CP-v${{ steps.get_version.outputs.version }}.apk
           release-apk/BMSIT-CP.apk
-          release-apk/ContinueO-AutoLogin.apk
         fail_on_unmatched_files: true
         make_latest: true
         prerelease: false

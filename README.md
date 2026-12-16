@@ -18,7 +18,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/adityasing9/BMSIT-CP/releases/download/latest/BMSIT-CP.apk"><img src="https://img.shields.io/badge/Download_BMSIT_CP-v1.2.25_APK-2563EB?style=for-the-badge&logo=android&logoColor=white" alt="Download BMSIT CP v1.2.25 APK" /></a>
+  <a href="https://github.com/adityasing9/BMSIT-CP/releases/download/latest/BMSIT-CP-v1.2.26.apk"><img src="https://img.shields.io/badge/Download_BMSIT_CP-v1.2.26_APK-2563EB?style=for-the-badge&logo=android&logoColor=white" alt="Download BMSIT CP v1.2.26 APK" /></a>
   <a href="https://bmsit-cp.vercel.app"><img src="https://img.shields.io/badge/Open_Web_Hub-bmsit--cp.vercel.app-0F172A?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Open Web Hub" /></a>
 </p>
 
@@ -99,7 +99,7 @@ Every manual visit to the **BMSIT&M ContinueO Parent Portal** (`https://student.
 
 | Release Asset | Description | Direct Link |
 | :--- | :--- | :--- |
-| **`BMSIT-CP.apk`** | Latest signed Android APK (`v1.2.25`) | [⬇️ **Download APK**](https://github.com/adityasing9/BMSIT-CP/releases/download/latest/BMSIT-CP.apk) |
+| **`BMSIT-CP-v1.2.26.apk`** | Latest signed Android APK (`v1.2.26`) | [⬇️ **Download APK**](https://github.com/adityasing9/BMSIT-CP/releases/download/latest/BMSIT-CP-v1.2.26.apk) |
 | **GitHub Releases** | Release history, artifacts & checksums | [📦 **View Releases**](https://github.com/adityasing9/BMSIT-CP/releases/tag/latest) |
 | **Web Hub** | Overview, Android sideload guide & feedback | [🌐 **bmsit-cp.vercel.app**](https://bmsit-cp.vercel.app) |
 | **Feedback Portal** | Bug reports, suggestions & portal changes | [💬 **Submit Feedback**](https://bmsit-cp.vercel.app/feedback) |
@@ -120,7 +120,7 @@ Every manual visit to the **BMSIT&M ContinueO Parent Portal** (`https://student.
 
 ## ⚖️ Why BMSIT CP?
 
-| **Experience** | **Standard Mobile Browser** | **BMSIT CP (`v1.2.25`)** |
+| **Experience** | **Standard Mobile Browser** | **BMSIT CP (`v1.2.26`)** |
 | :--- | :--- | :--- |
 | **Login Time** | 45–60s of repetitive typing | **~2–3 seconds (Single Tap)** |
 | **Home Screen Glance** | None — must log in every time | **Live Attendance Ring & Class Schedule Widgets** |

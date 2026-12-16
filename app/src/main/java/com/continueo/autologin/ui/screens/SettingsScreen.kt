@@ -130,7 +130,7 @@ fun SettingsScreen(
     var reminderHour by remember { mutableStateOf(notificationPrefs.reminderHour) }
 
     val lifecycleOwner = LocalLifecycleOwner.current
-    DisposableEffect(lifecycleOwner) {
+    DisposableEffect(lifecycleOwner, hostActivity) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 hasNotificationPermission = AttendanceNotificationManager.hasPermission(context)
@@ -138,12 +138,28 @@ fun SettingsScreen(
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+        val unregisterDisplay = DisplayRefreshRateHelper.registerDisplayListener(context) {
+            refreshRateInfo = hostActivity?.let { DisplayRefreshRateHelper.getRefreshRateInfo(it) }
+        }
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            unregisterDisplay()
+        }
     }
 
-    LaunchedEffect(themeSettings.refreshRateMode) {
-        delay(180L)
-        refreshRateInfo = hostActivity?.let { DisplayRefreshRateHelper.getRefreshRateInfo(it) }
+    LaunchedEffect(themeSettings.refreshRateMode, hostActivity) {
+        if (hostActivity != null) {
+            DisplayRefreshRateHelper.applyRefreshRate(
+                activity = hostActivity,
+                targetHz = themeSettings.refreshRateMode.targetHz
+            )
+            // Sample across mode-switch settle window while rendering a frame so LTPO reflects change
+            for (waitMs in longArrayOf(60L, 180L, 350L)) {
+                delay(waitMs)
+                hostActivity.window?.decorView?.postInvalidateOnAnimation()
+                refreshRateInfo = DisplayRefreshRateHelper.getRefreshRateInfo(hostActivity)
+            }
+        }
     }
 
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
@@ -540,7 +556,12 @@ fun SettingsScreen(
                     Column {
                         val statusText = if (panelInfo != null) {
                             val supportedText = panelInfo.supportedHz.joinToString(" / ") { "${it} Hz" }
-                            "Active: ${panelInfo.activeHz} Hz • Panel supports: $supportedText"
+                            val modeSuffix = if (panelInfo.modeHz != panelInfo.activeHz) {
+                                " (Mode: ${panelInfo.modeHz} Hz)"
+                            } else {
+                                ""
+                            }
+                            "Active: ${panelInfo.activeHz} Hz$modeSuffix • Panel: $supportedText"
                         } else {
                             "Choose Auto or switch manually between 60, 90, 120, and 144 Hz"
                         }
@@ -561,7 +582,7 @@ fun SettingsScreen(
                             panelInfo.maxSupportedHz >= desiredEffectiveHz &&
                             panelInfo.activeHz < desiredEffectiveHz - 3
                         ) {
-                            "OS capped at ${panelInfo.activeHz} Hz — allow ${desiredEffectiveHz} Hz for BMSIT CP in Android Display settings if needed."
+                            "OS currently reports ${panelInfo.activeHz} Hz — Android/OEM Display settings or battery/adaptive mode may override app rate requests."
                         } else null
 
                         val hintText = unsupportedNote ?: osCappedNote
@@ -584,9 +605,23 @@ fun SettingsScreen(
                             RefreshRateMode.values().forEach { mode ->
                                 FilterChip(
                                     selected = selectedRefreshMode == mode,
-                                    onClick = { themeManager.setRefreshRateMode(mode) },
+                                    onClick = {
+                                        themeManager.setRefreshRateMode(mode)
+                                        hostActivity?.let { act ->
+                                            DisplayRefreshRateHelper.applyRefreshRate(act, mode.targetHz)
+                                        }
+                                    },
                                     label = { Text(mode.shortLabel) }
                                 )
+                            }
+                        }
+
+                        if (osCappedNote != null) {
+                            TextButton(
+                                onClick = { DisplayRefreshRateHelper.openAndroidDisplaySettings(context) },
+                                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)
+                            ) {
+                                Text("Open Android Display Settings ↗")
                             }
                         }
                     }
