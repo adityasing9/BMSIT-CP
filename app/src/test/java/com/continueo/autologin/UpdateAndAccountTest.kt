@@ -492,10 +492,28 @@ class UpdateAndAccountTest {
             modes,
             currentWidth = 1080,
             currentHeight = 2400,
-            capAt60Hz = true
+            targetHz = 60
         )
         assertEquals(1, cap60?.preferredModeId)
         assertEquals(60f, cap60?.preferredRefreshRate ?: 0f, 0.01f)
+
+        val pick120 = DisplayRefreshRateHelper.selectRefreshRate(
+            modes,
+            currentWidth = 1080,
+            currentHeight = 2400,
+            targetHz = 120
+        )
+        assertEquals(2, pick120?.preferredModeId)
+        assertEquals(120f, pick120?.preferredRefreshRate ?: 0f, 0.01f)
+
+        val pick90FallbackOn60And120 = DisplayRefreshRateHelper.selectRefreshRate(
+            modes,
+            currentWidth = 1080,
+            currentHeight = 2400,
+            targetHz = 90
+        )
+        assertEquals(1, pick90FallbackOn60And120?.preferredModeId)
+        assertEquals(60f, pick90FallbackOn60And120?.preferredRefreshRate ?: 0f, 0.01f)
 
         val seamlessVrrModes = listOf(
             RefreshRateCandidate(modeId = 10, physicalWidth = 1080, physicalHeight = 2400, refreshRate = 60f),
@@ -507,14 +525,33 @@ class UpdateAndAccountTest {
                 alternativeRefreshRates = listOf(90f, 144f)
             )
         )
-        val seamlessPick = DisplayRefreshRateHelper.selectRefreshRate(
+        val seamlessPickMax = DisplayRefreshRateHelper.selectRefreshRate(
             seamlessVrrModes,
             currentWidth = 1080,
             currentHeight = 2400,
-            capAt60Hz = false
+            targetHz = null
         )
-        assertEquals(0, seamlessPick?.preferredModeId)
-        assertEquals(144f, seamlessPick?.preferredRefreshRate ?: 0f, 0.01f)
+        assertEquals(0, seamlessPickMax?.preferredModeId)
+        assertEquals(144f, seamlessPickMax?.preferredRefreshRate ?: 0f, 0.01f)
+
+        val seamlessPick90 = DisplayRefreshRateHelper.selectRefreshRate(
+            seamlessVrrModes,
+            currentWidth = 1080,
+            currentHeight = 2400,
+            targetHz = 90
+        )
+        assertEquals(0, seamlessPick90?.preferredModeId)
+        assertEquals(90f, seamlessPick90?.preferredRefreshRate ?: 0f, 0.01f)
+
+        val pick144On120Panel = DisplayRefreshRateHelper.selectRefreshRate(
+            modes.filter { it.refreshRate <= 120f },
+            currentWidth = 1080,
+            currentHeight = 2400,
+            targetHz = 144
+        )
+        assertEquals(2, pick144On120Panel?.preferredModeId)
+        assertEquals(120f, pick144On120Panel?.preferredRefreshRate ?: 0f, 0.01f)
+
         assertEquals(
             listOf(60, 90, 120, 144),
             DisplayRefreshRateHelper.collectSupportedHz(seamlessVrrModes, 1080, 2400)

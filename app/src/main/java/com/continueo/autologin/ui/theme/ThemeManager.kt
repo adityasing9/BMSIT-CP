@@ -20,9 +20,16 @@ enum class ColorAccent(val title: String, val primaryColor: Long, val darkPrimar
     AMBER("Sunset Amber", 0xFFD97706L, 0xFFFBBF24L)
 }
 
-enum class RefreshRateMode(val title: String) {
-    MAX_AUTO("Max Native (Up to 144 Hz)"),
-    BATTERY_60("60 Hz (Battery Saver)")
+enum class RefreshRateMode(
+    val shortLabel: String,
+    val title: String,
+    val targetHz: Int?
+) {
+    MAX_AUTO("Auto", "Auto (Max Native)", null),
+    HZ_60("60 Hz", "60 Hz", 60),
+    HZ_90("90 Hz", "90 Hz", 90),
+    HZ_120("120 Hz", "120 Hz", 120),
+    HZ_144("144 Hz", "144 Hz", 144)
 }
 
 data class ThemeSettings(
@@ -53,7 +60,10 @@ class ThemeManager(context: Context) {
 
         val refreshName = prefs.getString("refresh_rate_mode", RefreshRateMode.MAX_AUTO.name)
             ?: RefreshRateMode.MAX_AUTO.name
-        val refreshMode = try { RefreshRateMode.valueOf(refreshName) } catch (_: Exception) { RefreshRateMode.MAX_AUTO }
+        val refreshMode = when (refreshName) {
+            "BATTERY_60", "HZ_60" -> RefreshRateMode.HZ_60
+            else -> try { RefreshRateMode.valueOf(refreshName) } catch (_: Exception) { RefreshRateMode.MAX_AUTO }
+        }
 
         return ThemeSettings(
             themeMode = mode,

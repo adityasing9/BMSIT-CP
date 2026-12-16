@@ -26,7 +26,6 @@ import com.continueo.autologin.ui.screens.ScheduleScreen
 import com.continueo.autologin.ui.screens.SettingsScreen
 import com.continueo.autologin.ui.screens.SetupScreen
 import com.continueo.autologin.ui.theme.ContineoAutoLoginTheme
-import com.continueo.autologin.ui.theme.RefreshRateMode
 import com.continueo.autologin.ui.theme.ThemeManager
 import com.continueo.autologin.utils.DisplayRefreshRateHelper
 import com.continueo.autologin.widget.AttendanceWidgetProvider
@@ -44,7 +43,7 @@ class MainActivity : ComponentActivity() {
         themeManager = ThemeManager(applicationContext)
         DisplayRefreshRateHelper.applyRefreshRate(
             activity = this,
-            capAt60Hz = themeManager.themeSettings.value.refreshRateMode == RefreshRateMode.BATTERY_60
+            targetHz = themeManager.themeSettings.value.refreshRateMode.targetHz
         )
         handleWidgetIntent(intent)
         setContent {
@@ -52,7 +51,7 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(themeSettings.refreshRateMode) {
                 DisplayRefreshRateHelper.applyRefreshRate(
                     activity = this@MainActivity,
-                    capAt60Hz = themeSettings.refreshRateMode == RefreshRateMode.BATTERY_60
+                    targetHz = themeSettings.refreshRateMode.targetHz
                 )
             }
             ContineoAutoLoginTheme(themeSettings = themeSettings) {
@@ -72,7 +71,7 @@ class MainActivity : ComponentActivity() {
         if (::themeManager.isInitialized) {
             DisplayRefreshRateHelper.applyRefreshRate(
                 activity = this,
-                capAt60Hz = themeManager.themeSettings.value.refreshRateMode == RefreshRateMode.BATTERY_60
+                targetHz = themeManager.themeSettings.value.refreshRateMode.targetHz
             )
         }
     }
@@ -82,7 +81,7 @@ class MainActivity : ComponentActivity() {
         if (hasFocus && ::themeManager.isInitialized) {
             DisplayRefreshRateHelper.applyRefreshRate(
                 activity = this,
-                capAt60Hz = themeManager.themeSettings.value.refreshRateMode == RefreshRateMode.BATTERY_60
+                targetHz = themeManager.themeSettings.value.refreshRateMode.targetHz
             )
         }
     }

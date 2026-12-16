@@ -10,6 +10,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -530,9 +531,9 @@ fun SettingsScreen(
 
             HorizontalDivider()
 
-            // Display Refresh Rate (Up to 144 Hz)
+            // Display Refresh Rate (Auto / 60 / 90 / 120 / 144 Hz)
             val panelInfo = refreshRateInfo
-            val maxPanelHz = panelInfo?.maxSupportedHz ?: 144
+            val selectedRefreshMode = themeSettings.refreshRateMode
             ListItem(
                 headlineContent = { Text("Display Refresh Rate") },
                 supportingContent = {
@@ -541,43 +542,52 @@ fun SettingsScreen(
                             val supportedText = panelInfo.supportedHz.joinToString(" / ") { "${it} Hz" }
                             "Active: ${panelInfo.activeHz} Hz • Panel supports: $supportedText"
                         } else {
-                            "Requests your screen's highest native refresh rate up to 144 Hz"
+                            "Choose Auto or switch manually between 60, 90, 120, and 144 Hz"
                         }
                         Text(statusText)
-                        if (panelInfo != null &&
-                            panelInfo.maxSupportedHz >= 90 &&
-                            panelInfo.activeHz < panelInfo.maxSupportedHz &&
-                            themeSettings.refreshRateMode == RefreshRateMode.MAX_AUTO
+
+                        val requestedHz = selectedRefreshMode.targetHz
+                        val unsupportedNote = if (panelInfo != null &&
+                            requestedHz != null &&
+                            panelInfo.supportedHz.none { kotlin.math.abs(it - requestedHz) <= 3 }
                         ) {
+                            "${requestedHz} Hz isn't reported by this panel — using closest supported mode (max ${panelInfo.maxSupportedHz} Hz)."
+                        } else null
+
+                        val desiredEffectiveHz = requestedHz ?: (panelInfo?.maxSupportedHz ?: 0)
+                        val osCappedNote = if (unsupportedNote == null &&
+                            panelInfo != null &&
+                            desiredEffectiveHz >= 90 &&
+                            panelInfo.maxSupportedHz >= desiredEffectiveHz &&
+                            panelInfo.activeHz < desiredEffectiveHz - 3
+                        ) {
+                            "OS capped at ${panelInfo.activeHz} Hz — allow ${desiredEffectiveHz} Hz for BMSIT CP in Android Display settings if needed."
+                        } else null
+
+                        val hintText = unsupportedNote ?: osCappedNote
+                        if (hintText != null) {
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "OS capped at ${panelInfo.activeHz} Hz — allow ${panelInfo.maxSupportedHz} Hz for BMSIT CP in Android Display settings if needed.",
+                                text = hintText,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.primary
                             )
                         }
+
                         Row(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            modifier = Modifier.padding(top = 6.dp)
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState())
+                                .padding(top = 6.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            FilterChip(
-                                selected = themeSettings.refreshRateMode == RefreshRateMode.MAX_AUTO,
-                                onClick = { themeManager.setRefreshRateMode(RefreshRateMode.MAX_AUTO) },
-                                label = {
-                                    Text(
-                                        if (panelInfo != null && maxPanelHz >= 90) {
-                                            "Max (${maxPanelHz} Hz)"
-                                        } else {
-                                            "Max Auto"
-                                        }
-                                    )
-                                }
-                            )
-                            FilterChip(
-                                selected = themeSettings.refreshRateMode == RefreshRateMode.BATTERY_60,
-                                onClick = { themeManager.setRefreshRateMode(RefreshRateMode.BATTERY_60) },
-                                label = { Text("60 Hz Saver") }
-                            )
+                            RefreshRateMode.values().forEach { mode ->
+                                FilterChip(
+                                    selected = selectedRefreshMode == mode,
+                                    onClick = { themeManager.setRefreshRateMode(mode) },
+                                    label = { Text(mode.shortLabel) }
+                                )
+                            }
                         }
                     }
                 },

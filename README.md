@@ -18,7 +18,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/adityasing9/BMSIT-CP/releases/download/latest/BMSIT-CP.apk"><img src="https://img.shields.io/badge/Download_BMSIT_CP-v1.2.24_APK-2563EB?style=for-the-badge&logo=android&logoColor=white" alt="Download BMSIT CP v1.2.24 APK" /></a>
+  <a href="https://github.com/adityasing9/BMSIT-CP/releases/download/latest/BMSIT-CP.apk"><img src="https://img.shields.io/badge/Download_BMSIT_CP-v1.2.25_APK-2563EB?style=for-the-badge&logo=android&logoColor=white" alt="Download BMSIT CP v1.2.25 APK" /></a>
   <a href="https://bmsit-cp.vercel.app"><img src="https://img.shields.io/badge/Open_Web_Hub-bmsit--cp.vercel.app-0F172A?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Open Web Hub" /></a>
 </p>
 
@@ -99,7 +99,7 @@ Every manual visit to the **BMSIT&M ContinueO Parent Portal** (`https://student.
 
 | Release Asset | Description | Direct Link |
 | :--- | :--- | :--- |
-| **`BMSIT-CP.apk`** | Latest signed Android APK (`v1.2.24`) | [⬇️ **Download APK**](https://github.com/adityasing9/BMSIT-CP/releases/download/latest/BMSIT-CP.apk) |
+| **`BMSIT-CP.apk`** | Latest signed Android APK (`v1.2.25`) | [⬇️ **Download APK**](https://github.com/adityasing9/BMSIT-CP/releases/download/latest/BMSIT-CP.apk) |
 | **GitHub Releases** | Release history, artifacts & checksums | [📦 **View Releases**](https://github.com/adityasing9/BMSIT-CP/releases/tag/latest) |
 | **Web Hub** | Overview, Android sideload guide & feedback | [🌐 **bmsit-cp.vercel.app**](https://bmsit-cp.vercel.app) |
 | **Feedback Portal** | Bug reports, suggestions & portal changes | [💬 **Submit Feedback**](https://bmsit-cp.vercel.app/feedback) |
@@ -120,7 +120,7 @@ Every manual visit to the **BMSIT&M ContinueO Parent Portal** (`https://student.
 
 ## ⚖️ Why BMSIT CP?
 
-| **Experience** | **Standard Mobile Browser** | **BMSIT CP (`v1.2.24`)** |
+| **Experience** | **Standard Mobile Browser** | **BMSIT CP (`v1.2.25`)** |
 | :--- | :--- | :--- |
 | **Login Time** | 45–60s of repetitive typing | **~2–3 seconds (Single Tap)** |
 | **Home Screen Glance** | None — must log in every time | **Live Attendance Ring & Class Schedule Widgets** |
@@ -203,7 +203,7 @@ Every manual visit to the **BMSIT&M ContinueO Parent Portal** (`https://student.
 - Dedicated **Refresh** action in the Login top bar reloads the active portal session with cookies intact and re-extracts fresh attendance for your Widgets & Notification Shade.
 
 ### 🚀 13. Speed, 120–144 Hz Refresh Rate & Performance Optimizations
-- **120–144 Hz High-Refresh-Rate Support (`DisplayRefreshRateHelper.kt`):** Detects both primary `Display.Mode`s and seamless `alternativeRefreshRates` (up to `144 Hz`) with an in-app **Settings → Display Refresh Rate** readout & **Max / 60 Hz Saver** toggle, plus `WebView.RENDERER_PRIORITY_IMPORTANT` for silky scrolling.
+- **60 / 90 / 120 / 144 Hz Refresh Rate Switcher (`DisplayRefreshRateHelper.kt`):** Detects both primary `Display.Mode`s and seamless `alternativeRefreshRates` with an in-app **Settings → Display Refresh Rate** selector (**Auto**, **60 Hz**, **90 Hz**, **120 Hz**, **144 Hz**) + live panel Hz readout, plus `WebView.RENDERER_PRIORITY_IMPORTANT`.
 - **R8 Minified Release + ART Baseline Profiles (`ProfileInstaller`):** Shipped as a non-debuggable R8-shrunk release build (`assembleRelease`) with snappy 180ms navigation transitions, async Keystore warmup, in-memory credential caching, and streamlined DOM polling.
 
 ### 🔒 14. Security & Privacy First

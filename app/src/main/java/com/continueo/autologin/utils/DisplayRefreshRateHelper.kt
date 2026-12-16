@@ -29,7 +29,15 @@ data class DisplayRefreshInfo(
     val supportedHz: List<Int>
 )
 
+private data class RateOption(
+    val modeId: Int,
+    val rate: Float,
+    val isDirectMode: Boolean
+)
+
 object DisplayRefreshRateHelper {
+
+    private const val HZ_TOLERANCE = 3.5f
 
     fun pickHighestModeId(
         candidates: List<RefreshRateCandidate>,
@@ -48,7 +56,7 @@ object DisplayRefreshRateHelper {
         candidates: List<RefreshRateCandidate>,
         currentWidth: Int,
         currentHeight: Int,
-        capAt60Hz: Boolean = false
+        targetHz: Int? = null
     ): RefreshRateSelection? {
         if (candidates.isEmpty()) return null
         val sameResolution = candidates.filter {
@@ -56,25 +64,47 @@ object DisplayRefreshRateHelper {
         }
         val pool = sameResolution.ifEmpty { candidates }
 
-        if (capAt60Hz) {
-            val mode60 = pool.filter { it.refreshRate <= 62f }
-                .minByOrNull { abs(it.refreshRate - 60f) }
-                ?: pool.minByOrNull { it.refreshRate }
-                ?: return null
+        if (targetHz == null) {
+            val bestMode = pool.maxByOrNull { it.peakRefreshRate } ?: return null
+            val peakRate = bestMode.peakRefreshRate
+            val useSeamlessRateOnly = peakRate > bestMode.refreshRate + 0.5f
             return RefreshRateSelection(
-                preferredModeId = mode60.modeId,
-                preferredRefreshRate = mode60.refreshRate
+                preferredModeId = if (useSeamlessRateOnly) 0 else bestMode.modeId,
+                preferredRefreshRate = peakRate
             )
         }
 
-        val bestMode = pool.maxByOrNull { it.peakRefreshRate } ?: return null
-        val peakRate = bestMode.peakRefreshRate
-        // If 144Hz/120Hz is only exposed inside alternativeRefreshRates (seamless VRR on API 31+),
-        // let SurfaceFlinger select the higher alternative step via preferredRefreshRate.
-        val useSeamlessRateOnly = peakRate > bestMode.refreshRate + 0.5f
+        val options = pool.flatMap { mode ->
+            buildList {
+                add(RateOption(modeId = mode.modeId, rate = mode.refreshRate, isDirectMode = true))
+                mode.alternativeRefreshRates.forEach { alt ->
+                    add(RateOption(modeId = mode.modeId, rate = alt, isDirectMode = false))
+                }
+            }
+        }.filter { it.rate > 0f }
+
+        if (options.isEmpty()) return null
+
+        val targetFloat = targetHz.toFloat()
+        val exactMatches = options.filter { abs(it.rate - targetFloat) <= HZ_TOLERANCE }
+        val chosen = if (exactMatches.isNotEmpty()) {
+            // Prefer an exact Display.Mode entry over a seamless alternative when available
+            exactMatches
+                .sortedWith(
+                    compareByDescending<RateOption> { it.isDirectMode }
+                        .thenBy { abs(it.rate - targetFloat) }
+                )
+                .first()
+        } else {
+            // Fall back to the highest supported rate <= targetHz, else nearest rate
+            options.filter { it.rate <= targetFloat + HZ_TOLERANCE }
+                .maxWithOrNull(compareBy<RateOption> { it.rate }.thenBy { it.isDirectMode })
+                ?: options.minByOrNull { abs(it.rate - targetFloat) }!!
+        }
+
         return RefreshRateSelection(
-            preferredModeId = if (useSeamlessRateOnly) 0 else bestMode.modeId,
-            preferredRefreshRate = peakRate
+            preferredModeId = if (chosen.isDirectMode) chosen.modeId else 0,
+            preferredRefreshRate = chosen.rate
         )
     }
 
@@ -101,11 +131,11 @@ object DisplayRefreshRateHelper {
     }
 
     fun applyMaxRefreshRate(activity: Activity) {
-        applyRefreshRate(activity, capAt60Hz = false)
+        applyRefreshRate(activity, targetHz = null)
     }
 
     @Suppress("DEPRECATION")
-    fun applyRefreshRate(activity: Activity, capAt60Hz: Boolean = false) {
+    fun applyRefreshRate(activity: Activity, targetHz: Int? = null) {
         try {
             val window = activity.window ?: return
             window.setFlags(
@@ -120,7 +150,7 @@ object DisplayRefreshRateHelper {
                 candidates = candidates,
                 currentWidth = currentMode.physicalWidth,
                 currentHeight = currentMode.physicalHeight,
-                capAt60Hz = capAt60Hz
+                targetHz = targetHz
             ) ?: return
 
             val params = window.attributes
