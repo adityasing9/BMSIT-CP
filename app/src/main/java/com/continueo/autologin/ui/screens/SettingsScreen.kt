@@ -1,6 +1,7 @@
 package com.continueo.autologin.ui.screens
 
 import android.Manifest
+import android.app.Activity
 import android.content.Intent
 import android.os.Build
 import android.provider.Settings
@@ -32,6 +33,7 @@ import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Widgets
@@ -62,12 +64,15 @@ import com.continueo.autologin.security.CredentialManager
 import com.continueo.autologin.ui.components.FeedbackDialog
 import com.continueo.autologin.ui.theme.AppThemeMode
 import com.continueo.autologin.ui.theme.ColorAccent
+import com.continueo.autologin.ui.theme.RefreshRateMode
 import com.continueo.autologin.ui.theme.ThemeManager
+import com.continueo.autologin.utils.DisplayRefreshRateHelper
 import com.continueo.autologin.utils.ShareUtils
 import com.continueo.autologin.widget.AttendanceWidgetProvider
 import com.continueo.autologin.widget.ScheduleWidgetProvider
 import com.continueo.autologin.utils.UpdateInfo
 import com.continueo.autologin.utils.UpdateManager
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -93,6 +98,10 @@ fun SettingsScreen(
     // Theme states
     var showThemeDialog by remember { mutableStateOf(false) }
     val themeSettings by themeManager.themeSettings.collectAsState()
+    val hostActivity = remember(context) { context as? Activity }
+    var refreshRateInfo by remember {
+        mutableStateOf(hostActivity?.let { DisplayRefreshRateHelper.getRefreshRateInfo(it) })
+    }
 
     // Export & Import states
     val clipboardManager = LocalClipboardManager.current
@@ -124,10 +133,16 @@ fun SettingsScreen(
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 hasNotificationPermission = AttendanceNotificationManager.hasPermission(context)
+                refreshRateInfo = hostActivity?.let { DisplayRefreshRateHelper.getRefreshRateInfo(it) }
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    LaunchedEffect(themeSettings.refreshRateMode) {
+        delay(180L)
+        refreshRateInfo = hostActivity?.let { DisplayRefreshRateHelper.getRefreshRateInfo(it) }
     }
 
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
@@ -509,6 +524,68 @@ fun SettingsScreen(
                     Switch(
                         checked = themeSettings.amoledDark,
                         onCheckedChange = { themeManager.setAmoledDark(it) }
+                    )
+                }
+            )
+
+            HorizontalDivider()
+
+            // Display Refresh Rate (Up to 144 Hz)
+            val panelInfo = refreshRateInfo
+            val maxPanelHz = panelInfo?.maxSupportedHz ?: 144
+            ListItem(
+                headlineContent = { Text("Display Refresh Rate") },
+                supportingContent = {
+                    Column {
+                        val statusText = if (panelInfo != null) {
+                            val supportedText = panelInfo.supportedHz.joinToString(" / ") { "${it} Hz" }
+                            "Active: ${panelInfo.activeHz} Hz • Panel supports: $supportedText"
+                        } else {
+                            "Requests your screen's highest native refresh rate up to 144 Hz"
+                        }
+                        Text(statusText)
+                        if (panelInfo != null &&
+                            panelInfo.maxSupportedHz >= 90 &&
+                            panelInfo.activeHz < panelInfo.maxSupportedHz &&
+                            themeSettings.refreshRateMode == RefreshRateMode.MAX_AUTO
+                        ) {
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = "OS capped at ${panelInfo.activeHz} Hz — allow ${panelInfo.maxSupportedHz} Hz for BMSIT CP in Android Display settings if needed.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier.padding(top = 6.dp)
+                        ) {
+                            FilterChip(
+                                selected = themeSettings.refreshRateMode == RefreshRateMode.MAX_AUTO,
+                                onClick = { themeManager.setRefreshRateMode(RefreshRateMode.MAX_AUTO) },
+                                label = {
+                                    Text(
+                                        if (panelInfo != null && maxPanelHz >= 90) {
+                                            "Max (${maxPanelHz} Hz)"
+                                        } else {
+                                            "Max Auto"
+                                        }
+                                    )
+                                }
+                            )
+                            FilterChip(
+                                selected = themeSettings.refreshRateMode == RefreshRateMode.BATTERY_60,
+                                onClick = { themeManager.setRefreshRateMode(RefreshRateMode.BATTERY_60) },
+                                label = { Text("60 Hz Saver") }
+                            )
+                        }
+                    }
+                },
+                leadingContent = {
+                    Icon(
+                        imageVector = Icons.Default.Speed,
+                        contentDescription = "Display Refresh Rate",
+                        tint = MaterialTheme.colorScheme.primary
                     )
                 }
             )

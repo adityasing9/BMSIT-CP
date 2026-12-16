@@ -26,6 +26,7 @@ import com.continueo.autologin.ui.screens.ScheduleScreen
 import com.continueo.autologin.ui.screens.SettingsScreen
 import com.continueo.autologin.ui.screens.SetupScreen
 import com.continueo.autologin.ui.theme.ContineoAutoLoginTheme
+import com.continueo.autologin.ui.theme.RefreshRateMode
 import com.continueo.autologin.ui.theme.ThemeManager
 import com.continueo.autologin.utils.DisplayRefreshRateHelper
 import com.continueo.autologin.widget.AttendanceWidgetProvider
@@ -35,15 +36,25 @@ class MainActivity : ComponentActivity() {
 
     private var widgetLoginRequestId by mutableStateOf(0)
     private var widgetScheduleRequestId by mutableStateOf(0)
+    private lateinit var themeManager: ThemeManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        DisplayRefreshRateHelper.applyMaxRefreshRate(this)
+        themeManager = ThemeManager(applicationContext)
+        DisplayRefreshRateHelper.applyRefreshRate(
+            activity = this,
+            capAt60Hz = themeManager.themeSettings.value.refreshRateMode == RefreshRateMode.BATTERY_60
+        )
         handleWidgetIntent(intent)
-        val themeManager = ThemeManager(applicationContext)
         setContent {
             val themeSettings by themeManager.themeSettings.collectAsState()
+            LaunchedEffect(themeSettings.refreshRateMode) {
+                DisplayRefreshRateHelper.applyRefreshRate(
+                    activity = this@MainActivity,
+                    capAt60Hz = themeSettings.refreshRateMode == RefreshRateMode.BATTERY_60
+                )
+            }
             ContineoAutoLoginTheme(themeSettings = themeSettings) {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     AppNavigation(
@@ -58,13 +69,21 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        DisplayRefreshRateHelper.applyMaxRefreshRate(this)
+        if (::themeManager.isInitialized) {
+            DisplayRefreshRateHelper.applyRefreshRate(
+                activity = this,
+                capAt60Hz = themeManager.themeSettings.value.refreshRateMode == RefreshRateMode.BATTERY_60
+            )
+        }
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) {
-            DisplayRefreshRateHelper.applyMaxRefreshRate(this)
+        if (hasFocus && ::themeManager.isInitialized) {
+            DisplayRefreshRateHelper.applyRefreshRate(
+                activity = this,
+                capAt60Hz = themeManager.themeSettings.value.refreshRateMode == RefreshRateMode.BATTERY_60
+            )
         }
     }
 

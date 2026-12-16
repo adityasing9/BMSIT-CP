@@ -487,5 +487,37 @@ class UpdateAndAccountTest {
         assertNull(
             DisplayRefreshRateHelper.pickHighestModeId(emptyList(), currentWidth = 1080, currentHeight = 2400)
         )
+
+        val cap60 = DisplayRefreshRateHelper.selectRefreshRate(
+            modes,
+            currentWidth = 1080,
+            currentHeight = 2400,
+            capAt60Hz = true
+        )
+        assertEquals(1, cap60?.preferredModeId)
+        assertEquals(60f, cap60?.preferredRefreshRate ?: 0f, 0.01f)
+
+        val seamlessVrrModes = listOf(
+            RefreshRateCandidate(modeId = 10, physicalWidth = 1080, physicalHeight = 2400, refreshRate = 60f),
+            RefreshRateCandidate(
+                modeId = 11,
+                physicalWidth = 1080,
+                physicalHeight = 2400,
+                refreshRate = 120f,
+                alternativeRefreshRates = listOf(90f, 144f)
+            )
+        )
+        val seamlessPick = DisplayRefreshRateHelper.selectRefreshRate(
+            seamlessVrrModes,
+            currentWidth = 1080,
+            currentHeight = 2400,
+            capAt60Hz = false
+        )
+        assertEquals(0, seamlessPick?.preferredModeId)
+        assertEquals(144f, seamlessPick?.preferredRefreshRate ?: 0f, 0.01f)
+        assertEquals(
+            listOf(60, 90, 120, 144),
+            DisplayRefreshRateHelper.collectSupportedHz(seamlessVrrModes, 1080, 2400)
+        )
     }
 }

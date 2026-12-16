@@ -20,11 +20,17 @@ enum class ColorAccent(val title: String, val primaryColor: Long, val darkPrimar
     AMBER("Sunset Amber", 0xFFD97706L, 0xFFFBBF24L)
 }
 
+enum class RefreshRateMode(val title: String) {
+    MAX_AUTO("Max Native (Up to 144 Hz)"),
+    BATTERY_60("60 Hz (Battery Saver)")
+}
+
 data class ThemeSettings(
     val themeMode: AppThemeMode = AppThemeMode.SYSTEM,
     val dynamicColor: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
     val colorAccent: ColorAccent = ColorAccent.BLUE,
-    val amoledDark: Boolean = false
+    val amoledDark: Boolean = false,
+    val refreshRateMode: RefreshRateMode = RefreshRateMode.MAX_AUTO
 )
 
 class ThemeManager(context: Context) {
@@ -45,11 +51,16 @@ class ThemeManager(context: Context) {
 
         val amoled = prefs.getBoolean("amoled_dark", false)
 
+        val refreshName = prefs.getString("refresh_rate_mode", RefreshRateMode.MAX_AUTO.name)
+            ?: RefreshRateMode.MAX_AUTO.name
+        val refreshMode = try { RefreshRateMode.valueOf(refreshName) } catch (_: Exception) { RefreshRateMode.MAX_AUTO }
+
         return ThemeSettings(
             themeMode = mode,
             dynamicColor = dynamic,
             colorAccent = accent,
-            amoledDark = amoled
+            amoledDark = amoled,
+            refreshRateMode = refreshMode
         )
     }
 
@@ -74,5 +85,10 @@ class ThemeManager(context: Context) {
     fun setAmoledDark(enabled: Boolean) {
         prefs.edit().putBoolean("amoled_dark", enabled).apply()
         _themeSettings.value = _themeSettings.value.copy(amoledDark = enabled)
+    }
+
+    fun setRefreshRateMode(mode: RefreshRateMode) {
+        prefs.edit().putString("refresh_rate_mode", mode.name).apply()
+        _themeSettings.value = _themeSettings.value.copy(refreshRateMode = mode)
     }
 }
