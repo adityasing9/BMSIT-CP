@@ -27,6 +27,48 @@ import com.continueo.autologin.security.CredentialManager
 import kotlinx.coroutines.flow.StateFlow
 
 /**
+ * Coordinates attendance sync & notification posting per WebView login session
+ * so clicking links or sub-pages inside Contineo never re-fires notifications.
+ */
+internal class LoginNotificationCoordinator {
+    var currentSessionId: Long = 0L
+        private set
+    private var completedSessionId: Long = -1L
+    private var notifiedSessionId: Long = -1L
+    private var toastSessionId: Long = -1L
+
+    fun beginNewLoginSession(): Long {
+        currentSessionId += 1L
+        return currentSessionId
+    }
+
+    fun markCompletedLoginFormReturn(): Boolean {
+        if (currentSessionId > 0L && completedSessionId == currentSessionId) {
+            currentSessionId += 1L
+            return true
+        }
+        return false
+    }
+
+    fun shouldSyncForSession(sessionId: Long = currentSessionId): Boolean {
+        return sessionId > 0L && completedSessionId != sessionId
+    }
+
+    fun consumeToastPermit(sessionId: Long = currentSessionId): Boolean {
+        if (sessionId <= 0L || toastSessionId == sessionId) return false
+        toastSessionId = sessionId
+        return true
+    }
+
+    fun consumeNotificationPermit(sessionId: Long = currentSessionId): Boolean {
+        if (sessionId <= 0L || notifiedSessionId == sessionId) return false
+        notifiedSessionId = sessionId
+        completedSessionId = sessionId
+        return true
+    }
+}
+
+/**
  * ViewModel for the Login/WebView screen.
  * Manages the automation engine lifecycle and exposes state to the UI.
  */
@@ -37,15 +79,32 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
     private val webViewManager = WebViewManager()
     private val adapter = ContineoAdapter()
     private val automationEngine = AutomationEngine(webViewManager, adapter)
+    private val syncCoordinator = LoginNotificationCoordinator()
 
     private var attendanceSyncJob: Job? = null
+    private var activeSyncSessionId: Long = -1L
     private val _widgetSyncNotice = MutableStateFlow<String?>(null)
     val widgetSyncNotice: StateFlow<String?> = _widgetSyncNotice.asStateFlow()
 
     init {
         webViewManager.onPageFinishedCallback = { view ->
             if (!automationEngine.automationState.value.isInProgress) {
-                syncAttendanceFromPage(view)
+                viewModelScope.launch {
+                    if (!syncCoordinator.shouldSyncForSession()) {
+                        // Only re-arm a fresh session if the portal actually returned to the login form (e.g. user clicked Logout)
+                        val backOnLoginForm = try {
+                            val raw = webViewManager.evaluateJavascript(view, adapter.detectLoginPage())
+                            raw == "true" || raw == "\"true\""
+                        } catch (_: Exception) {
+                            false
+                        }
+                        if (backOnLoginForm) {
+                            syncCoordinator.markCompletedLoginFormReturn()
+                        }
+                        return@launch
+                    }
+                    syncAttendanceFromPage(view)
+                }
             }
         }
     }
@@ -66,6 +125,8 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
      * Attaches the WebView to the automation engine and starts the login flow.
      */
     fun startLogin(webView: WebView) {
+        syncCoordinator.beginNewLoginSession()
+        attendanceSyncJob?.cancel()
         val desktopMode = _isDesktopMode.value
         webViewManager.setDesktopMode(webView, desktopMode, reload = false)
         automationEngine.attachWebView(webView)
@@ -79,6 +140,8 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
      * Retries the automation from the beginning.
      */
     fun retry(webView: WebView) {
+        syncCoordinator.beginNewLoginSession()
+        attendanceSyncJob?.cancel()
         val desktopMode = _isDesktopMode.value
         webViewManager.setDesktopMode(webView, desktopMode, reload = false)
         automationEngine.attachWebView(webView)
@@ -117,19 +180,27 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun syncAttendanceFromPage(webView: WebView) {
+        val sessionId = if (syncCoordinator.currentSessionId > 0L) {
+            syncCoordinator.currentSessionId
+        } else {
+            syncCoordinator.beginNewLoginSession()
+        }
+        if (!syncCoordinator.shouldSyncForSession(sessionId)) return
+        if (attendanceSyncJob?.isActive == true && activeSyncSessionId == sessionId) return
+
         attendanceSyncJob?.cancel()
+        activeSyncSessionId = sessionId
         attendanceSyncJob = viewModelScope.launch {
-            var syncedAccountIdForSession: String? = null
-            var notificationSent = false
             var lastSavedSnapshot: AttendanceSnapshot? = null
             val delaysMs = longArrayOf(0L, 1200L, 3000L, 5500L)
             for (waitMs in delaysMs) {
+                if (!syncCoordinator.shouldSyncForSession(sessionId)) return@launch
                 if (waitMs > 0L) delay(waitMs)
+                if (!syncCoordinator.shouldSyncForSession(sessionId)) return@launch
                 val saved = extractAndSaveAttendance(webView)
                 if (saved != null) {
                     lastSavedSnapshot = saved
-                    if (syncedAccountIdForSession != saved.accountId) {
-                        syncedAccountIdForSession = saved.accountId
+                    if (syncCoordinator.consumeToastPermit(sessionId)) {
                         _widgetSyncNotice.value = if (saved.subjects.isNotEmpty()) {
                             "Widget synced (${saved.subjects.size} subjects)"
                         } else {
@@ -137,13 +208,14 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
                         }
                     }
                     if (saved.subjects.isNotEmpty()) {
-                        postAttendanceNotification(saved)
-                        notificationSent = true
-                        break
+                        if (syncCoordinator.consumeNotificationPermit(sessionId)) {
+                            postAttendanceNotification(saved)
+                        }
+                        return@launch
                     }
                 }
             }
-            if (!notificationSent && lastSavedSnapshot != null) {
+            if (lastSavedSnapshot != null && syncCoordinator.consumeNotificationPermit(sessionId)) {
                 postAttendanceNotification(lastSavedSnapshot)
             }
         }

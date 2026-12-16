@@ -10,6 +10,7 @@ import com.continueo.autologin.models.ScheduleEntry
 import com.continueo.autologin.models.ScheduleTimelineHelper
 import com.continueo.autologin.models.SectionSchedule
 import com.continueo.autologin.models.SubjectAttendance
+import com.continueo.autologin.ui.viewmodels.LoginNotificationCoordinator
 import com.continueo.autologin.utils.AttendanceUiHelper
 import com.continueo.autologin.utils.DisplayRefreshRateHelper
 import com.continueo.autologin.utils.FeedbackCategory
@@ -595,5 +596,37 @@ class UpdateAndAccountTest {
                 unsupportedMode = false
             )
         )
+    }
+
+    @Test
+    fun testLoginNotificationFiresOnlyOncePerLoginSession() {
+        val coordinator = LoginNotificationCoordinator()
+        assertFalse(coordinator.shouldSyncForSession())
+        assertFalse(coordinator.consumeNotificationPermit())
+
+        val firstSession = coordinator.beginNewLoginSession()
+        assertTrue(coordinator.shouldSyncForSession(firstSession))
+        assertTrue(coordinator.consumeToastPermit(firstSession))
+        assertFalse(coordinator.consumeToastPermit(firstSession))
+        assertTrue(coordinator.consumeNotificationPermit(firstSession))
+
+        // Clicking sub-pages inside Contineo during the same login session must never notify again
+        assertFalse(coordinator.shouldSyncForSession(firstSession))
+        assertFalse(coordinator.consumeNotificationPermit(firstSession))
+        assertFalse(coordinator.consumeNotificationPermit(firstSession))
+        assertFalse(coordinator.consumeToastPermit(firstSession))
+
+        // Returning to login form after logout arms one fresh session
+        assertTrue(coordinator.markCompletedLoginFormReturn())
+        val logoutReloginSession = coordinator.currentSessionId
+        assertTrue(coordinator.shouldSyncForSession(logoutReloginSession))
+        assertTrue(coordinator.consumeNotificationPermit(logoutReloginSession))
+        assertFalse(coordinator.shouldSyncForSession(logoutReloginSession))
+
+        // Explicit new login / retry starts a new session
+        val retrySession = coordinator.beginNewLoginSession()
+        assertTrue(retrySession > logoutReloginSession)
+        assertTrue(coordinator.shouldSyncForSession(retrySession))
+        assertTrue(coordinator.consumeNotificationPermit(retrySession))
     }
 }
