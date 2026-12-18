@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Faint background track -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,28.2 a25.8,25.8 0 1,1 0,51.6 a25.8,25.8 0 1,1 0,-51.6"
+        android:strokeColor="#55FFFFFF"
+        android:strokeWidth="4.2" />
+
+    <!-- Attendance sweep arc -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M78.92,47.32 A25.8,25.8 0 1,1 60.68,29.08"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="4.2" />
+
+    <!-- Portal archway -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M41.5,67 L41.5,48.5 C41.5,39 66.5,39 66.5,48.5 L66.5,67"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="5.2" />
+
+    <!-- Keyhole + quick-login spark -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M54,47.5 a5.5,5.5 0 1,1 0,11 a5.5,5.5 0 1,1 0,-11" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M51,56.5 L57,56.5 L58.4,66.5 L49.6,66.5 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M74.5,27 L67.8,36.2 L72.5,36.2 L70.5,43.8 L78.8,33.6 L73.8,33.6 Z" />
+</vector>

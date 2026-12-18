@@ -151,7 +151,8 @@ private fun DrawScope.drawAuroraWaves() {
 }
 
 /**
- * Vector emblem inspired by the BMSIT CP portal-arch & unlock icon.
+ * Vector emblem matching the C1 adaptive launcher icon: Aurora backdrop, emerald attendance
+ * halo ring, white portal arch, emerald keyhole, and corner quick-login lightning spark.
  */
 @Composable
 fun BrandPortalEmblem(modifier: Modifier = Modifier) {
@@ -166,46 +167,77 @@ fun BrandPortalEmblem(modifier: Modifier = Modifier) {
 
         drawRoundRect(
             brush = Brush.linearGradient(
-                colors = listOf(Color(0xFF1E3C72), accent),
+                colors = listOf(Color(0xFF090F1E), Color(0xFF14213D), accent),
                 start = Offset.Zero,
                 end = Offset(w, h)
             ),
             cornerRadius = androidx.compose.ui.geometry.CornerRadius(w * 0.24f, h * 0.24f)
         )
 
+        val ringInset = w * 0.142f
+        val ringSize = Size(w - ringInset * 2f, h - ringInset * 2f)
+        val ringStroke = w * 0.058f
+        drawArc(
+            color = Color.White.copy(alpha = 0.18f),
+            startAngle = 0f,
+            sweepAngle = 360f,
+            useCenter = false,
+            topLeft = Offset(ringInset, ringInset),
+            size = ringSize,
+            style = Stroke(width = ringStroke, cap = StrokeCap.Round)
+        )
+        drawArc(
+            brush = Brush.verticalGradient(listOf(Color(0xFF38EF7D), Color(0xFF10B981))),
+            startAngle = -15f,
+            sweepAngle = 300f,
+            useCenter = false,
+            topLeft = Offset(ringInset, ringInset),
+            size = ringSize,
+            style = Stroke(width = ringStroke, cap = StrokeCap.Round)
+        )
+
         val archPath = Path().apply {
-            moveTo(w * 0.31f, h * 0.72f)
-            lineTo(w * 0.31f, h * 0.42f)
+            moveTo(w * 0.326f, h * 0.681f)
+            lineTo(w * 0.326f, h * 0.424f)
             cubicTo(
-                w * 0.31f, h * 0.27f,
-                w * 0.69f, h * 0.27f,
-                w * 0.69f, h * 0.42f
+                w * 0.326f, h * 0.292f,
+                w * 0.674f, h * 0.292f,
+                w * 0.674f, h * 0.424f
             )
-            lineTo(w * 0.69f, h * 0.72f)
+            lineTo(w * 0.674f, h * 0.681f)
         }
         drawPath(
             path = archPath,
-            color = Color.White.copy(alpha = 0.95f),
-            style = Stroke(width = w * 0.068f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+            color = Color.White.copy(alpha = 0.96f),
+            style = Stroke(width = w * 0.072f, cap = StrokeCap.Round, join = StrokeJoin.Round)
         )
 
+        val emeraldBrush = Brush.verticalGradient(listOf(Color(0xFF38EF7D), Color(0xFF10B981)))
         drawCircle(
-            brush = Brush.verticalGradient(listOf(Color(0xFF38EF7D), Color(0xFF11998E))),
-            radius = w * 0.085f,
-            center = Offset(w * 0.50f, h * 0.49f)
+            brush = emeraldBrush,
+            radius = w * 0.076f,
+            center = Offset(w * 0.50f, h * 0.486f)
         )
 
         val stemPath = Path().apply {
-            moveTo(w * 0.46f, h * 0.54f)
-            lineTo(w * 0.54f, h * 0.54f)
-            lineTo(w * 0.56f, h * 0.69f)
-            lineTo(w * 0.44f, h * 0.69f)
+            moveTo(w * 0.458f, h * 0.535f)
+            lineTo(w * 0.542f, h * 0.535f)
+            lineTo(w * 0.561f, h * 0.674f)
+            lineTo(w * 0.439f, h * 0.674f)
             close()
         }
-        drawPath(
-            path = stemPath,
-            brush = Brush.verticalGradient(listOf(Color(0xFF38EF7D), Color(0xFF11998E)))
-        )
+        drawPath(path = stemPath, brush = emeraldBrush)
+
+        val boltSpark = Path().apply {
+            moveTo(w * 0.785f, h * 0.125f)
+            lineTo(w * 0.692f, h * 0.253f)
+            lineTo(w * 0.757f, h * 0.253f)
+            lineTo(w * 0.729f, h * 0.358f)
+            lineTo(w * 0.844f, h * 0.217f)
+            lineTo(w * 0.775f, h * 0.217f)
+            close()
+        }
+        drawPath(path = boltSpark, color = Color.White)
     }
 }
 

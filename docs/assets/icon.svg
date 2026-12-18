@@ -1,24 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" width="128" height="128">
   <defs>
-    <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#1e3c72;stop-opacity:1" />
-      <stop offset="100%" style="stop-color:#2a5298;stop-opacity:1" />
+    <linearGradient id="c1Bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090F1E" />
+      <stop offset="52%" stop-color="#14213D" />
+      <stop offset="100%" stop-color="#6D28D9" />
     </linearGradient>
-    <linearGradient id="glow" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" style="stop-color:#38ef7d;stop-opacity:1" />
-      <stop offset="100%" style="stop-color:#11998e;stop-opacity:1" />
+    <linearGradient id="c1Emerald" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#38EF7D" />
+      <stop offset="100%" stop-color="#10B981" />
     </linearGradient>
-    <linearGradient id="primaryGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#3b82f6;stop-opacity:1" />
-      <stop offset="100%" style="stop-color:#1d4ed8;stop-opacity:1" />
-    </linearGradient>
+    <clipPath id="c1Clip">
+      <rect x="18" y="18" width="72" height="72" rx="18" />
+    </clipPath>
   </defs>
-  <rect width="128" height="128" rx="28" fill="url(#grad)" />
-  <!-- Portal doorway / arch -->
-  <path d="M 40 88 L 40 52 C 40 38 88 38 88 52 L 88 88 Z" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" />
-  <!-- Keyhole / unlock symbol -->
-  <circle cx="64" cy="58" r="8" fill="url(#glow)" />
-  <path d="M 61 63 L 67 63 L 69 78 L 59 78 Z" fill="url(#glow)" />
-  <!-- Bolt / checkmark indicator -->
-  <path d="M 80 40 L 92 48 L 86 52" fill="none" stroke="#38ef7d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+  <g clip-path="url(#c1Clip)">
+    <rect width="108" height="108" fill="url(#c1Bg)" />
+    <path d="M12,38 C36,20 72,72 98,34" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" opacity="0.10" />
+    <circle cx="54" cy="54" r="25.8" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="4.2" />
+    <circle cx="54" cy="54" r="25.8" fill="none" stroke="url(#c1Emerald)" stroke-width="4.2" stroke-linecap="round" stroke-dasharray="134.5 162.1" transform="rotate(-15 54 54)" />
+    <path d="M41.5,67 L41.5,48.5 C41.5,39 66.5,39 66.5,48.5 L66.5,67" fill="none" stroke="#FFFFFF" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="54" cy="53" r="5.5" fill="url(#c1Emerald)" />
+    <path d="M51,56.5 L57,56.5 L58.4,66.5 L49.6,66.5 Z" fill="url(#c1Emerald)" />
+    <path d="M74.5,27 L67.8,36.2 L72.5,36.2 L70.5,43.8 L78.8,33.6 L73.8,33.6 Z" fill="#FFFFFF" />
+  </g>
 </svg>
