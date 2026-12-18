@@ -11,6 +11,8 @@ import com.continueo.autologin.models.ScheduleTimelineHelper
 import com.continueo.autologin.models.SectionSchedule
 import com.continueo.autologin.models.SubjectAttendance
 import com.continueo.autologin.models.SubjectNameFormatter
+import com.continueo.autologin.ui.theme.ColorAccent
+import com.continueo.autologin.ui.theme.ThemeManager
 import com.continueo.autologin.ui.viewmodels.LoginNotificationCoordinator
 import com.continueo.autologin.utils.AttendanceUiHelper
 import com.continueo.autologin.utils.DisplayRefreshRateHelper
@@ -679,5 +681,14 @@ class UpdateAndAccountTest {
         // Lowered 75% threshold flips 79% from WARNING to SAFE
         assertEquals(AttendanceStatus.SAFE, LiveIconWidgetProvider.resolveStatus(79, 75))
         assertEquals(AttendanceStatus.DANGER, LiveIconWidgetProvider.resolveStatus(74, 75))
+    }
+
+    @Test
+    fun testNotificationAndWidgetVisualAccentMapping() {
+        val styles = ColorAccent.entries.map { ThemeManager.styleForAccent(it) }
+        assertEquals(ColorAccent.entries.size, styles.map { it.auroraBgRes }.distinct().size)
+        assertEquals(ColorAccent.entries.size, styles.map { it.primaryButtonBgRes }.distinct().size)
+        assertEquals(ColorAccent.entries.size, styles.map { it.tintArgb }.distinct().size)
+        assertEquals(R.drawable.bg_notif_aurora_purple, ThemeManager.styleForAccent(ColorAccent.PURPLE).auroraBgRes)
     }
 }

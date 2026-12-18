@@ -2,6 +2,7 @@ package com.continueo.autologin.ui.theme
 
 import android.content.Context
 import android.os.Build
+import com.continueo.autologin.R
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -100,5 +101,53 @@ class ThemeManager(context: Context) {
     fun setRefreshRateMode(mode: RefreshRateMode) {
         prefs.edit().putString("refresh_rate_mode", mode.name).apply()
         _themeSettings.value = _themeSettings.value.copy(refreshRateMode = mode)
+    }
+
+    data class ActiveVisualAccent(
+        val accent: ColorAccent,
+        val auroraBgRes: Int,
+        val primaryButtonBgRes: Int,
+        val tintArgb: Int
+    )
+
+    companion object {
+        fun resolveVisualAccent(context: Context): ActiveVisualAccent {
+            val settings = ThemeManager(context.applicationContext).themeSettings.value
+            val effective = if (settings.dynamicColor) ColorAccent.PURPLE else settings.colorAccent
+            return styleForAccent(effective)
+        }
+
+        internal fun styleForAccent(accent: ColorAccent): ActiveVisualAccent = when (accent) {
+            ColorAccent.PURPLE -> ActiveVisualAccent(
+                accent = accent,
+                auroraBgRes = R.drawable.bg_notif_aurora_purple,
+                primaryButtonBgRes = R.drawable.bg_accent_btn_purple,
+                tintArgb = 0xFF7C3AED.toInt()
+            )
+            ColorAccent.BLUE -> ActiveVisualAccent(
+                accent = accent,
+                auroraBgRes = R.drawable.bg_notif_aurora_blue,
+                primaryButtonBgRes = R.drawable.bg_accent_btn_blue,
+                tintArgb = 0xFF3B82F6.toInt()
+            )
+            ColorAccent.EMERALD -> ActiveVisualAccent(
+                accent = accent,
+                auroraBgRes = R.drawable.bg_notif_aurora_emerald,
+                primaryButtonBgRes = R.drawable.bg_accent_btn_emerald,
+                tintArgb = 0xFF10B981.toInt()
+            )
+            ColorAccent.CRIMSON -> ActiveVisualAccent(
+                accent = accent,
+                auroraBgRes = R.drawable.bg_notif_aurora_crimson,
+                primaryButtonBgRes = R.drawable.bg_accent_btn_crimson,
+                tintArgb = 0xFFEF4444.toInt()
+            )
+            ColorAccent.AMBER -> ActiveVisualAccent(
+                accent = accent,
+                auroraBgRes = R.drawable.bg_notif_aurora_amber,
+                primaryButtonBgRes = R.drawable.bg_accent_btn_amber,
+                tintArgb = 0xFFF59E0B.toInt()
+            )
+        }
     }
 }

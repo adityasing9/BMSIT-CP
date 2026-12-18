@@ -1,8 +1,8 @@
 {
-  "versionCode": 40,
-  "versionName": "1.2.37",
-  "releaseTitle": "BMSIT CP v1.2.37",
-  "releaseNotes": "• Unified Design B2 Aquamorphic Aurora & Bento theme across Updates, Feedback dialog, Notifications, Home Widgets, and Settings cards",
+  "versionCode": 41,
+  "versionName": "1.2.38",
+  "releaseTitle": "BMSIT CP v1.2.38",
+  "releaseNotes": "• Notifications now render on a full Design B2 Aurora gradient card matching your active Settings accent color\n• Attendance & Schedule widget buttons and active notifications live-update immediately when you change theme accent",
   "downloadUrl": "https://github.com/adityasing9/BMSIT-CP/releases/download/latest/BMSIT-CP.apk",
   "htmlUrl": "https://github.com/adityasing9/BMSIT-CP/releases/latest",
   "web3formsAccessKey": "605e48ce-89a3-44c9-b19c-c2fe53896441",

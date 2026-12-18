@@ -22,6 +22,9 @@ import com.continueo.autologin.automation.ContineoSelectors
 import com.continueo.autologin.models.AccountProfile
 import com.continueo.autologin.models.AttendanceSnapshot
 import com.continueo.autologin.models.AttendanceStatus
+import com.continueo.autologin.security.AttendanceSnapshotStore
+import com.continueo.autologin.security.CredentialManager
+import com.continueo.autologin.ui.theme.ThemeManager
 import com.continueo.autologin.utils.AttendanceAlertSummary
 import com.continueo.autologin.utils.AttendanceUiHelper
 import com.continueo.autologin.utils.RemoteAnnouncement
@@ -189,6 +192,7 @@ object AttendanceNotificationManager {
         }
 
         ensureChannels(context)
+        val visualAccent = ThemeManager.resolveVisualAccent(context)
         val summary = AttendanceUiHelper.buildAlertSummary(snapshot, prefs.thresholdPercent)
         val safeAccountName = AttendanceUiHelper.formatSafeAccountName(activeAccount, accounts)
         val syncTime = AttendanceUiHelper.formatSyncTime(snapshot.updatedAtMillis)
@@ -199,13 +203,13 @@ object AttendanceNotificationManager {
             CHANNEL_SYNC_ID
         }
 
-        val collapsedViews = buildCollapsedViews(context, summary, safeAccountName)
-        val expandedViews = buildExpandedViews(context, summary, safeAccountName, syncTime)
-        val publicNotification = buildPublicLockScreenNotification(context, channelId, summary.belowThresholdCount > 0)
+        val collapsedViews = buildCollapsedViews(context, summary, safeAccountName, visualAccent)
+        val expandedViews = buildExpandedViews(context, summary, safeAccountName, syncTime, visualAccent)
+        val publicNotification = buildPublicLockScreenNotification(context, channelId, summary.belowThresholdCount > 0, visualAccent)
 
         val notification = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_stat_attendance)
-            .setColor(ContextCompat.getColor(context, AttendanceUiHelper.statusColorRes(summary.severity)))
+            .setColor(visualAccent.tintArgb)
             .setContentTitle(summary.headline)
             .setContentText("$safeAccountName • ${summary.subline}")
             .setSubText(safeAccountName)
@@ -243,12 +247,13 @@ object AttendanceNotificationManager {
     ): Boolean {
         if (!hasPermission(context)) return false
         ensureChannels(context)
+        val visualAccent = ThemeManager.resolveVisualAccent(context)
         val safeName = AttendanceUiHelper.formatSafeAccountName(activeAccount, accounts)
-        val publicNotification = buildPublicLockScreenNotification(context, CHANNEL_SYNC_ID, hasAlert = false)
+        val publicNotification = buildPublicLockScreenNotification(context, CHANNEL_SYNC_ID, hasAlert = false, visualAccent = visualAccent)
 
         val notification = NotificationCompat.Builder(context, CHANNEL_SYNC_ID)
             .setSmallIcon(R.drawable.ic_stat_attendance)
-            .setColor(ContextCompat.getColor(context, R.color.primary))
+            .setColor(visualAccent.tintArgb)
             .setContentTitle("Switched to $safeName")
             .setContentText("Not synced yet — tap Sync Now to load attendance")
             .setPublicVersion(publicNotification)
@@ -293,9 +298,10 @@ object AttendanceNotificationManager {
             createOpenAppPendingIntent(context)
         }
 
+        val visualAccent = ThemeManager.resolveVisualAccent(context)
         val builder = NotificationCompat.Builder(context, CHANNEL_ANNOUNCEMENT_ID)
             .setSmallIcon(R.drawable.ic_stat_attendance)
-            .setColor(ContextCompat.getColor(context, R.color.primary))
+            .setColor(visualAccent.tintArgb)
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
@@ -341,9 +347,10 @@ object AttendanceNotificationManager {
             "New release BMSIT CP v${updateInfo.latestVersionName} is ready to download."
         }
 
+        val visualAccent = ThemeManager.resolveVisualAccent(context)
         val notification = NotificationCompat.Builder(context, CHANNEL_ANNOUNCEMENT_ID)
             .setSmallIcon(R.drawable.ic_stat_attendance)
-            .setColor(ContextCompat.getColor(context, R.color.primary))
+            .setColor(visualAccent.tintArgb)
             .setContentTitle("Update Available: v${updateInfo.latestVersionName}")
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
@@ -386,9 +393,10 @@ object AttendanceNotificationManager {
             pendingFlags
         )
 
+        val visualAccent = ThemeManager.resolveVisualAccent(context)
         val publicNotification = NotificationCompat.Builder(context, CHANNEL_REMINDER_ID)
             .setSmallIcon(R.drawable.ic_stat_attendance)
-            .setColor(ContextCompat.getColor(context, R.color.primary))
+            .setColor(visualAccent.tintArgb)
             .setContentTitle(context.getString(R.string.app_name))
             .setContentText(context.getString(R.string.notif_public_reminder_body))
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -397,7 +405,7 @@ object AttendanceNotificationManager {
         val text = "Tap Sync Now to update $safeAccountName's attendance & home widget."
         val notification = NotificationCompat.Builder(context, CHANNEL_REMINDER_ID)
             .setSmallIcon(R.drawable.ic_stat_attendance)
-            .setColor(ContextCompat.getColor(context, R.color.primary))
+            .setColor(visualAccent.tintArgb)
             .setContentTitle("Haven't synced today's attendance")
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
@@ -418,12 +426,38 @@ object AttendanceNotificationManager {
         }
     }
 
+    fun refreshActiveNotificationIfShowing(context: Context) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M || !hasPermission(context)) return
+        try {
+            val manager = context.getSystemService(NotificationManager::class.java) ?: return
+            val hasActive = manager.activeNotifications.any { it.id == NOTIFICATION_ID }
+            if (!hasActive) return
+            val credManager = CredentialManager(context)
+            val accounts = credManager.getAllAccounts()
+            val active = credManager.getActiveAccount() ?: return
+            val snapshot = AttendanceSnapshotStore(context).getSnapshot(active.id) ?: return
+            if (!snapshot.hasData) return
+            notifyFromSync(
+                context = context,
+                snapshot = snapshot,
+                activeAccount = active,
+                accounts = accounts,
+                forceShow = true,
+                silentUpdate = true
+            )
+        } catch (_: Exception) {
+            // Non-critical if system notification service is unavailable
+        }
+    }
+
     private fun buildCollapsedViews(
         context: Context,
         summary: AttendanceAlertSummary,
-        safeAccountName: String
+        safeAccountName: String,
+        visualAccent: ThemeManager.ActiveVisualAccent
     ): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.notification_attendance_collapsed)
+        views.setInt(R.id.notif_collapsed_root, "setBackgroundResource", visualAccent.auroraBgRes)
         views.setImageViewBitmap(
             R.id.notif_collapsed_ring,
             AttendanceUiHelper.drawAttendanceRingBitmap(
@@ -432,7 +466,7 @@ object AttendanceNotificationManager {
                 sizePx = 112,
                 strokePx = 11f,
                 textColorRes = R.color.notif_text_primary,
-                trackColorRes = R.color.widget_track
+                trackColorRes = R.color.notif_track
             )
         )
         views.setTextViewText(R.id.notif_collapsed_title, summary.headline)
@@ -453,9 +487,11 @@ object AttendanceNotificationManager {
         context: Context,
         summary: AttendanceAlertSummary,
         safeAccountName: String,
-        syncTime: String
+        syncTime: String,
+        visualAccent: ThemeManager.ActiveVisualAccent
     ): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.notification_attendance_expanded)
+        views.setInt(R.id.notif_expanded_root, "setBackgroundResource", visualAccent.auroraBgRes)
         views.setImageViewBitmap(
             R.id.notif_exp_ring,
             AttendanceUiHelper.drawAttendanceRingBitmap(
@@ -464,7 +500,7 @@ object AttendanceNotificationManager {
                 sizePx = 128,
                 strokePx = 12f,
                 textColorRes = R.color.notif_text_primary,
-                trackColorRes = R.color.widget_track
+                trackColorRes = R.color.notif_track
             )
         )
         val expTitle = if (summary.belowThresholdCount > 0) "Low Attendance Alert" else "Attendance Overview"
@@ -537,7 +573,8 @@ object AttendanceNotificationManager {
     private fun buildPublicLockScreenNotification(
         context: Context,
         channelId: String,
-        hasAlert: Boolean
+        hasAlert: Boolean,
+        visualAccent: ThemeManager.ActiveVisualAccent
     ): Notification {
         val publicText = if (hasAlert) {
             context.getString(R.string.notif_public_alert_body)
@@ -546,7 +583,7 @@ object AttendanceNotificationManager {
         }
         return NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_stat_attendance)
-            .setColor(ContextCompat.getColor(context, R.color.primary))
+            .setColor(visualAccent.tintArgb)
             .setContentTitle(context.getString(R.string.app_name))
             .setContentText(publicText)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)

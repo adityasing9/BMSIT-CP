@@ -20,6 +20,7 @@ import com.continueo.autologin.models.SectionSchedule
 import com.continueo.autologin.security.AttendanceSnapshotStore
 import com.continueo.autologin.security.CredentialManager
 import com.continueo.autologin.security.ScheduleStore
+import com.continueo.autologin.ui.theme.ThemeManager
 import com.continueo.autologin.utils.AttendanceUiHelper
 import java.util.Calendar
 
@@ -314,6 +315,9 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
         }
 
         private fun bindClickActions(context: Context, views: RemoteViews) {
+            val visualAccent = ThemeManager.resolveVisualAccent(context)
+            views.setInt(R.id.widget_schedule_btn_open, "setBackgroundResource", visualAccent.primaryButtonBgRes)
+            views.setInt(R.id.widget_schedule_btn_setup, "setBackgroundResource", visualAccent.primaryButtonBgRes)
             val pendingFlags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
 
             val openScheduleIntent = Intent(context, MainActivity::class.java).apply {

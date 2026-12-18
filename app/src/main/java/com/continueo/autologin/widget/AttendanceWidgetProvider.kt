@@ -17,6 +17,7 @@ import com.continueo.autologin.automation.ContineoSelectors
 import com.continueo.autologin.models.AttendanceSnapshot
 import com.continueo.autologin.security.AttendanceSnapshotStore
 import com.continueo.autologin.security.CredentialManager
+import com.continueo.autologin.ui.theme.ThemeManager
 import com.continueo.autologin.utils.AttendanceUiHelper
 import com.continueo.autologin.utils.SubjectGridSpec
 
@@ -271,6 +272,9 @@ class AttendanceWidgetProvider : AppWidgetProvider() {
         }
 
         private fun bindClickActions(context: Context, views: RemoteViews) {
+            val visualAccent = ThemeManager.resolveVisualAccent(context)
+            views.setInt(R.id.widget_btn_sync, "setBackgroundResource", visualAccent.primaryButtonBgRes)
+            views.setInt(R.id.widget_btn_login_empty, "setBackgroundResource", visualAccent.primaryButtonBgRes)
             val pendingFlags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
 
             val openAppIntent = Intent(context, MainActivity::class.java).apply {

@@ -264,6 +264,13 @@ fun SettingsScreen(
         activeAccount = credentialManager.getActiveAccount()
     }
 
+    fun syncExternalThemeSurfaces() {
+        AttendanceWidgetProvider.refreshAllWidgets(context)
+        ScheduleWidgetProvider.refreshAllWidgets(context)
+        LiveIconWidgetProvider.refreshAllWidgets(context)
+        AttendanceNotificationManager.refreshActiveNotificationIfShowing(context)
+    }
+
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
@@ -481,6 +488,7 @@ fun SettingsScreen(
                                 .size(46.dp)
                                 .clickable {
                                     themeManager.setColorAccent(accent)
+                                    syncExternalThemeSurfaces()
                                 },
                             shape = CircleShape,
                             color = Color(accent.primaryColor),
@@ -519,7 +527,10 @@ fun SettingsScreen(
                     trailingContent = {
                         Switch(
                             checked = themeSettings.dynamicColor,
-                            onCheckedChange = { themeManager.setDynamicColor(it) }
+                            onCheckedChange = {
+                                themeManager.setDynamicColor(it)
+                                syncExternalThemeSurfaces()
+                            }
                         )
                     }
                 )
@@ -540,7 +551,10 @@ fun SettingsScreen(
                 trailingContent = {
                     Switch(
                         checked = themeSettings.amoledDark,
-                        onCheckedChange = { themeManager.setAmoledDark(it) }
+                        onCheckedChange = {
+                            themeManager.setAmoledDark(it)
+                            syncExternalThemeSurfaces()
+                        }
                     )
                 }
             )
@@ -916,6 +930,7 @@ fun SettingsScreen(
                                     thresholdPercent = pct
                                     notificationPrefs.thresholdPercent = pct
                                     LiveIconWidgetProvider.refreshAllWidgets(context)
+                                    AttendanceNotificationManager.refreshActiveNotificationIfShowing(context)
                                 },
                                 label = { Text(label) }
                             )
