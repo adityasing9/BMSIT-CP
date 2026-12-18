@@ -78,7 +78,7 @@ object AttendanceUiHelper {
             else -> "All ${sorted.size} subjects ≥ $threshold%"
         }
 
-        val lowestDetail = lowest?.let { "Lowest: ${it.name} (${it.clampedPercentage}%)" }
+        val lowestDetail = lowest?.let { "Lowest: ${it.displayName} (${it.clampedPercentage}%)" }
         val subline = when {
             lowestDetail != null && overall != null -> "$overall% avg • $lowestDetail"
             lowestDetail != null -> lowestDetail

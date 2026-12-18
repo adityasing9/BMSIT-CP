@@ -203,8 +203,8 @@ object AttendanceNotificationManager {
             CHANNEL_SYNC_ID
         }
 
-        val collapsedViews = buildCollapsedViews(context, summary, safeAccountName, visualAccent)
-        val expandedViews = buildExpandedViews(context, summary, safeAccountName, syncTime, visualAccent)
+        val collapsedViews = buildCollapsedViews(context, summary, safeAccountName)
+        val expandedViews = buildExpandedViews(context, summary, safeAccountName, syncTime)
         val publicNotification = buildPublicLockScreenNotification(context, channelId, summary.belowThresholdCount > 0, visualAccent)
 
         val notification = NotificationCompat.Builder(context, channelId)
@@ -453,11 +453,9 @@ object AttendanceNotificationManager {
     private fun buildCollapsedViews(
         context: Context,
         summary: AttendanceAlertSummary,
-        safeAccountName: String,
-        visualAccent: ThemeManager.ActiveVisualAccent
+        safeAccountName: String
     ): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.notification_attendance_collapsed)
-        views.setInt(R.id.notif_collapsed_root, "setBackgroundResource", visualAccent.auroraBgRes)
         views.setImageViewBitmap(
             R.id.notif_collapsed_ring,
             AttendanceUiHelper.drawAttendanceRingBitmap(
@@ -487,11 +485,9 @@ object AttendanceNotificationManager {
         context: Context,
         summary: AttendanceAlertSummary,
         safeAccountName: String,
-        syncTime: String,
-        visualAccent: ThemeManager.ActiveVisualAccent
+        syncTime: String
     ): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.notification_attendance_expanded)
-        views.setInt(R.id.notif_expanded_root, "setBackgroundResource", visualAccent.auroraBgRes)
         views.setImageViewBitmap(
             R.id.notif_exp_ring,
             AttendanceUiHelper.drawAttendanceRingBitmap(

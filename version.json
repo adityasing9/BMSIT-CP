@@ -1,8 +1,8 @@
 {
-  "versionCode": 44,
-  "versionName": "1.2.41",
-  "releaseTitle": "BMSIT CP v1.2.41",
-  "releaseNotes": "• Updated status bar & notification logo icon from the old graduation cap to the new C1 portal mark\n• Fixed Add 1×1 Live % Icon Pin button compatibility on OxygenOS / Android launchers",
+  "versionCode": 45,
+  "versionName": "1.2.42",
+  "releaseTitle": "BMSIT CP v1.2.42",
+  "releaseNotes": "• Removed the boxed purple strip inside the notification card for a clean native layout with B2 Bento tiles and accent header tint\n• Notification lowest-subject text now shows short subject names (e.g. ML instead of BAI503)",
   "downloadUrl": "https://github.com/adityasing9/BMSIT-CP/releases/download/latest/BMSIT-CP.apk",
   "htmlUrl": "https://github.com/adityasing9/BMSIT-CP/releases/latest",
   "web3formsAccessKey": "605e48ce-89a3-44c9-b19c-c2fe53896441",

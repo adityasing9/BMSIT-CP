@@ -30,16 +30,16 @@
     <color name="attendance_warn">#D97706</color>
     <color name="attendance_danger">#DC2626</color>
 
-    <!-- Notification Bar Colors (Rendered inside Deep Aurora Gradient Card) -->
-    <color name="notif_cell_bg">#4A090F1E</color>
-    <color name="notif_cell_border">#3DFFFFFF</color>
-    <color name="notif_text_primary">#FFFFFF</color>
-    <color name="notif_text_secondary">#DDE6F7</color>
-    <color name="notif_track">#38FFFFFF</color>
-    <color name="notif_badge_safe_bg">#3322C55E</color>
-    <color name="notif_badge_safe_text">#86EFAC</color>
-    <color name="notif_badge_warn_bg">#33F59E0B</color>
-    <color name="notif_badge_warn_text">#FDE68A</color>
-    <color name="notif_badge_danger_bg">#38EF4444</color>
-    <color name="notif_badge_danger_text">#FCA5A5</color>
+    <!-- Notification Bar Light Colors (Clean native card + B2 Bento tiles) -->
+    <color name="notif_cell_bg">#EFEDF4</color>
+    <color name="notif_cell_border">#296D28D9</color>
+    <color name="notif_text_primary">#18191D</color>
+    <color name="notif_text_secondary">#5A6072</color>
+    <color name="notif_track">#DED9EC</color>
+    <color name="notif_badge_safe_bg">#DCFCE7</color>
+    <color name="notif_badge_safe_text">#15803D</color>
+    <color name="notif_badge_warn_bg">#FEF3C7</color>
+    <color name="notif_badge_warn_text">#B45309</color>
+    <color name="notif_badge_danger_bg">#FEE2E2</color>
+    <color name="notif_badge_danger_text">#B91C1C</color>
 </resources>

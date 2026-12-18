@@ -3,9 +3,9 @@
     android:id="@+id/notif_expanded_root"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_notif_aurora_purple"
     android:orientation="vertical"
-    android:padding="10dp">
+    android:paddingTop="2dp"
+    android:paddingBottom="2dp">
 
     <!-- Header Row -->
     <LinearLayout
