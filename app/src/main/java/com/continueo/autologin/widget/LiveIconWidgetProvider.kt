@@ -55,17 +55,8 @@ class LiveIconWidgetProvider : AppWidgetProvider() {
         updateWidgets(context, appWidgetManager, intArrayOf(appWidgetId))
     }
 
-    override fun onReceive(context: Context, intent: Intent) {
-        super.onReceive(context, intent)
-        if (intent.action == ACTION_WIDGET_PINNED) {
-            refreshAllWidgets(context)
-        }
-    }
-
     companion object {
-        const val ACTION_WIDGET_PINNED = "com.continueo.autologin.widget.ACTION_LIVE_ICON_PINNED"
         private const val REQUEST_OPEN_APP = 6001
-        private const val REQUEST_WIDGET_PINNED = 6002
         private const val ICON_BITMAP_SIZE_PX = 256
 
         fun refreshAllWidgets(context: Context) {
@@ -88,19 +79,7 @@ class LiveIconWidgetProvider : AppWidgetProvider() {
                 val appWidgetManager = AppWidgetManager.getInstance(context)
                 if (!appWidgetManager.isRequestPinAppWidgetSupported) return false
                 val provider = ComponentName(context, LiveIconWidgetProvider::class.java)
-                val previewExtras = Bundle().apply {
-                    putParcelable(AppWidgetManager.EXTRA_APPWIDGET_PREVIEW, buildRemoteViews(context))
-                }
-                val pinnedIntent = Intent(context, LiveIconWidgetProvider::class.java).apply {
-                    action = ACTION_WIDGET_PINNED
-                }
-                val pinnedCallback = PendingIntent.getBroadcast(
-                    context,
-                    REQUEST_WIDGET_PINNED,
-                    pinnedIntent,
-                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-                )
-                appWidgetManager.requestPinAppWidget(provider, previewExtras, pinnedCallback)
+                appWidgetManager.requestPinAppWidget(provider, null, null)
             } catch (_: Exception) {
                 false
             }

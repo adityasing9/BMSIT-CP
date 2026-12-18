@@ -1,8 +1,8 @@
 {
-  "versionCode": 43,
-  "versionName": "1.2.40",
-  "releaseTitle": "BMSIT CP v1.2.40 (Reverted v1.2.39)",
-  "releaseNotes": "• Reverted v1.2.39 headless background attendance sync changes back to v1.2.38",
+  "versionCode": 44,
+  "versionName": "1.2.41",
+  "releaseTitle": "BMSIT CP v1.2.41",
+  "releaseNotes": "• Updated status bar & notification logo icon from the old graduation cap to the new C1 portal mark\n• Fixed Add 1×1 Live % Icon Pin button compatibility on OxygenOS / Android launchers",
   "downloadUrl": "https://github.com/adityasing9/BMSIT-CP/releases/download/latest/BMSIT-CP.apk",
   "htmlUrl": "https://github.com/adityasing9/BMSIT-CP/releases/latest",
   "web3formsAccessKey": "605e48ce-89a3-44c9-b19c-c2fe53896441",
