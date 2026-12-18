@@ -71,6 +71,7 @@ import com.continueo.autologin.utils.DisplayRefreshRateHelper
 import com.continueo.autologin.utils.RefreshRateMismatchKind
 import com.continueo.autologin.utils.ShareUtils
 import com.continueo.autologin.widget.AttendanceWidgetProvider
+import com.continueo.autologin.widget.LiveIconWidgetProvider
 import com.continueo.autologin.widget.ScheduleWidgetProvider
 import com.continueo.autologin.utils.UpdateInfo
 import com.continueo.autologin.utils.UpdateManager
@@ -812,82 +813,32 @@ fun SettingsScreen(
 
             HorizontalDivider()
 
-            ListItem(
-                headlineContent = { Text("Add Attendance Widget to Home") },
-                supportingContent = { Text("Pin your live attendance ring, subject bars, account switcher, and 1-tap sync widget") },
-                leadingContent = {
-                    Icon(
-                        imageVector = Icons.Default.Widgets,
-                        contentDescription = "Attendance Widget",
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                },
-                trailingContent = {
-                    FilledTonalButton(
-                        onClick = {
-                            val requested = AttendanceWidgetProvider.requestPinWidget(context)
-                            if (!requested) {
-                                Toast.makeText(
-                                    context,
-                                    "Long-press home screen > Widgets > BMSIT CP to add widget",
-                                    Toast.LENGTH_LONG
-                                ).show()
-                            }
-                        }
-                    ) {
-                        Text("Pin")
-                    }
-                },
-                modifier = Modifier.clickable {
-                    val requested = AttendanceWidgetProvider.requestPinWidget(context)
-                    if (!requested) {
-                        Toast.makeText(
-                            context,
-                            "Long-press home screen > Widgets > BMSIT CP to add widget",
-                            Toast.LENGTH_LONG
-                        ).show()
-                    }
-                }
+            HomeWidgetPinRow(
+                title = "Add 1×1 Live % Icon to Home",
+                subtitle = "Pin a compact C1 app-icon widget that displays your synced attendance %",
+                contentDescription = "1x1 Live Attendance Icon Widget",
+                fallbackHint = "Long-press home screen > Widgets > BMSIT CP > Live % Icon",
+                requestPin = { LiveIconWidgetProvider.requestPinWidget(context) }
             )
 
             HorizontalDivider()
 
-            ListItem(
-                headlineContent = { Text("Add Schedule Widget to Home") },
-                supportingContent = { Text("Pin today's classes, next-class countdown & live subject attendance badges") },
-                leadingContent = {
-                    Icon(
-                        imageVector = Icons.Default.Widgets,
-                        contentDescription = "Schedule Widget",
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                },
-                trailingContent = {
-                    FilledTonalButton(
-                        onClick = {
-                            val requested = ScheduleWidgetProvider.requestPinWidget(context)
-                            if (!requested) {
-                                Toast.makeText(
-                                    context,
-                                    "Long-press home screen > Widgets > BMSIT CP > Class Schedule",
-                                    Toast.LENGTH_LONG
-                                ).show()
-                            }
-                        }
-                    ) {
-                        Text("Pin")
-                    }
-                },
-                modifier = Modifier.clickable {
-                    val requested = ScheduleWidgetProvider.requestPinWidget(context)
-                    if (!requested) {
-                        Toast.makeText(
-                            context,
-                            "Long-press home screen > Widgets > BMSIT CP > Class Schedule",
-                            Toast.LENGTH_LONG
-                        ).show()
-                    }
-                }
+            HomeWidgetPinRow(
+                title = "Add Attendance Widget to Home",
+                subtitle = "Pin your live attendance ring, subject bars, account switcher, and 1-tap sync widget",
+                contentDescription = "Attendance Widget",
+                fallbackHint = "Long-press home screen > Widgets > BMSIT CP to add widget",
+                requestPin = { AttendanceWidgetProvider.requestPinWidget(context) }
+            )
+
+            HorizontalDivider()
+
+            HomeWidgetPinRow(
+                title = "Add Schedule Widget to Home",
+                subtitle = "Pin today's classes, next-class countdown & live subject attendance badges",
+                contentDescription = "Schedule Widget",
+                fallbackHint = "Long-press home screen > Widgets > BMSIT CP > Class Schedule",
+                requestPin = { ScheduleWidgetProvider.requestPinWidget(context) }
             )
 
             HorizontalDivider()
@@ -1002,6 +953,7 @@ fun SettingsScreen(
                                 onClick = {
                                     thresholdPercent = pct
                                     notificationPrefs.thresholdPercent = pct
+                                    LiveIconWidgetProvider.refreshAllWidgets(context)
                                 },
                                 label = { Text(label) }
                             )
@@ -1674,6 +1626,7 @@ fun SettingsScreen(
                         result.onSuccess { count ->
                             AttendanceWidgetProvider.refreshAllWidgets(context)
                             ScheduleWidgetProvider.refreshAllWidgets(context)
+                            LiveIconWidgetProvider.refreshAllWidgets(context)
                             refreshAccounts()
                             Toast.makeText(context, "Successfully imported $count account(s)!", Toast.LENGTH_SHORT).show()
                             showImportDialog = false
@@ -1770,4 +1723,37 @@ fun SettingsScreen(
     if (showFeedbackDialog) {
         FeedbackDialog(onDismiss = { showFeedbackDialog = false })
     }
+}
+
+@Composable
+private fun HomeWidgetPinRow(
+    title: String,
+    subtitle: String,
+    contentDescription: String,
+    fallbackHint: String,
+    requestPin: () -> Boolean
+) {
+    val context = LocalContext.current
+    val triggerPin = {
+        if (!requestPin()) {
+            Toast.makeText(context, fallbackHint, Toast.LENGTH_LONG).show()
+        }
+    }
+    ListItem(
+        headlineContent = { Text(title) },
+        supportingContent = { Text(subtitle) },
+        leadingContent = {
+            Icon(
+                imageVector = Icons.Default.Widgets,
+                contentDescription = contentDescription,
+                tint = MaterialTheme.colorScheme.primary
+            )
+        },
+        trailingContent = {
+            FilledTonalButton(onClick = triggerPin) {
+                Text("Pin")
+            }
+        },
+        modifier = Modifier.clickable(onClick = triggerPin)
+    )
 }

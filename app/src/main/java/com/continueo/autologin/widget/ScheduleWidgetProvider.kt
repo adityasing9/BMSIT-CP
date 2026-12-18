@@ -65,6 +65,7 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
             // Keep widget resilient even if keystore is temporarily locked
         }
         AttendanceWidgetProvider.refreshAllWidgets(context)
+        LiveIconWidgetProvider.refreshAllWidgets(context)
         refreshAllWidgets(context)
     }
 

@@ -20,6 +20,7 @@ import com.continueo.autologin.utils.RefreshRateCandidate
 import com.continueo.autologin.utils.RefreshRateMismatchKind
 import com.continueo.autologin.utils.RemoteAnnouncement
 import com.continueo.autologin.utils.UpdateManager
+import com.continueo.autologin.widget.LiveIconWidgetProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -663,5 +664,20 @@ class UpdateAndAccountTest {
         )
         assertEquals("BAI502", subj.name)
         assertEquals("DCN", subj.displayName)
+    }
+
+    @Test
+    fun testLiveIconStatusThresholds() {
+        assertEquals(AttendanceStatus.SAFE, LiveIconWidgetProvider.resolveStatus(null, 85))
+        assertEquals(AttendanceStatus.SAFE, LiveIconWidgetProvider.resolveStatus(85, 85))
+        assertEquals(AttendanceStatus.SAFE, LiveIconWidgetProvider.resolveStatus(92, 85))
+        assertEquals(AttendanceStatus.WARNING, LiveIconWidgetProvider.resolveStatus(79, 85))
+        assertEquals(AttendanceStatus.WARNING, LiveIconWidgetProvider.resolveStatus(75, 85))
+        assertEquals(AttendanceStatus.DANGER, LiveIconWidgetProvider.resolveStatus(53, 85))
+        assertEquals(AttendanceStatus.DANGER, LiveIconWidgetProvider.resolveStatus(0, 85))
+
+        // Lowered 75% threshold flips 79% from WARNING to SAFE
+        assertEquals(AttendanceStatus.SAFE, LiveIconWidgetProvider.resolveStatus(79, 75))
+        assertEquals(AttendanceStatus.DANGER, LiveIconWidgetProvider.resolveStatus(74, 75))
     }
 }

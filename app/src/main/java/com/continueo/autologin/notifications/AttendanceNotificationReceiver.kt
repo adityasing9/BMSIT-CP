@@ -6,6 +6,8 @@ import android.content.Intent
 import com.continueo.autologin.security.AttendanceSnapshotStore
 import com.continueo.autologin.security.CredentialManager
 import com.continueo.autologin.widget.AttendanceWidgetProvider
+import com.continueo.autologin.widget.LiveIconWidgetProvider
+import com.continueo.autologin.widget.ScheduleWidgetProvider
 
 class AttendanceNotificationReceiver : BroadcastReceiver() {
 
@@ -41,6 +43,8 @@ class AttendanceNotificationReceiver : BroadcastReceiver() {
                 }
             }
             AttendanceWidgetProvider.refreshAllWidgets(context)
+            ScheduleWidgetProvider.refreshAllWidgets(context)
+            LiveIconWidgetProvider.refreshAllWidgets(context)
         } catch (_: Exception) {
             // Resilient if encrypted preferences are temporarily unavailable
         }

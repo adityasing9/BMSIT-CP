@@ -8,6 +8,7 @@ import com.continueo.autologin.models.AccountProfile
 import com.continueo.autologin.models.Credentials
 import com.continueo.autologin.notifications.AttendanceNotificationManager
 import com.continueo.autologin.widget.AttendanceWidgetProvider
+import com.continueo.autologin.widget.LiveIconWidgetProvider
 import com.continueo.autologin.widget.ScheduleWidgetProvider
 import org.json.JSONArray
 import org.json.JSONObject
@@ -100,8 +101,13 @@ class CredentialManager(context: Context) {
                 .apply()
             cachedActiveId = account.id
         }
+        refreshHomeWidgets()
+    }
+
+    private fun refreshHomeWidgets() {
         AttendanceWidgetProvider.refreshAllWidgets(appContext)
         ScheduleWidgetProvider.refreshAllWidgets(appContext)
+        LiveIconWidgetProvider.refreshAllWidgets(appContext)
     }
 
     fun saveAccount(account: AccountProfile) {
@@ -131,8 +137,7 @@ class CredentialManager(context: Context) {
             editor.apply()
             cachedAccounts = accounts.toList()
         }
-        AttendanceWidgetProvider.refreshAllWidgets(appContext)
-        ScheduleWidgetProvider.refreshAllWidgets(appContext)
+        refreshHomeWidgets()
     }
 
     fun deleteAccount(accountId: String) {
@@ -171,8 +176,7 @@ class CredentialManager(context: Context) {
         }
         AttendanceSnapshotStore(appContext).deleteSnapshot(accountId)
         ScheduleStore(appContext).deleteSchedule(accountId)
-        AttendanceWidgetProvider.refreshAllWidgets(appContext)
-        ScheduleWidgetProvider.refreshAllWidgets(appContext)
+        refreshHomeWidgets()
     }
 
     /**
@@ -226,8 +230,7 @@ class CredentialManager(context: Context) {
         AttendanceSnapshotStore(appContext).clearAll()
         ScheduleStore(appContext).clearAll()
         AttendanceNotificationManager.cancelAttendanceNotification(appContext)
-        AttendanceWidgetProvider.refreshAllWidgets(appContext)
-        ScheduleWidgetProvider.refreshAllWidgets(appContext)
+        refreshHomeWidgets()
     }
 
     fun hasCredentials(): Boolean {

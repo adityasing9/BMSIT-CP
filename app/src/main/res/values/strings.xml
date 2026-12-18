@@ -106,4 +106,9 @@
     <string name="schedule_widget_setup_cta">Set Schedule</string>
     <string name="schedule_widget_edit">Edit</string>
     <string name="schedule_widget_refresh_symbol">&#8635;</string>
+
+    <!-- Home Screen 1x1 Live Icon Widget -->
+    <string name="widget_live_icon_title">Live % Icon</string>
+    <string name="widget_live_icon_description">1×1 C1 app-icon widget showing your live synced overall attendance percentage.</string>
+    <string name="widget_live_icon_cd">BMSIT CP live attendance icon</string>
 </resources>
