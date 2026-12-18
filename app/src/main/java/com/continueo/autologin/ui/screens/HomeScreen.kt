@@ -57,6 +57,9 @@ import com.continueo.autologin.utils.RemoteAnnouncement
 import com.continueo.autologin.utils.ShareUtils
 import com.continueo.autologin.utils.UpdateInfo
 import com.continueo.autologin.utils.UpdateManager
+import com.continueo.autologin.widget.AttendanceWidgetProvider
+import com.continueo.autologin.widget.LiveIconWidgetProvider
+import com.continueo.autologin.widget.ScheduleWidgetProvider
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -142,6 +145,12 @@ fun HomeScreen(
         if (schedule != nextSchedule) schedule = nextSchedule
         if (snapshot != nextSnapshot) snapshot = nextSnapshot
         nowCalendar = Calendar.getInstance()
+    }
+
+    LaunchedEffect(activeAccount?.id, snapshot?.updatedAtMillis, notificationPrefs.thresholdPercent) {
+        AttendanceWidgetProvider.refreshAllWidgets(context)
+        ScheduleWidgetProvider.refreshAllWidgets(context)
+        LiveIconWidgetProvider.refreshAllWidgets(context)
     }
 
     val lifecycleOwner = LocalLifecycleOwner.current

@@ -1,9 +1,9 @@
 {
-  "versionCode": 38,
-  "versionName": "1.2.35",
-  "releaseTitle": "BMSIT CP v1.2.34",
-  "releaseNotes": "• Dynamic in-app header emblem ring now sweeps and colors by your actual synced overall attendance %",
-  "downloadUrl": "https://github.com/adityasing9/BMSIT-CP/releases/download/latest/BMSIT-CP-v1.2.34.apk",
+  "versionCode": 39,
+  "versionName": "1.2.36",
+  "releaseTitle": "BMSIT CP v1.2.36",
+  "releaseNotes": "• Live 1×1 Icon widget now shows synced % directly in pin preview and syncs on Home launch/resume\n• Fixed in-app updater download URL to always pull the latest APK",
+  "downloadUrl": "https://github.com/adityasing9/BMSIT-CP/releases/download/latest/BMSIT-CP.apk",
   "htmlUrl": "https://github.com/adityasing9/BMSIT-CP/releases/latest",
   "web3formsAccessKey": "605e48ce-89a3-44c9-b19c-c2fe53896441",
   "announcement": {

@@ -66,6 +66,7 @@
             android:label="@string/widget_live_icon_title">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.continueo.autologin.widget.ACTION_LIVE_ICON_PINNED" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"

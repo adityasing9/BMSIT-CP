@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <path android:pathData="M28,4 H80 A24,24 0 0 1 104,28 V80 A24,24 0 0 1 80,104 H28 A24,24 0 0 1 4,80 V28 A24,24 0 0 1 28,4 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="104"
+                android:endY="104"
+                android:startX="4"
+                android:startY="4"
+                android:type="linear">
+                <item android:color="#090F1E" android:offset="0.0" />
+                <item android:color="#14213D" android:offset="0.52" />
+                <item android:color="#6D28D9" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M14,38 C36,22 68,68 94,34"
+        android:strokeColor="#1AFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="9" />
+
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M28,4 H80 A24,24 0 0 1 104,28 V80 A24,24 0 0 1 80,104 H28 A24,24 0 0 1 4,80 V28 A24,24 0 0 1 28,4 Z"
+        android:strokeColor="#2AFFFFFF"
+        android:strokeWidth="1.2" />
+
+    <!-- Neutral awaiting-sync ring track -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,21 A33,33 0 1 0 54,87 A33,33 0 1 0 54,21 Z"
+        android:strokeColor="#45FFFFFF"
+        android:strokeWidth="7" />
+
+    <!-- Portal archway -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M37,71 V46 C37,33 71,33 71,46 V71"
+        android:strokeColor="#F5FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="7" />
+
+    <!-- Neutral cool keyhole -->
+    <path
+        android:fillColor="#60A5FA"
+        android:pathData="M54,45 A7,7 0 1 0 54,59 A7,7 0 1 0 54,45 Z" />
+    <path
+        android:fillColor="#60A5FA"
+        android:pathData="M50,57 H58 L60,70 H48 Z" />
+
+    <!-- Corner bolt spark -->
+    <path
+        android:fillColor="#0E162B"
+        android:pathData="M81,25 m-10,0 a10,10 0 1,0 20,0 a10,10 0 1,0 -20,0" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M82,14 L73,27 L79,27 L76,37 L88,23 L81,23 Z" />
+</vector>
