@@ -137,7 +137,115 @@ object AttendanceExtractor {
                     return '';
                 }
 
-                function addSubject(name, pct, detail, sourceName) {
+                var courseNameByCode = Object.create(null);
+
+                function normalizeCourseCodeKey(raw) {
+                    return cleanText(raw).toUpperCase().replace(/[^A-Z0-9]/g, '');
+                }
+
+                function looksLikeCourseCode(raw) {
+                    var up = cleanText(raw).toUpperCase();
+                    if (!up || up.length < 4 || up.length > 14) return false;
+                    return /^(?:\d{2}[A-Z]{2,5}\d{1,3}[A-Z]?|[A-Z]{2,6}\d{2,4}[A-Z]?)$/.test(up);
+                }
+
+                function looksLikeCourseTitle(raw, codeStr) {
+                    var t = cleanText(raw);
+                    if (!t || t.length < 4) return false;
+                    if (codeStr && normalizeCourseCodeKey(t) === normalizeCourseCodeKey(codeStr)) return false;
+                    if (/^\d+(?:\.\d+)?%?$/.test(t)) return false;
+                    if (/^(notes?|attendance|cie|view|click|download|na|n\/a|-+|none|action|status)$/i.test(t)) return false;
+                    return /[a-zA-Z]{3,}/.test(t);
+                }
+
+                function registerCoursePair(rawCode, rawTitle) {
+                    var cleanCode = cleanText(rawCode).toUpperCase();
+                    var cleanTitle = cleanText(rawTitle);
+                    if (!looksLikeCourseCode(cleanCode) || !looksLikeCourseTitle(cleanTitle, cleanCode)) return;
+                    var exactKey = cleanCode;
+                    var compactKey = normalizeCourseCodeKey(cleanCode);
+                    if (!courseNameByCode[exactKey]) courseNameByCode[exactKey] = cleanTitle;
+                    if (compactKey && !courseNameByCode[compactKey]) courseNameByCode[compactKey] = cleanTitle;
+                }
+
+                function lookupCourseName(rawCodeOrName) {
+                    var cleanVal = cleanText(rawCodeOrName);
+                    if (!cleanVal) return '';
+                    var upper = cleanVal.toUpperCase();
+                    if (courseNameByCode[upper]) return courseNameByCode[upper];
+                    var compact = normalizeCourseCodeKey(cleanVal);
+                    if (compact && courseNameByCode[compact]) return courseNameByCode[compact];
+                    return '';
+                }
+
+                function indexCoursesFromDoc(doc) {
+                    if (!doc) return;
+                    try {
+                        var regTables = doc.querySelectorAll('.cn-reg-table, .cn-course-table, .cn-attend-list1, .cn-attend-list2, .cn-present-table, .uk-table, table');
+                        for (var t = 0; t < regTables.length; t++) {
+                            var tbl = regTables[t];
+                            if (tbl.tagName !== 'TABLE') continue;
+                            var rows = tbl.querySelectorAll('tr');
+                            if (rows.length < 2) continue;
+
+                            var cCodeCol = -1;
+                            var cNameCol = -1;
+                            var hRows = tbl.querySelectorAll('thead tr');
+                            var hRow = hRows.length > 0 ? hRows[hRows.length - 1] : rows[0];
+                            if (hRow) {
+                                var hCells = hRow.querySelectorAll('th, td');
+                                for (var ci = 0; ci < hCells.length; ci++) {
+                                    var ht = cleanText(hCells[ci].innerText || hCells[ci].textContent).toLowerCase();
+                                    if (!ht) continue;
+                                    if (cCodeCol === -1 && /\b(course\s*)?code\b/.test(ht)) cCodeCol = ci;
+                                    if (cNameCol === -1 && /(course\s*name|subject\s*name|subject|course|title|paper)/.test(ht) && !/\bcode\b/.test(ht)) cNameCol = ci;
+                                }
+                            }
+
+                            for (var ri = 0; ri < rows.length; ri++) {
+                                if (rows[ri].closest && rows[ri].closest('thead')) continue;
+                                var tds = rows[ri].querySelectorAll('td');
+                                if (tds.length < 2) continue;
+
+                                if (cCodeCol >= 0 && cNameCol >= 0 && cCodeCol < tds.length && cNameCol < tds.length) {
+                                    registerCoursePair(
+                                        tds[cCodeCol].innerText || tds[cCodeCol].textContent,
+                                        tds[cNameCol].innerText || tds[cNameCol].textContent
+                                    );
+                                    continue;
+                                }
+
+                                // Fallback: match a code cell paired with the next descriptive course-title cell
+                                var foundCode = '';
+                                for (var cj = 0; cj < tds.length; cj++) {
+                                    var cellStr = cleanText(tds[cj].innerText || tds[cj].textContent);
+                                    if (!foundCode && looksLikeCourseCode(cellStr)) {
+                                        foundCode = cellStr;
+                                    } else if (foundCode && looksLikeCourseTitle(cellStr, foundCode)) {
+                                        registerCoursePair(foundCode, cellStr);
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+
+                        // Mobile/card layout fallback: "<CODE> - <COURSE NAME>" or separate code & title blocks
+                        var cCards = doc.querySelectorAll('.cn-course, .cn-course-info, .cn-course-details');
+                        for (var k = 0; k < cCards.length; k++) {
+                            var cardTxt = cleanText(cCards[k].innerText || cCards[k].textContent);
+                            var mPair = cardTxt.match(/\b((?:\d{2}[A-Z]{2,5}\d{1,3}[A-Z]?|[A-Z]{2,6}\d{2,4}[A-Z]?))\b\s*[-–:|]?\s*([A-Za-z][A-Za-z0-9 &\/,-]{4,80})/);
+                            if (mPair) {
+                                registerCoursePair(mPair[1], mPair[2]);
+                            }
+                        }
+                    } catch (_) {}
+                }
+
+                for (var preIdx = 0; preIdx < contexts.length; preIdx++) {
+                    indexCoursesFromDoc(contexts[preIdx].doc);
+                }
+
+                function addSubject(name, pct, detail, sourceName, fullNameOverride) {
                     var clean = cleanText(name);
                     if (pct === null || pct === undefined || pct < 0 || pct > 100) return;
                     if (isOverallLabel(clean)) {
@@ -149,10 +257,15 @@ object AttendanceExtractor {
                     var key = clean.toLowerCase();
                     if (seen[key]) return;
                     seen[key] = true;
+                    var resolvedFull = cleanText(fullNameOverride || '');
+                    if (!resolvedFull) {
+                        resolvedFull = lookupCourseName(clean);
+                    }
                     subjects.push({
                         name: clean,
                         percentage: pct,
-                        detail: cleanText(detail || '')
+                        detail: cleanText(detail || ''),
+                        fullName: resolvedFull
                     });
                     if (!usedSource && sourceName) usedSource = sourceName;
                 }
@@ -485,15 +598,15 @@ object AttendanceExtractor {
                                 var cells = allRows[r].querySelectorAll('td');
                                 if (cells.length < 2) continue;
 
-                                var rowName = '';
-                                if (nameCol >= 0 && nameCol < cells.length) {
-                                    rowName = cleanText(cells[nameCol].innerText || cells[nameCol].textContent);
-                                } else if (codeCol >= 0 && codeCol < cells.length) {
-                                    rowName = cleanText(cells[codeCol].innerText || cells[codeCol].textContent);
-                                }
-                                if (looksLikeNoise(rowName) && codeCol >= 0 && codeCol < cells.length) {
-                                    rowName = cleanText(cells[codeCol].innerText || cells[codeCol].textContent);
-                                }
+                                var rowCode = (codeCol >= 0 && codeCol < cells.length)
+                                    ? cleanText(cells[codeCol].innerText || cells[codeCol].textContent)
+                                    : '';
+                                var rowTitle = (nameCol >= 0 && nameCol < cells.length)
+                                    ? cleanText(cells[nameCol].innerText || cells[nameCol].textContent)
+                                    : '';
+                                var rowName = (!looksLikeNoise(rowCode))
+                                    ? rowCode
+                                    : ((!looksLikeNoise(rowTitle)) ? rowTitle : '');
 
                                 var rowPct = null;
                                 var rowDetail = '';
@@ -540,7 +653,8 @@ object AttendanceExtractor {
                                 }
 
                                 if (rowName && rowPct !== null) {
-                                    addSubject(rowName, rowPct, rowDetail, 'contineo_table');
+                                    var explicitFull = (rowTitle && !looksLikeNoise(rowTitle) && rowTitle !== rowName) ? rowTitle : '';
+                                    addSubject(rowName, rowPct, rowDetail, 'contineo_table', explicitFull);
                                 }
                             }
                         }
@@ -677,7 +791,23 @@ object AttendanceExtractor {
                     val pct = item.optInt("percentage", -1)
                     if (pct !in 0..100) continue
                     val detail = item.optString("detail", "").trim()
-                    subjects.add(SubjectAttendance(name = name, percentage = pct, detail = detail))
+                    val fullName = item.optString("fullName", "").trim()
+                    val rawShort = item.optString("shortName", "").trim()
+                    val computedShort = rawShort.ifBlank {
+                        com.continueo.autologin.models.SubjectNameFormatter.format(
+                            fullName = fullName,
+                            rawName = name
+                        )
+                    }
+                    subjects.add(
+                        SubjectAttendance(
+                            name = name,
+                            percentage = pct,
+                            detail = detail,
+                            fullName = fullName,
+                            shortName = computedShort
+                        )
+                    )
                 }
             }
 

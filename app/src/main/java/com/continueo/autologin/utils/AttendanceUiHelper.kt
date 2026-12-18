@@ -308,7 +308,7 @@ object AttendanceUiHelper {
         subject: SubjectAttendance
     ) {
         val pct = subject.clampedPercentage
-        views.setTextViewText(spec.nameIds[index], subject.name)
+        views.setTextViewText(spec.nameIds[index], subject.displayName)
         views.setTextViewText(spec.pctIds[index], "$pct%")
         views.setTextColor(spec.pctIds[index], ContextCompat.getColor(context, statusColorRes(subject.status)))
 

@@ -1132,12 +1132,20 @@ private fun ClassEntryEditorDialog(
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         syncedSubjects.forEach { subj ->
+                            val chipTitle = if (subj.displayName != subj.name.trim()) {
+                                "${subj.displayName} (${subj.name.trim()})"
+                            } else {
+                                subj.name.trim()
+                            }
                             AssistChip(
                                 onClick = {
                                     courseCode = subj.name.trim()
+                                    if (subj.displayName != subj.name.trim()) {
+                                        subjectName = subj.displayName
+                                    }
                                     errorMsg = null
                                 },
-                                label = { Text("${subj.name} • ${subj.clampedPercentage}%") }
+                                label = { Text("$chipTitle • ${subj.clampedPercentage}%") }
                             )
                         }
                     }

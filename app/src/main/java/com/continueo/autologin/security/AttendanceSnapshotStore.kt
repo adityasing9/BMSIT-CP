@@ -45,6 +45,8 @@ class AttendanceSnapshotStore(context: Context) {
                         put("name", sub.name)
                         put("percentage", sub.clampedPercentage)
                         put("detail", sub.detail)
+                        if (sub.fullName.isNotBlank()) put("fullName", sub.fullName)
+                        if (sub.shortName.isNotBlank()) put("shortName", sub.shortName)
                     }
                 )
             }
@@ -81,7 +83,17 @@ class AttendanceSnapshotStore(context: Context) {
                         val pct = item.optInt("percentage", -1)
                         if (pct !in 0..100) continue
                         val detail = item.optString("detail", "").trim()
-                        subjects.add(SubjectAttendance(name = name, percentage = pct, detail = detail))
+                        val fullName = item.optString("fullName", "").trim()
+                        val shortName = item.optString("shortName", "").trim()
+                        subjects.add(
+                            SubjectAttendance(
+                                name = name,
+                                percentage = pct,
+                                detail = detail,
+                                fullName = fullName,
+                                shortName = shortName
+                            )
+                        )
                     }
                 }
                 AttendanceSnapshot(

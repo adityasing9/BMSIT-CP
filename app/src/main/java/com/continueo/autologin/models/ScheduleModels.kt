@@ -269,4 +269,14 @@ object ScheduleTimelineHelper {
         }
         return null
     }
+
+    fun computeClassProgressFraction(
+        startMinutes: Int,
+        endMinutes: Int,
+        nowMinutes: Int
+    ): Float {
+        val duration = endMinutes - startMinutes
+        if (duration <= 0) return 0f
+        return ((nowMinutes - startMinutes).toFloat() / duration.toFloat()).coerceIn(0f, 1f)
+    }
 }

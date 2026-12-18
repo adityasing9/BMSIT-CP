@@ -1,0 +1,1004 @@
+package com.continueo.autologin.ui.components
+
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.BrightnessMedium
+import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.Feedback
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.LightMode
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.continueo.autologin.R
+import com.continueo.autologin.models.AttendanceSnapshot
+import com.continueo.autologin.models.AttendanceStatus
+import com.continueo.autologin.models.DayScheduleTimeline
+import com.continueo.autologin.models.ScheduleDay
+import com.continueo.autologin.models.ScheduleEntry
+import com.continueo.autologin.models.ScheduleTimelineHelper
+import com.continueo.autologin.models.SubjectAttendance
+import com.continueo.autologin.ui.theme.AppThemeMode
+import com.continueo.autologin.utils.AttendanceAlertSummary
+import com.continueo.autologin.utils.AttendanceUiHelper
+
+private val SafeGreen = Color(0xFF16A34A)
+private val WarnAmber = Color(0xFFD97706)
+private val DangerRed = Color(0xFFDC2626)
+
+internal fun thresholdAccentColor(percentage: Int?, thresholdPercent: Int): Color {
+    if (percentage == null) return Color(0xFF60A5FA)
+    return when {
+        percentage >= thresholdPercent -> SafeGreen
+        percentage >= 75 -> WarnAmber
+        else -> DangerRed
+    }
+}
+
+private fun statusAccentColor(status: AttendanceStatus): Color {
+    return when (status) {
+        AttendanceStatus.SAFE -> SafeGreen
+        AttendanceStatus.WARNING -> WarnAmber
+        AttendanceStatus.DANGER -> DangerRed
+    }
+}
+
+/**
+ * Shared Bento card container surface opaque enough to cleanly overlap hero edges
+ * in Light, Dark, and AMOLED Pure Black modes.
+ */
+@Composable
+internal fun bentoCardContainerColor(): Color {
+    val bg = MaterialTheme.colorScheme.background
+    return when {
+        bg == Color.Black -> Color(0xFF11141D)
+        bg.luminance() < 0.35f -> Color(0xFF1C2130)
+        else -> Color(0xFFF3F1F8)
+    }
+}
+
+@Composable
+internal fun bentoTileSurfaceColor(): Color {
+    val bg = MaterialTheme.colorScheme.background
+    return when {
+        bg == Color.Black -> Color(0xFF191D29)
+        bg.luminance() < 0.35f -> Color(0xFF252B3D)
+        else -> Color.White.copy(alpha = 0.92f)
+    }
+}
+
+/**
+ * Vector emblem inspired by the BMSIT CP portal-arch & unlock icon.
+ */
+@Composable
+fun BrandPortalEmblem(modifier: Modifier = Modifier) {
+    val accent = if (MaterialTheme.colorScheme.background.luminance() < 0.35f) {
+        MaterialTheme.colorScheme.tertiary
+    } else {
+        MaterialTheme.colorScheme.primary
+    }
+    Canvas(modifier = modifier.size(40.dp)) {
+        val w = size.width
+        val h = size.height
+
+        drawRoundRect(
+            brush = Brush.linearGradient(
+                colors = listOf(Color(0xFF1E3C72), accent),
+                start = Offset.Zero,
+                end = Offset(w, h)
+            ),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(w * 0.24f, h * 0.24f)
+        )
+
+        val archPath = Path().apply {
+            moveTo(w * 0.31f, h * 0.72f)
+            lineTo(w * 0.31f, h * 0.42f)
+            cubicTo(
+                w * 0.31f, h * 0.27f,
+                w * 0.69f, h * 0.27f,
+                w * 0.69f, h * 0.42f
+            )
+            lineTo(w * 0.69f, h * 0.72f)
+        }
+        drawPath(
+            path = archPath,
+            color = Color.White.copy(alpha = 0.95f),
+            style = Stroke(width = w * 0.068f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        )
+
+        drawCircle(
+            brush = Brush.verticalGradient(listOf(Color(0xFF38EF7D), Color(0xFF11998E))),
+            radius = w * 0.085f,
+            center = Offset(w * 0.50f, h * 0.49f)
+        )
+
+        val stemPath = Path().apply {
+            moveTo(w * 0.46f, h * 0.54f)
+            lineTo(w * 0.54f, h * 0.54f)
+            lineTo(w * 0.56f, h * 0.69f)
+            lineTo(w * 0.44f, h * 0.69f)
+            close()
+        }
+        drawPath(
+            path = stemPath,
+            brush = Brush.verticalGradient(listOf(Color(0xFF38EF7D), Color(0xFF11998E)))
+        )
+    }
+}
+
+private fun DrawScope.drawCircularAttendanceArc(
+    percentage: Int?,
+    animatedFraction: Float,
+    accentColor: Color,
+    trackColor: Color,
+    strokePx: Float,
+    drawHalo: Boolean
+) {
+    val inset = strokePx / 2f + if (drawHalo) 3.dp.toPx() else 1.5.dp.toPx()
+    val arcSize = Size(size.width - inset * 2f, size.height - inset * 2f)
+    val topLeft = Offset(inset, inset)
+
+    if (percentage == null) {
+        drawArc(
+            color = trackColor,
+            startAngle = 0f,
+            sweepAngle = 360f,
+            useCenter = false,
+            topLeft = topLeft,
+            size = arcSize,
+            style = Stroke(
+                width = strokePx * 0.75f,
+                cap = StrokeCap.Round,
+                pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 10f), 0f)
+            )
+        )
+        return
+    }
+
+    drawArc(
+        color = trackColor,
+        startAngle = 0f,
+        sweepAngle = 360f,
+        useCenter = false,
+        topLeft = topLeft,
+        size = arcSize,
+        style = Stroke(width = strokePx, cap = StrokeCap.Round)
+    )
+    if (drawHalo) {
+        drawArc(
+            color = accentColor.copy(alpha = 0.20f),
+            startAngle = -90f,
+            sweepAngle = animatedFraction * 360f,
+            useCenter = false,
+            topLeft = topLeft,
+            size = arcSize,
+            style = Stroke(width = strokePx + 5.dp.toPx(), cap = StrokeCap.Round)
+        )
+    }
+    drawArc(
+        color = accentColor,
+        startAngle = -90f,
+        sweepAngle = animatedFraction * 360f,
+        useCenter = false,
+        topLeft = topLeft,
+        size = arcSize,
+        style = Stroke(width = strokePx, cap = StrokeCap.Round)
+    )
+}
+
+/**
+ * Animated radial attendance progress gauge rendered directly on Compose Canvas.
+ */
+@Composable
+fun AttendanceRingGauge(
+    percentage: Int?,
+    accentColor: Color,
+    modifier: Modifier = Modifier,
+    onDarkSurface: Boolean = false
+) {
+    val targetFraction = ((percentage ?: 0).coerceIn(0, 100)) / 100f
+    val animatedFraction by animateFloatAsState(
+        targetValue = if (percentage != null) targetFraction else 0f,
+        animationSpec = tween(durationMillis = 650, easing = FastOutSlowInEasing),
+        label = "attendanceRingSweep"
+    )
+    val trackColor = if (onDarkSurface) {
+        Color.White.copy(alpha = 0.22f)
+    } else {
+        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
+    }
+    val textColor = if (onDarkSurface) Color.White else MaterialTheme.colorScheme.onSurface
+    val subColor = if (onDarkSurface) Color.White.copy(alpha = 0.72f) else MaterialTheme.colorScheme.onSurfaceVariant
+
+    Box(
+        modifier = modifier.size(76.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Canvas(modifier = Modifier.matchParentSize()) {
+            drawCircularAttendanceArc(
+                percentage = percentage,
+                animatedFraction = animatedFraction,
+                accentColor = accentColor,
+                trackColor = trackColor,
+                strokePx = 8.dp.toPx(),
+                drawHalo = true
+            )
+        }
+
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text = if (percentage != null) "${percentage.coerceIn(0, 100)}%" else "--",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Black,
+                fontSize = 18.sp,
+                color = if (percentage != null) textColor else subColor
+            )
+            Text(
+                text = if (percentage != null) "AVG" else "SYNC",
+                style = MaterialTheme.typography.labelSmall,
+                fontSize = 9.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = subColor
+            )
+        }
+    }
+}
+
+@Composable
+private fun BoltVectorIcon(tint: Color, sizeDp: Dp = 17.dp) {
+    Canvas(modifier = Modifier.size(sizeDp)) {
+        val w = size.width
+        val h = size.height
+        val bolt = Path().apply {
+            moveTo(w * 0.54f, h * 0.08f)
+            lineTo(w * 0.14f, h * 0.58f)
+            lineTo(w * 0.45f, h * 0.58f)
+            lineTo(w * 0.40f, h * 0.92f)
+            lineTo(w * 0.86f, h * 0.42f)
+            lineTo(w * 0.55f, h * 0.42f)
+            close()
+        }
+        drawPath(path = bolt, color = tint)
+    }
+}
+
+@Composable
+private fun HeroUtilityIconButton(
+    onClick: () -> Unit,
+    content: @Composable () -> Unit
+) {
+    Surface(
+        onClick = onClick,
+        shape = CircleShape,
+        color = Color.White.copy(alpha = 0.16f),
+        contentColor = Color.White,
+        modifier = Modifier.size(34.dp)
+    ) {
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+            content()
+        }
+    }
+}
+
+/**
+ * Design B2 Aquamorphic Aurora Hero Header containing the BMSIT CP account lockup,
+ * in-hero Attendance Ring Gauge, primary LOGIN NOW button, and Portal shortcut.
+ */
+@Composable
+fun AquamorphicB2HeroSection(
+    accountTitle: String,
+    accountCount: Int,
+    accountSummary: String,
+    snapshot: AttendanceSnapshot?,
+    thresholdPercent: Int,
+    themeMode: AppThemeMode,
+    onAccountClick: () -> Unit,
+    onFeedbackClick: () -> Unit,
+    onToggleTheme: () -> Unit,
+    onSettingsClick: () -> Unit,
+    onLoginClick: () -> Unit,
+    onPortalClick: () -> Unit
+) {
+    val isDarkScheme = MaterialTheme.colorScheme.background.luminance() < 0.35f
+    val richAccent = if (isDarkScheme) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary
+    val summary: AttendanceAlertSummary? = remember(snapshot, thresholdPercent) {
+        if (snapshot != null && snapshot.hasData) {
+            AttendanceUiHelper.buildAlertSummary(snapshot, thresholdPercent)
+        } else {
+            null
+        }
+    }
+    val gaugeColor = thresholdAccentColor(summary?.overallPercentage, thresholdPercent)
+    val syncText = if (snapshot != null && snapshot.hasData) {
+        AttendanceUiHelper.formatSyncTime(snapshot.updatedAtMillis)
+    } else {
+        "Not synced"
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(
+                Brush.linearGradient(
+                    colors = listOf(Color(0xFF0A1120), Color(0xFF14213D), richAccent),
+                    start = Offset.Zero,
+                    end = Offset(950f, 820f)
+                )
+            )
+    ) {
+        // Subtle flowing Aurora wave ribbons
+        Canvas(modifier = Modifier.matchParentSize()) {
+            val w = size.width
+            val h = size.height
+            for (i in 0..2) {
+                val wave = Path().apply {
+                    moveTo(-20f, h * (0.28f + i * 0.22f))
+                    cubicTo(
+                        w * 0.35f, h * (0.04f + i * 0.14f),
+                        w * 0.65f, h * (0.68f + i * 0.12f),
+                        w + 24f, h * (0.24f + i * 0.18f)
+                    )
+                }
+                drawPath(
+                    path = wave,
+                    color = Color.White.copy(alpha = 0.08f - i * 0.018f),
+                    style = Stroke(width = 24.dp.toPx(), cap = StrokeCap.Round)
+                )
+            }
+        }
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .statusBarsPadding()
+                .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 36.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            // Top Brand + Account Header Lockup (BMSIT CP + Aaditya Singh • ...)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable { onAccountClick() }
+                        .padding(vertical = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    BrandPortalEmblem(modifier = Modifier.size(38.dp))
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "BMSIT CP",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = Color.White,
+                            maxLines = 1
+                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            val subtitle = buildString {
+                                append(accountTitle)
+                                if (accountCount > 1) {
+                                    append(" • ")
+                                    append(accountCount)
+                                    append(" Accts")
+                                } else if (accountSummary.isNotBlank()) {
+                                    append(" • ")
+                                    append(accountSummary)
+                                }
+                            }
+                            Text(
+                                text = subtitle,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = Color.White.copy(alpha = 0.85f),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false)
+                            )
+                            Icon(
+                                imageVector = Icons.Default.KeyboardArrowDown,
+                                contentDescription = "Switch account",
+                                tint = Color.White.copy(alpha = 0.85f),
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.width(8.dp))
+
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    HeroUtilityIconButton(onClick = onFeedbackClick) {
+                        Icon(
+                            imageVector = Icons.Default.Feedback,
+                            contentDescription = "Send Feedback",
+                            modifier = Modifier.size(17.dp)
+                        )
+                    }
+                    HeroUtilityIconButton(onClick = onToggleTheme) {
+                        Icon(
+                            imageVector = when (themeMode) {
+                                AppThemeMode.LIGHT -> Icons.Default.LightMode
+                                AppThemeMode.DARK -> Icons.Default.DarkMode
+                                AppThemeMode.SYSTEM -> Icons.Default.BrightnessMedium
+                            },
+                            contentDescription = "Toggle Theme",
+                            modifier = Modifier.size(17.dp)
+                        )
+                    }
+                    HeroUtilityIconButton(onClick = onSettingsClick) {
+                        Icon(
+                            imageVector = Icons.Default.Settings,
+                            contentDescription = "Settings",
+                            modifier = Modifier.size(17.dp)
+                        )
+                    }
+                }
+            }
+
+            // In-Hero Frosted Attendance Summary Gauge
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onLoginClick() },
+                shape = RoundedCornerShape(20.dp),
+                color = Color.Black.copy(alpha = 0.25f),
+                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f))
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    AttendanceRingGauge(
+                        percentage = summary?.overallPercentage,
+                        accentColor = gaugeColor,
+                        onDarkSurface = true
+                    )
+                    Spacer(modifier = Modifier.width(14.dp))
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = Color.White.copy(alpha = 0.18f)
+                            ) {
+                                Text(
+                                    text = summary?.badgeText ?: "SYNC ONCE",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color.White,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                                )
+                            }
+                            Text(
+                                text = syncText,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Color.White.copy(alpha = 0.78f)
+                            )
+                        }
+
+                        Text(
+                            text = summary?.headline ?: "Tap LOGIN NOW once",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        val lowestSubline = if (summary?.lowestSubject != null) {
+                            val low = summary.lowestSubject
+                            "Lowest: ${low.displayName} (${low.clampedPercentage}%)"
+                        } else {
+                            "Login once to populate your subject rings."
+                        }
+                        Text(
+                            text = lowestSubline,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color.White.copy(alpha = 0.80f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
+
+            // Primary Hero Actions: LOGIN NOW + Portal
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Button(
+                    onClick = onLoginClick,
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(48.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color.White,
+                        contentColor = Color(0xFF0F172A)
+                    ),
+                    contentPadding = PaddingValues(horizontal = 16.dp)
+                ) {
+                    BoltVectorIcon(tint = Color(0xFF0F172A), sizeDp = 16.dp)
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = "LOGIN NOW",
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.ExtraBold
+                    )
+                }
+
+                Surface(
+                    onClick = onPortalClick,
+                    shape = RoundedCornerShape(16.dp),
+                    color = Color.White.copy(alpha = 0.16f),
+                    contentColor = Color.White,
+                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f)),
+                    modifier = Modifier.height(48.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Text(
+                            text = "Portal",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_open_in_browser),
+                            contentDescription = "Open Contineo Portal",
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Overlapping B2 Live Class Schedule Card showing the active/next lecture with short subject names
+ * and matched attendance percentage.
+ */
+@Composable
+fun ScheduleDeckCard(
+    schedule: com.continueo.autologin.models.SectionSchedule,
+    snapshot: AttendanceSnapshot?,
+    nowMinutes: Int,
+    today: ScheduleDay,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    ElevatedCard(
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable { onClick() },
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.elevatedCardColors(containerColor = bentoCardContainerColor()),
+        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 4.dp)
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            if (!schedule.hasClasses) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Default.Schedule,
+                            contentDescription = "Class Schedule",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(19.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = "Class Schedule",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                    Text(
+                        text = "Set Up →",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = "Add your Mon–Sat timetable for live class countdowns & Up Next reminders.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            } else {
+                val timeline: DayScheduleTimeline = ScheduleTimelineHelper.resolveTimeline(schedule, today, nowMinutes)
+                val heroEntry: ScheduleEntry? = timeline.currentClass ?: timeline.nextClass
+                val heroAtt = heroEntry?.let { ScheduleTimelineHelper.attendanceForClass(it, snapshot) }
+                val nextAtt = timeline.nextClass?.let { ScheduleTimelineHelper.attendanceForClass(it, snapshot) }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Surface(
+                            shape = RoundedCornerShape(6.dp),
+                            color = MaterialTheme.colorScheme.primary
+                        ) {
+                            Text(
+                                text = timeline.statusBadge,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onPrimary,
+                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = timeline.statusDetail,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+
+                    if (heroAtt != null) {
+                        Text(
+                            text = "${heroAtt.clampedPercentage}% Attd",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = statusAccentColor(heroAtt.status)
+                        )
+                    } else {
+                        Text(
+                            text = "View All ↗",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
+
+                if (heroEntry != null) {
+                    Spacer(modifier = Modifier.height(6.dp))
+                    val preferredTitle = buildScheduleHeadline(heroEntry, heroAtt)
+                    Text(
+                        text = preferredTitle,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.ExtraBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+
+                    val meta = buildString {
+                        if (heroEntry.room.isNotBlank()) {
+                            append("Room ")
+                            append(heroEntry.room.trim())
+                        } else {
+                            append(heroEntry.formattedTimeRange)
+                        }
+                        val nextDifferent = timeline.currentClass != null && timeline.nextClass != null
+                        if (nextDifferent) {
+                            val nextItem = timeline.nextClass!!
+                            val nextLabel = nextAtt?.displayName ?: nextItem.cleanCode.ifBlank { nextItem.subjectName }
+                            append(" • Up Next: ")
+                            append(nextLabel)
+                            append(" @ ")
+                            append(ScheduleTimelineHelper.formatCompactTime12h(nextItem.startMinutes))
+                        } else if (heroEntry.room.isNotBlank()) {
+                            append(" • ")
+                            append(heroEntry.formattedTimeRange)
+                        }
+                    }
+                    Text(
+                        text = meta,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+
+                    timeline.currentClass?.let { running ->
+                        val liveFraction = ScheduleTimelineHelper.computeClassProgressFraction(
+                            startMinutes = running.startMinutes,
+                            endMinutes = running.endMinutes,
+                            nowMinutes = nowMinutes
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        LinearProgressIndicator(
+                            progress = { liveFraction },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(6.dp)
+                                .clip(RoundedCornerShape(4.dp)),
+                            color = MaterialTheme.colorScheme.primary,
+                            trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun buildScheduleHeadline(entry: ScheduleEntry, matched: SubjectAttendance?): String {
+    val short = matched?.displayName?.trim().orEmpty()
+    val fullSubject = entry.subjectName.trim()
+    val cleanCode = entry.cleanCode.trim()
+    return when {
+        short.isNotBlank() && fullSubject.isNotBlank() && !short.equals(fullSubject, ignoreCase = true) ->
+            "$short • $fullSubject"
+        short.isNotBlank() && cleanCode.isNotBlank() && !short.equals(cleanCode, ignoreCase = true) ->
+            "$short ($cleanCode)"
+        else -> entry.displayHeadline
+    }
+}
+
+/**
+ * Design B2 3-column circular Mini-Donuts grid displaying each subject's fetched short name
+ * ("DCN", "ML Lab", "RM & IPR", "ML", "SEPM", "Blockchain") and attendance ring.
+ */
+@Composable
+fun AttendanceDashboardVisualCard(
+    snapshot: AttendanceSnapshot?,
+    thresholdPercent: Int,
+    onSyncClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var expandedAllSubjects by remember(snapshot?.accountId) { mutableStateOf(false) }
+    val hasSnapshot = snapshot != null && snapshot.hasData
+
+    ElevatedCard(
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable { onSyncClick() },
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.elevatedCardColors(containerColor = bentoCardContainerColor()),
+        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 2.dp)
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            val summary = if (hasSnapshot && snapshot != null) {
+                remember(snapshot, thresholdPercent) {
+                    AttendanceUiHelper.buildAlertSummary(snapshot, thresholdPercent)
+                }
+            } else null
+
+            val excludedZeroCount = if (snapshot != null) {
+                (snapshot.subjects.size - snapshot.activeSubjects.size).coerceAtLeast(0)
+            } else 0
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Subject Mini-Donuts",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = if (excludedZeroCount > 0) "0% Excluded • Sync ↻" else "Sync ↻",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            if (summary == null || summary.sortedSubjects.isEmpty()) {
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = bentoTileSurfaceColor(),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = if (!hasSnapshot) {
+                            "Tap LOGIN NOW above once to populate your subject mini-donuts."
+                        } else {
+                            "Overall attendance synced — individual subjects will appear after dashboard load."
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 14.dp)
+                    )
+                }
+            } else {
+                val visibleSubjects = if (expandedAllSubjects) {
+                    summary.sortedSubjects
+                } else {
+                    summary.sortedSubjects.take(6)
+                }
+                val rows = visibleSubjects.chunked(3)
+
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    rows.forEach { triplet ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            for (slot in 0..2) {
+                                if (slot < triplet.size) {
+                                    SubjectMiniDonutTile(
+                                        subject = triplet[slot],
+                                        thresholdPercent = thresholdPercent,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                } else {
+                                    Spacer(modifier = Modifier.weight(1f))
+                                }
+                            }
+                        }
+                    }
+                }
+
+                val hasMore = summary.sortedSubjects.size > 6
+                if (hasMore || excludedZeroCount > 0) {
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        if (excludedZeroCount > 0) {
+                            Text(
+                                text = "$excludedZeroCount at 0% excluded from avg",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        } else {
+                            Spacer(modifier = Modifier.width(1.dp))
+                        }
+                        if (hasMore) {
+                            TextButton(
+                                onClick = { expandedAllSubjects = !expandedAllSubjects },
+                                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)
+                            ) {
+                                Text(
+                                    text = if (expandedAllSubjects) "Show Less ▴" else "All ${summary.sortedSubjects.size} Subjects ▾",
+                                    style = MaterialTheme.typography.labelMedium
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SubjectMiniDonutTile(
+    subject: SubjectAttendance,
+    thresholdPercent: Int,
+    modifier: Modifier = Modifier
+) {
+    val pct = subject.clampedPercentage
+    val ringColor = thresholdAccentColor(pct, thresholdPercent)
+    val animatedFill by animateFloatAsState(
+        targetValue = pct / 100f,
+        animationSpec = tween(durationMillis = 550, easing = FastOutSlowInEasing),
+        label = "miniDonutSweep"
+    )
+    val trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.13f)
+
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(14.dp),
+        color = bentoTileSurfaceColor()
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 6.dp, vertical = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Box(
+                modifier = Modifier.size(44.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Canvas(modifier = Modifier.matchParentSize()) {
+                    drawCircularAttendanceArc(
+                        percentage = pct,
+                        animatedFraction = animatedFill,
+                        accentColor = ringColor,
+                        trackColor = trackColor,
+                        strokePx = 4.5.dp.toPx(),
+                        drawHalo = false
+                    )
+                }
+                Text(
+                    text = "$pct",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = ringColor
+                )
+            }
+            Text(
+                text = subject.displayName,
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}

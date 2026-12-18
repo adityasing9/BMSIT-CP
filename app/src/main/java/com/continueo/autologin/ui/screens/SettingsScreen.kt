@@ -231,12 +231,12 @@ fun SettingsScreen(
                 accountName = currentActive?.getDisplayName() ?: "Student",
                 overallPercentage = null,
                 subjects = listOf(
-                    SubjectAttendance("BCS501", 88),
-                    SubjectAttendance("BAI502", 80),
-                    SubjectAttendance("BAI503", 71),
-                    SubjectAttendance("BAIL504", 94),
-                    SubjectAttendance("BAI506", 76),
-                    SubjectAttendance("BRMK507", 68)
+                    SubjectAttendance("BCS501", 88, fullName = "SOFTWARE ENGINEERING & PROJECT MANAGEMENT"),
+                    SubjectAttendance("BAI502", 80, fullName = "DATA COMMUNICATION AND NETWORKING"),
+                    SubjectAttendance("BAI503", 71, fullName = "MACHINE LEARNING"),
+                    SubjectAttendance("BAIL504", 94, fullName = "MACHINE LEARNING LAB"),
+                    SubjectAttendance("BAI506", 76, fullName = "MINI PROJECT"),
+                    SubjectAttendance("BRMK507", 68, fullName = "RESEARCH METHODOLOGY AND IPR")
                 ),
                 updatedAtMillis = System.currentTimeMillis()
             )

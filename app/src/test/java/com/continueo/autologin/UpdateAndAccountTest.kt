@@ -10,6 +10,7 @@ import com.continueo.autologin.models.ScheduleEntry
 import com.continueo.autologin.models.ScheduleTimelineHelper
 import com.continueo.autologin.models.SectionSchedule
 import com.continueo.autologin.models.SubjectAttendance
+import com.continueo.autologin.models.SubjectNameFormatter
 import com.continueo.autologin.ui.viewmodels.LoginNotificationCoordinator
 import com.continueo.autologin.utils.AttendanceUiHelper
 import com.continueo.autologin.utils.DisplayRefreshRateHelper
@@ -360,6 +361,9 @@ class UpdateAndAccountTest {
             sectionLabel = "SEM 05 SEC B",
             entries = listOf(tueMorning, monMid, monMorning)
         )
+        assertEquals(0.5f, ScheduleTimelineHelper.computeClassProgressFraction(540, 600, 570), 0.01f)
+        assertEquals(0f, ScheduleTimelineHelper.computeClassProgressFraction(540, 600, 500), 0.01f)
+        assertEquals(1f, ScheduleTimelineHelper.computeClassProgressFraction(540, 600, 650), 0.01f)
 
         val live = ScheduleTimelineHelper.resolveTimeline(schedule, ScheduleDay.MONDAY, nowMinutes = 9 * 60 + 20)
         assertEquals("LIVE NOW", live.statusBadge)
@@ -628,5 +632,36 @@ class UpdateAndAccountTest {
         assertTrue(retrySession > logoutReloginSession)
         assertTrue(coordinator.shouldSyncForSession(retrySession))
         assertTrue(coordinator.consumeNotificationPermit(retrySession))
+    }
+
+    @Test
+    fun testSubjectShortNameFormattingFromContineoCourseNames() {
+        assertEquals("SEPM", SubjectNameFormatter.format("SOFTWARE ENGINEERING & PROJECT MANAGEMENT", "BCS501"))
+        assertEquals("DCN", SubjectNameFormatter.format("DATA COMMUNICATION AND NETWORKING", "BAI502"))
+        assertEquals("ML", SubjectNameFormatter.format("MACHINE LEARNING", "BAI503"))
+        assertEquals("ML Lab", SubjectNameFormatter.format("MACHINE LEARNING LAB", "BAIL504"))
+        assertEquals("Mini Proj", SubjectNameFormatter.format("MINI PROJECT", "BAI506"))
+        assertEquals("RM & IPR", SubjectNameFormatter.format("RESEARCH METHODOLOGY AND IPR", "BRMK507"))
+        assertEquals("Env Sci", SubjectNameFormatter.format("ENVIRONMENTAL SCIENCE PROJECT", "BAIP508"))
+        assertEquals("Blockchain", SubjectNameFormatter.format("BLOCKCHAIN TECHNOLOGY", "BAI505A"))
+
+        // Additional common engineering subjects & edge cases
+        assertEquals("DBMS", SubjectNameFormatter.format("DATABASE MANAGEMENT SYSTEMS", "BCS403"))
+        assertEquals("DBMS Lab", SubjectNameFormatter.format("DATABASE MANAGEMENT SYSTEM LABORATORY", "BCSL404"))
+        assertEquals("DSA", SubjectNameFormatter.format("DATA STRUCTURES AND APPLICATIONS", "BCS304"))
+        assertEquals("IoT", SubjectNameFormatter.format("INTERNET OF THINGS"))
+
+        // Fallback when only course code exists (cached snapshot before full-name sync)
+        assertEquals("BCS501", SubjectNameFormatter.format("", "BCS501"))
+        assertEquals("Maths", SubjectNameFormatter.format("", "Maths"))
+
+        // SubjectAttendance.displayName preserves .name for schedule code matching while displaying short form
+        val subj = SubjectAttendance(
+            name = "BAI502",
+            percentage = 78,
+            fullName = "DATA COMMUNICATION AND NETWORKING"
+        )
+        assertEquals("BAI502", subj.name)
+        assertEquals("DCN", subj.displayName)
     }
 }

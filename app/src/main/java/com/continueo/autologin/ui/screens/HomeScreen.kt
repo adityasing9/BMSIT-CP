@@ -6,6 +6,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.app.Activity
 import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -20,37 +21,33 @@ import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Feedback
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.DarkMode
-import androidx.compose.material.icons.filled.LightMode
-import androidx.compose.material.icons.filled.BrightnessMedium
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.continueo.autologin.R
 import com.continueo.autologin.automation.ContineoSelectors
 import com.continueo.autologin.models.AccountProfile
 import com.continueo.autologin.models.AttendanceSnapshot
-import com.continueo.autologin.models.AttendanceStatus
 import com.continueo.autologin.models.ScheduleDay
-import com.continueo.autologin.models.ScheduleTimelineHelper
 import com.continueo.autologin.models.SectionSchedule
 import com.continueo.autologin.notifications.AttendanceNotificationManager
 import com.continueo.autologin.notifications.NotificationPreferences
@@ -58,7 +55,11 @@ import com.continueo.autologin.security.AttendanceSnapshotStore
 import com.continueo.autologin.security.CredentialManager
 import com.continueo.autologin.security.ScheduleStore
 import java.util.Calendar
+import com.continueo.autologin.ui.components.AquamorphicB2HeroSection
+import com.continueo.autologin.ui.components.AttendanceDashboardVisualCard
 import com.continueo.autologin.ui.components.FeedbackDialog
+import com.continueo.autologin.ui.components.ScheduleDeckCard
+import com.continueo.autologin.ui.components.bentoCardContainerColor
 import com.continueo.autologin.ui.theme.AppThemeMode
 import com.continueo.autologin.ui.theme.ThemeManager
 import com.continueo.autologin.utils.RemoteAnnouncement
@@ -175,627 +176,391 @@ fun HomeScreen(
         }
     }
 
+    val themeSettings by themeManager.themeSettings.collectAsState()
+    val view = LocalView.current
+    val primaryColor = MaterialTheme.colorScheme.primary
+    val isDarkScheme = MaterialTheme.colorScheme.background.luminance() < 0.35f
+
+    // Keep status bar translucent with light icons over the dark Aurora Hero while HomeScreen is visible
+    if (!view.isInEditMode) {
+        SideEffect {
+            val window = (view.context as? Activity)?.window ?: return@SideEffect
+            window.statusBarColor = Color.Transparent.toArgb()
+            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = false
+        }
+        DisposableEffect(view, isDarkScheme, primaryColor) {
+            onDispose {
+                val window = (view.context as? Activity)?.window ?: return@onDispose
+                window.statusBarColor = primaryColor.toArgb()
+                WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !isDarkScheme
+            }
+        }
+    }
+
+    val rawUsn = activeAccount?.credentials?.usn?.trim().orEmpty()
+    val maskedUsnTag = when {
+        rawUsn.length > 4 -> "${rawUsn.take(2)}***${rawUsn.takeLast(2)}"
+        rawUsn.isNotEmpty() -> "***"
+        else -> ""
+    }
+    val heroAccountTitle = activeAccount?.getDisplayName()?.ifBlank { maskedUsnTag } ?: "Set Up Account"
+    val heroAccountSummary = if (heroAccountTitle.equals(rawUsn, ignoreCase = true) && maskedUsnTag.isNotBlank()) {
+        "Vault Ready"
+    } else {
+        maskedUsnTag
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 24.dp)
             .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Spacer(modifier = Modifier.height(28.dp))
-
-        // Remote Announcement Card (delivered via version.json without updating app)
-        AnimatedVisibility(
-            visible = remoteAnnouncement != null,
-            enter = expandVertically() + fadeIn(),
-            exit = shrinkVertically() + fadeOut()
-        ) {
-            remoteAnnouncement?.let { ann ->
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 14.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-                    )
-                ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Info,
-                                contentDescription = "Notice",
-                                tint = MaterialTheme.colorScheme.secondary
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = ann.title.ifBlank { "Announcement" },
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.weight(1f)
-                            )
-                            IconButton(
-                                onClick = { remoteAnnouncement = null },
-                                modifier = Modifier.size(28.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Close,
-                                    contentDescription = "Dismiss notice",
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
-                        }
-                        if (ann.message.isNotBlank()) {
-                            Spacer(modifier = Modifier.height(6.dp))
-                            Text(
-                                text = ann.message,
-                                style = MaterialTheme.typography.bodySmall
-                            )
-                        }
-                        val safeUrl = ann.sanitizedActionUrl()
-                        if (safeUrl.isNotBlank()) {
-                            Spacer(modifier = Modifier.height(10.dp))
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.End
-                            ) {
-                                FilledTonalButton(
-                                    onClick = { UpdateManager.openInBrowser(context, safeUrl) }
-                                ) {
-                                    Text(ann.actionLabel)
-                                }
-                            }
-                        }
-                    }
+        // Design B2 Aquamorphic Aurora Hero
+        AquamorphicB2HeroSection(
+            accountTitle = if (heroAccountTitle.equals(rawUsn, ignoreCase = true) && maskedUsnTag.isNotBlank()) {
+                maskedUsnTag
+            } else {
+                heroAccountTitle
+            },
+            accountCount = accounts.size,
+            accountSummary = heroAccountSummary,
+            snapshot = snapshot,
+            thresholdPercent = notificationPrefs.thresholdPercent,
+            themeMode = themeSettings.themeMode,
+            onAccountClick = { showAccountSwitcher = true },
+            onFeedbackClick = { showFeedbackDialog = true },
+            onToggleTheme = {
+                val nextMode = when (themeSettings.themeMode) {
+                    AppThemeMode.SYSTEM -> AppThemeMode.LIGHT
+                    AppThemeMode.LIGHT -> AppThemeMode.DARK
+                    AppThemeMode.DARK -> AppThemeMode.SYSTEM
                 }
+                themeManager.setThemeMode(nextMode)
+                Toast.makeText(context, "Theme: ${nextMode.title}", Toast.LENGTH_SHORT).show()
+            },
+            onSettingsClick = onNavigateToSettings,
+            onLoginClick = onNavigateToLogin,
+            onPortalClick = {
+                UpdateManager.openInBrowser(context, ContineoSelectors.PORTAL_URL)
             }
-        }
-
-        // Update Notification Card (if update available and not dismissed)
-        AnimatedVisibility(
-            visible = updateInfo != null && !isUpdateDismissed,
-            enter = expandVertically() + fadeIn(),
-            exit = shrinkVertically() + fadeOut()
-        ) {
-            updateInfo?.let { update ->
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 16.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onTertiaryContainer
-                    )
-                ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Info,
-                                contentDescription = "Update Available",
-                                tint = MaterialTheme.colorScheme.tertiary,
-                                modifier = Modifier.size(24.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = "Update Available: v${update.latestVersionName}",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.weight(1f)
-                            )
-                            IconButton(
-                                onClick = { isUpdateDismissed = true },
-                                modifier = Modifier.size(24.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Close,
-                                    contentDescription = "Dismiss",
-                                    tint = MaterialTheme.colorScheme.onTertiaryContainer
-                                )
-                            }
-                        }
-
-                        if (update.releaseNotes.isNotBlank()) {
-                            Spacer(modifier = Modifier.height(6.dp))
-                            Text(
-                                text = update.releaseNotes,
-                                style = MaterialTheme.typography.bodySmall,
-                                maxLines = 3,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-
-                        // Direct GitHub Releases Link
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Surface(
-                            shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
-                            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.5f),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable {
-                                    val targetUrl = update.htmlUrl.ifBlank { UpdateManager.RELEASES_PAGE_URL }
-                                    UpdateManager.openInBrowser(context, targetUrl)
-                                }
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    painter = painterResource(id = R.drawable.ic_open_in_browser),
-                                    contentDescription = "GitHub Release",
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text(
-                                    text = "GitHub Release & Changelog",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.weight(1f)
-                                )
-                                Text(
-                                    text = "Open ↗",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.End,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            TextButton(
-                                onClick = { isUpdateDismissed = true }
-                            ) {
-                                Text("Dismiss")
-                            }
-                            Spacer(modifier = Modifier.width(6.dp))
-                            OutlinedButton(
-                                onClick = {
-                                    val targetUrl = update.htmlUrl.ifBlank { UpdateManager.RELEASES_PAGE_URL }
-                                    UpdateManager.openInBrowser(context, targetUrl)
-                                }
-                            ) {
-                                Icon(
-                                    painter = painterResource(id = R.drawable.ic_open_in_browser),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text("Releases")
-                            }
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Button(
-                                onClick = {
-                                    UpdateManager.openBrowserDownload(context, update.downloadUrl)
-                                }
-                            ) {
-                                Text("Update Now 🚀")
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.weight(0.5f))
-
-        Text(
-            text = "BMSIT CP",
-            style = MaterialTheme.typography.displayMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary
         )
 
-        Spacer(modifier = Modifier.height(12.dp))
-
-        // Security badge and quick actions (WhatsApp share & theme toggle)
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = Icons.Default.Lock,
-                    contentDescription = "Secured",
-                    tint = MaterialTheme.colorScheme.secondary,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    text = "Credentials Secured On-Device",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.secondary
-                )
-            }
-
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(
-                    onClick = { showFeedbackDialog = true },
-                    modifier = Modifier.size(36.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Feedback,
-                        contentDescription = "Send Feedback",
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(4.dp))
-
-                IconButton(
-                    onClick = { ShareUtils.openWebsite(context) },
-                    modifier = Modifier.size(36.dp)
-                ) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_globe),
-                        contentDescription = "Open Website",
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(4.dp))
-
-                IconButton(
-                    onClick = { ShareUtils.shareViaWhatsApp(context) },
-                    modifier = Modifier.size(36.dp)
-                ) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_whatsapp),
-                        contentDescription = "Share on WhatsApp",
-                        tint = Color(0xFF25D366),
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(4.dp))
-
-                val themeSettings by themeManager.themeSettings.collectAsState()
-                IconButton(
-                    onClick = {
-                        val nextMode = when (themeSettings.themeMode) {
-                            AppThemeMode.SYSTEM -> AppThemeMode.LIGHT
-                            AppThemeMode.LIGHT -> AppThemeMode.DARK
-                            AppThemeMode.DARK -> AppThemeMode.SYSTEM
-                        }
-                        themeManager.setThemeMode(nextMode)
-                        Toast.makeText(context, "Theme: ${nextMode.title}", Toast.LENGTH_SHORT).show()
-                    },
-                    modifier = Modifier.size(36.dp)
-                ) {
-                    Icon(
-                        imageVector = when (themeSettings.themeMode) {
-                            AppThemeMode.LIGHT -> Icons.Default.LightMode
-                            AppThemeMode.DARK -> Icons.Default.DarkMode
-                            AppThemeMode.SYSTEM -> Icons.Default.BrightnessMedium
-                        },
-                        contentDescription = "Toggle Theme",
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(28.dp))
-
-        // Active Account Profile Card
-        ElevatedCard(
+        // Overlapping Floating Bento Cards Container
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable { showAccountSwitcher = true },
-            colors = CardDefaults.elevatedCardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant
-            )
+                .zIndex(1f)
+                .layout { measurable, constraints ->
+                    val placeable = measurable.measure(constraints)
+                    val overlapPx = 22.dp.roundToPx()
+                    layout(placeable.width, (placeable.height - overlapPx).coerceAtLeast(0)) {
+                        placeable.placeRelative(0, -overlapPx)
+                    }
+                }
+                .padding(horizontal = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically
+            // Remote Announcement Card (delivered via version.json without updating app)
+            AnimatedVisibility(
+                visible = remoteAnnouncement != null,
+                enter = expandVertically() + fadeIn(),
+                exit = shrinkVertically() + fadeOut()
             ) {
-                Icon(
-                    imageVector = Icons.Default.AccountCircle,
-                    contentDescription = "Active Account",
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(40.dp)
-                )
-
-                Spacer(modifier = Modifier.width(14.dp))
-
-                Column(modifier = Modifier.weight(1f)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            text = activeAccount?.getDisplayName() ?: "No Account",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                remoteAnnouncement?.let { ann ->
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(20.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
                         )
-                        if (accounts.size > 1) {
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Surface(
-                                shape = MaterialTheme.shapes.extraSmall,
-                                color = MaterialTheme.colorScheme.primaryContainer
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.fillMaxWidth()
                             ) {
-                                Text(
-                                    text = "${accounts.size} Accounts",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                Icon(
+                                    imageVector = Icons.Default.Info,
+                                    contentDescription = "Notice",
+                                    tint = MaterialTheme.colorScheme.secondary
                                 )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = ann.title.ifBlank { "Announcement" },
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                IconButton(
+                                    onClick = { remoteAnnouncement = null },
+                                    modifier = Modifier.size(28.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Close,
+                                        contentDescription = "Dismiss notice",
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+                            }
+                            if (ann.message.isNotBlank()) {
+                                Spacer(modifier = Modifier.height(6.dp))
+                                Text(
+                                    text = ann.message,
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                            }
+                            val safeUrl = ann.sanitizedActionUrl()
+                            if (safeUrl.isNotBlank()) {
+                                Spacer(modifier = Modifier.height(10.dp))
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.End
+                                ) {
+                                    FilledTonalButton(
+                                        onClick = { UpdateManager.openInBrowser(context, safeUrl) }
+                                    ) {
+                                        Text(ann.actionLabel)
+                                    }
+                                }
                             }
                         }
                     }
-
-                    Text(
-                        text = activeAccount?.credentials?.maskedSummary() ?: "Tap to configure",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-
-                FilledTonalButton(
-                    onClick = { showAccountSwitcher = true },
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
-                ) {
-                    Text(if (accounts.size > 1) "Switch" else "Accounts")
                 }
             }
-        }
 
-        Spacer(modifier = Modifier.height(36.dp))
-
-        // LOGIN NOW Button
-        ElevatedButton(
-            onClick = onNavigateToLogin,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(64.dp),
-            colors = ButtonDefaults.elevatedButtonColors(
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary
-            )
-        ) {
-            Text(
-                text = "LOGIN NOW 🚀",
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold
-            )
-        }
-
-        Spacer(modifier = Modifier.height(14.dp))
-
-        // Open Contineo Portal & Official Website Buttons
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            OutlinedButton(
-                onClick = {
-                    UpdateManager.openInBrowser(context, ContineoSelectors.PORTAL_URL)
-                },
-                modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
+            // Update Notification Card (if update available and not dismissed)
+            AnimatedVisibility(
+                visible = updateInfo != null && !isUpdateDismissed,
+                enter = expandVertically() + fadeIn(),
+                exit = shrinkVertically() + fadeOut()
             ) {
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_open_in_browser),
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text("Portal ↗", maxLines = 1)
-            }
-
-            OutlinedButton(
-                onClick = {
-                    ShareUtils.openWebsite(context)
-                },
-                modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
-            ) {
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_globe),
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text("Website ↗", maxLines = 1)
-            }
-        }
-
-        Spacer(modifier = Modifier.height(14.dp))
-
-        // Class Schedule Quick-Glance Card
-        ElevatedCard(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable { onNavigateToSchedule() },
-            colors = CardDefaults.elevatedCardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)
-            )
-        ) {
-            Column(modifier = Modifier.padding(14.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.weight(1f)
+                updateInfo?.let { update ->
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(20.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onTertiaryContainer
+                        )
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.Schedule,
-                            contentDescription = "Class Schedule",
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = "Class Schedule",
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold
-                        )
-                        if (schedule.sectionLabel.isNotBlank()) {
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Surface(
-                                shape = RoundedCornerShape(6.dp),
-                                color = MaterialTheme.colorScheme.primaryContainer
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.fillMaxWidth()
                             ) {
+                                Icon(
+                                    imageVector = Icons.Default.Info,
+                                    contentDescription = "Update Available",
+                                    tint = MaterialTheme.colorScheme.tertiary,
+                                    modifier = Modifier.size(22.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
                                 Text(
-                                    text = schedule.sectionLabel,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                    maxLines = 1,
+                                    text = "Update Available: v${update.latestVersionName}",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                IconButton(
+                                    onClick = { isUpdateDismissed = true },
+                                    modifier = Modifier.size(24.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Close,
+                                        contentDescription = "Dismiss",
+                                        tint = MaterialTheme.colorScheme.onTertiaryContainer
+                                    )
+                                }
+                            }
+
+                            if (update.releaseNotes.isNotBlank()) {
+                                Spacer(modifier = Modifier.height(6.dp))
+                                Text(
+                                    text = update.releaseNotes,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    maxLines = 3,
                                     overflow = TextOverflow.Ellipsis
                                 )
                             }
-                        }
-                    }
-                    Text(
-                        text = if (schedule.hasClasses) "View All ↗" else "Set Up →",
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
 
-                Spacer(modifier = Modifier.height(8.dp))
-
-                if (!schedule.hasClasses) {
-                    Text(
-                        text = "Add your Mon–Sat timetable or import a classmate's section JSON for live countdowns & widget sync.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                } else {
-                    val today = ScheduleDay.fromCalendarDay(nowCalendar.get(Calendar.DAY_OF_WEEK))
-                    val nowMins = nowCalendar.get(Calendar.HOUR_OF_DAY) * 60 + nowCalendar.get(Calendar.MINUTE)
-                    val timeline = ScheduleTimelineHelper.resolveTimeline(schedule, today, nowMins)
-                    val heroEntry = timeline.currentClass ?: timeline.nextClass
-                    val heroAtt = heroEntry?.let { ScheduleTimelineHelper.attendanceForClass(it, snapshot) }
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.weight(1f)
-                        ) {
+                            Spacer(modifier = Modifier.height(8.dp))
                             Surface(
-                                shape = RoundedCornerShape(6.dp),
-                                color = MaterialTheme.colorScheme.primary
+                                shape = RoundedCornerShape(8.dp),
+                                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.5f),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        val targetUrl = update.htmlUrl.ifBlank { UpdateManager.RELEASES_PAGE_URL }
+                                        UpdateManager.openInBrowser(context, targetUrl)
+                                    }
                             ) {
-                                Text(
-                                    text = timeline.statusBadge,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onPrimary,
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                )
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(
+                                        painter = painterResource(id = R.drawable.ic_open_in_browser),
+                                        contentDescription = "GitHub Release",
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(
+                                        text = "GitHub Release & Changelog",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    Text(
+                                        text = "Open ↗",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                }
                             }
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = timeline.statusDetail,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                        if (heroAtt != null) {
-                            val pctColor = when (heroAtt.status) {
-                                AttendanceStatus.SAFE -> Color(0xFF16A34A)
-                                AttendanceStatus.WARNING -> Color(0xFFD97706)
-                                AttendanceStatus.DANGER -> Color(0xFFDC2626)
-                            }
-                            Text(
-                                text = "${heroAtt.clampedPercentage}%",
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = pctColor
-                            )
-                        }
-                    }
 
-                    if (heroEntry != null) {
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Text(
-                            text = heroEntry.displayHeadline,
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        val meta = buildString {
-                            append(heroEntry.formattedTimeRange)
-                            if (heroEntry.room.isNotBlank()) {
-                                append(" • ")
-                                append(heroEntry.room.trim())
+                            Spacer(modifier = Modifier.height(10.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.End,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                TextButton(onClick = { isUpdateDismissed = true }) {
+                                    Text("Dismiss")
+                                }
+                                Spacer(modifier = Modifier.width(6.dp))
+                                OutlinedButton(
+                                    onClick = {
+                                        val targetUrl = update.htmlUrl.ifBlank { UpdateManager.RELEASES_PAGE_URL }
+                                        UpdateManager.openInBrowser(context, targetUrl)
+                                    }
+                                ) {
+                                    Text("Releases")
+                                }
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Button(
+                                    onClick = {
+                                        UpdateManager.openBrowserDownload(context, update.downloadUrl)
+                                    }
+                                ) {
+                                    Text("Update Now")
+                                }
                             }
                         }
-                        Text(
-                            text = meta,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
                     }
                 }
             }
-        }
 
-        Spacer(modifier = Modifier.weight(1f))
+            // Full-Width Overlapping Class Schedule Card
+            val today = ScheduleDay.fromCalendarDay(nowCalendar.get(Calendar.DAY_OF_WEEK))
+            val nowMins = nowCalendar.get(Calendar.HOUR_OF_DAY) * 60 + nowCalendar.get(Calendar.MINUTE)
+            ScheduleDeckCard(
+                schedule = schedule,
+                snapshot = snapshot,
+                nowMinutes = nowMins,
+                today = today,
+                onClick = onNavigateToSchedule
+            )
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            OutlinedButton(
-                onClick = { ShareUtils.shareViaWhatsApp(context) },
-                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
+            // 3x2 Circular Subject Mini-Donuts Card (Short Subject Names)
+            AttendanceDashboardVisualCard(
+                snapshot = snapshot,
+                thresholdPercent = notificationPrefs.thresholdPercent,
+                onSyncClick = onNavigateToLogin
+            )
+
+            // Bottom Quick-Action Trio Dock (Website • Share • Timetable)
+            val dockBg = bentoCardContainerColor()
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(bottom = 14.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_whatsapp),
-                    contentDescription = "WhatsApp",
-                    tint = Color(0xFF25D366),
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text("Share on WhatsApp")
-            }
+                Surface(
+                    onClick = { ShareUtils.openWebsite(context) },
+                    shape = RoundedCornerShape(16.dp),
+                    color = dockBg,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(vertical = 12.dp, horizontal = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_globe),
+                            contentDescription = "Website",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = "Website",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1
+                        )
+                    }
+                }
 
-            TextButton(
-                onClick = onNavigateToSettings,
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Settings,
-                    contentDescription = "Settings"
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text("Settings")
+                Surface(
+                    onClick = { ShareUtils.shareViaWhatsApp(context) },
+                    shape = RoundedCornerShape(16.dp),
+                    color = dockBg,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(vertical = 12.dp, horizontal = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_whatsapp),
+                            contentDescription = "Share App",
+                            tint = Color(0xFF25D366),
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = "Share",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1
+                        )
+                    }
+                }
+
+                Surface(
+                    onClick = onNavigateToSchedule,
+                    shape = RoundedCornerShape(16.dp),
+                    color = dockBg,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(vertical = 12.dp, horizontal = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Schedule,
+                            contentDescription = "Timetable",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = "Timetable",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1
+                        )
+                    }
+                }
             }
         }
     }
