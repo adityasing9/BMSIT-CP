@@ -203,7 +203,7 @@ Every manual visit to the **BMSIT&M ContinueO Parent Portal** (`https://student.
 - Dedicated **Refresh** action in the Login top bar reloads the active portal session with cookies intact and re-extracts fresh attendance for your Widgets & Notification Shade.
 
 ### 🚀 13. Speed, 120–144 Hz Refresh Rate & Performance Optimizations
-- **60 / 90 / 120 / 144 Hz Refresh Rate Switcher (`DisplayRefreshRateHelper.kt`):** Detects both primary `Display.Mode`s and seamless `alternativeRefreshRates` with an in-app **Settings → Display Refresh Rate** selector (**Auto**, **60 Hz**, **90 Hz**, **120 Hz**, **144 Hz**) + live panel Hz readout, plus `WebView.RENDERER_PRIORITY_IMPORTANT`.
+- **60 / 90 / 120 / 144 Hz Refresh Rate Switcher (`DisplayRefreshRateHelper.kt`):** Detects both primary `Display.Mode`s and seamless `alternativeRefreshRates` with an in-app **Settings → Display Refresh Rate** selector (**Auto**, **60 Hz**, **90 Hz**, **120 Hz**, **144 Hz**), live panel Hz readout, Android 15+ frame-rate/touch-boost controls, and an **Open Android Display Settings ↗** shortcut when OEM display policies override app hints, plus `WebView.RENDERER_PRIORITY_IMPORTANT`.
 - **R8 Minified Release + ART Baseline Profiles (`ProfileInstaller`):** Shipped as a non-debuggable R8-shrunk release build (`assembleRelease`) with snappy 180ms navigation transitions, async Keystore warmup, in-memory credential caching, and streamlined DOM polling.
 
 ### 🔒 14. Security & Privacy First
@@ -297,7 +297,7 @@ Notices arrive automatically via `RemoteSyncCheckWorker` (every **6 hours** when
 | **Portal Automation** | Android `WebView`, custom `WebViewClient` / `WebChromeClient`, Billboard.js & Contineo DOM JS extractors |
 | **Downloads** | Android `DownloadManager` with `CookieManager` `PHPSESSID`, `Referer` headers & blob/data JS bridge |
 | **Security** | AndroidX Security (`security-crypto:1.1.0-alpha06`), Android Keystore `MasterKey` (`AES256_SIV` / `AES256_GCM`) |
-| **Feedback & Web Hub** | Web3Forms API + static responsive site (`docs/`) hosted on Vercel & GitHub Pages |
+| **Feedback & Web Hub** | Web3Forms API + static responsive site (`docs/`) auto-deployed on Vercel (`bmsit-cp-web.vercel.app`) with dynamic latest-release resolution |
 | **Build & CI/CD** | Gradle Kotlin DSL (`8.7`), Android Gradle Plugin `8.3.0`, Kotlin `1.9.22`, GitHub Actions |
 
 ---
@@ -383,7 +383,7 @@ app/src/main/
 │   │
 │   └── utils/
 │       ├── AttendanceUiHelper.kt                   # Canvas circular ring drawer, USN masking & alert summaries
-│       ├── DisplayRefreshRateHelper.kt             # Maximum native Display.Mode (120Hz–144Hz) negotiation helper
+│       ├── DisplayRefreshRateHelper.kt             # 60–144 Hz Display.Mode switcher & Android 15+ frame-rate helper
 │       ├── FeedbackManager.kt                      # Web3Forms client & payload builder
 │       ├── NetworkUtils.kt                         # Connectivity state check
 │       ├── ShareUtils.kt                           # WhatsApp & external browser helpers
@@ -394,9 +394,9 @@ app/src/main/
 │   └── xml/                                        # AppWidgetProvider info & FileProvider paths
 │
 └── test/java/com/continueo/autologin/
-    └── UpdateAndAccountTest.kt                     # JVM unit tests (versioning, masking, attendance, schedule, announcements)
+    └── UpdateAndAccountTest.kt                     # JVM unit tests (versioning, masking, attendance, schedule, refresh rate, notices)
 
-docs/                                               # Product showcase, Android guide, extension page & feedback hub
+docs/                                               # Product showcase, Android guide, latest-APK auto-hydrator & feedback hub
 version.json                                        # OTA metadata & serverless remote announcement config
 ```
 
