@@ -16,6 +16,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -181,57 +182,66 @@ fun HomeScreen(
         maskedUsnTag
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState()),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        // Design B2 Aquamorphic Aurora Hero
-        AquamorphicB2HeroSection(
-            accountTitle = if (heroAccountTitle.equals(rawUsn, ignoreCase = true) && maskedUsnTag.isNotBlank()) {
-                maskedUsnTag
-            } else {
-                heroAccountTitle
-            },
-            accountCount = accounts.size,
-            accountSummary = heroAccountSummary,
-            snapshot = snapshot,
-            thresholdPercent = notificationPrefs.thresholdPercent,
-            themeMode = themeSettings.themeMode,
-            onAccountClick = { showAccountSwitcher = true },
-            onFeedbackClick = { showFeedbackDialog = true },
-            onToggleTheme = {
-                val nextMode = when (themeSettings.themeMode) {
-                    AppThemeMode.SYSTEM -> AppThemeMode.LIGHT
-                    AppThemeMode.LIGHT -> AppThemeMode.DARK
-                    AppThemeMode.DARK -> AppThemeMode.SYSTEM
-                }
-                themeManager.setThemeMode(nextMode)
-                Toast.makeText(context, "Theme: ${nextMode.title}", Toast.LENGTH_SHORT).show()
-            },
-            onSettingsClick = onNavigateToSettings,
-            onLoginClick = onNavigateToLogin,
-            onPortalClick = {
-                UpdateManager.openInBrowser(context, ContineoSelectors.PORTAL_URL)
-            }
-        )
-
-        // Overlapping Floating Bento Cards Container
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val viewportMinHeight = maxHeight
         Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .zIndex(1f)
-                .layout { measurable, constraints ->
-                    val placeable = measurable.measure(constraints)
-                    val overlapPx = 22.dp.roundToPx()
-                    layout(placeable.width, (placeable.height - overlapPx).coerceAtLeast(0)) {
-                        placeable.placeRelative(0, -overlapPx)
-                    }
-                }
-                .padding(horizontal = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
         ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = viewportMinHeight),
+                verticalArrangement = Arrangement.SpaceBetween,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    // Design B2 Aquamorphic Aurora Hero
+                    AquamorphicB2HeroSection(
+                        accountTitle = if (heroAccountTitle.equals(rawUsn, ignoreCase = true) && maskedUsnTag.isNotBlank()) {
+                            maskedUsnTag
+                        } else {
+                            heroAccountTitle
+                        },
+                        accountCount = accounts.size,
+                        accountSummary = heroAccountSummary,
+                        snapshot = snapshot,
+                        thresholdPercent = notificationPrefs.thresholdPercent,
+                        themeMode = themeSettings.themeMode,
+                        onAccountClick = { showAccountSwitcher = true },
+                        onFeedbackClick = { showFeedbackDialog = true },
+                        onToggleTheme = {
+                            val nextMode = when (themeSettings.themeMode) {
+                                AppThemeMode.SYSTEM -> AppThemeMode.LIGHT
+                                AppThemeMode.LIGHT -> AppThemeMode.DARK
+                                AppThemeMode.DARK -> AppThemeMode.SYSTEM
+                            }
+                            themeManager.setThemeMode(nextMode)
+                            Toast.makeText(context, "Theme: ${nextMode.title}", Toast.LENGTH_SHORT).show()
+                        },
+                        onSettingsClick = onNavigateToSettings,
+                        onLoginClick = onNavigateToLogin,
+                        onPortalClick = {
+                            UpdateManager.openInBrowser(context, ContineoSelectors.PORTAL_URL)
+                        }
+                    )
+
+                    // Overlapping Floating Bento Cards Container
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .zIndex(1f)
+                            .layout { measurable, constraints ->
+                                val placeable = measurable.measure(constraints)
+                                val overlapPx = 22.dp.roundToPx()
+                                layout(placeable.width, (placeable.height - overlapPx).coerceAtLeast(0)) {
+                                    placeable.placeRelative(0, -overlapPx)
+                                }
+                            }
+                            .padding(horizontal = 20.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
             // Remote Announcement Card (delivered via version.json without updating app)
             AnimatedVisibility(
                 visible = remoteAnnouncement != null,
@@ -442,93 +452,122 @@ fun HomeScreen(
                 thresholdPercent = notificationPrefs.thresholdPercent,
                 onSyncClick = onNavigateToLogin
             )
-
-            // Bottom Quick-Action Trio Dock (Website • Share • Timetable)
-            val dockBg = bentoCardContainerColor()
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .navigationBarsPadding()
-                    .padding(bottom = 14.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Surface(
-                    onClick = { ShareUtils.openWebsite(context) },
-                    shape = RoundedCornerShape(16.dp),
-                    color = dockBg,
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(vertical = 12.dp, horizontal = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center
-                    ) {
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_globe),
-                            contentDescription = "Website",
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = "Website",
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1
-                        )
                     }
                 }
 
-                Surface(
-                    onClick = { ShareUtils.shareViaWhatsApp(context) },
-                    shape = RoundedCornerShape(16.dp),
-                    color = dockBg,
-                    modifier = Modifier.weight(1f)
+                // Bottom Quick-Action Trio Dock + Vault Badge (anchored toward bottom edge)
+                val dockBg = bentoCardContainerColor()
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 14.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Row(
-                        modifier = Modifier.padding(vertical = 12.dp, horizontal = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_whatsapp),
-                            contentDescription = "Share App",
-                            tint = Color(0xFF25D366),
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = "Share",
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1
-                        )
-                    }
-                }
+                        Surface(
+                            onClick = { ShareUtils.openWebsite(context) },
+                            shape = RoundedCornerShape(16.dp),
+                            color = dockBg,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(vertical = 14.dp, horizontal = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center
+                            ) {
+                                Icon(
+                                    painter = painterResource(id = R.drawable.ic_globe),
+                                    contentDescription = "Website",
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = "Website",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1
+                                )
+                            }
+                        }
 
-                Surface(
-                    onClick = onNavigateToSchedule,
-                    shape = RoundedCornerShape(16.dp),
-                    color = dockBg,
-                    modifier = Modifier.weight(1f)
-                ) {
+                        Surface(
+                            onClick = { ShareUtils.shareViaWhatsApp(context) },
+                            shape = RoundedCornerShape(16.dp),
+                            color = dockBg,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(vertical = 14.dp, horizontal = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center
+                            ) {
+                                Icon(
+                                    painter = painterResource(id = R.drawable.ic_whatsapp),
+                                    contentDescription = "Share App",
+                                    tint = Color(0xFF25D366),
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = "Share",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1
+                                )
+                            }
+                        }
+
+                        Surface(
+                            onClick = onNavigateToSchedule,
+                            shape = RoundedCornerShape(16.dp),
+                            color = dockBg,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(vertical = 14.dp, horizontal = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Schedule,
+                                    contentDescription = "Timetable",
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = "Timetable",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1
+                                )
+                            }
+                        }
+                    }
+
                     Row(
-                        modifier = Modifier.padding(vertical = 12.dp, horizontal = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.Center
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Schedule,
-                            contentDescription = "Timetable",
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(16.dp)
+                            imageVector = Icons.Default.Lock,
+                            contentDescription = "Encrypted",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                            modifier = Modifier.size(12.dp)
                         )
-                        Spacer(modifier = Modifier.width(6.dp))
+                        Spacer(modifier = Modifier.width(5.dp))
                         Text(
-                            text = "Timetable",
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1
+                            text = "AES-256 On-Device Vault • Auto Attendance & Timetable",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }

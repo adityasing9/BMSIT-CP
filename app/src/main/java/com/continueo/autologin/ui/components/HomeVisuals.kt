@@ -521,8 +521,8 @@ fun AquamorphicB2HeroSection(
             modifier = Modifier
                 .fillMaxWidth()
                 .statusBarsPadding()
-                .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 36.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+                .padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 46.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
             // Top Brand + Account Header Lockup (BMSIT CP + Aaditya Singh • ...)
             Row(
@@ -621,12 +621,13 @@ fun AquamorphicB2HeroSection(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(14.dp),
+                        .padding(horizontal = 16.dp, vertical = 16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     AttendanceRingGauge(
                         percentage = summary?.overallPercentage,
                         accentColor = gaugeColor,
+                        modifier = Modifier.size(82.dp),
                         onDarkSurface = true
                     )
                     Spacer(modifier = Modifier.width(14.dp))
@@ -693,7 +694,7 @@ fun AquamorphicB2HeroSection(
                     onClick = onLoginClick,
                     modifier = Modifier
                         .weight(1f)
-                        .height(48.dp),
+                        .height(52.dp),
                     shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Color.White,
@@ -716,7 +717,7 @@ fun AquamorphicB2HeroSection(
                     color = Color.White.copy(alpha = 0.16f),
                     contentColor = Color.White,
                     border = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f)),
-                    modifier = Modifier.height(48.dp)
+                    modifier = Modifier.height(52.dp)
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 16.dp),
@@ -761,7 +762,7 @@ fun ScheduleDeckCard(
         colors = CardDefaults.elevatedCardColors(containerColor = bentoCardContainerColor()),
         elevation = CardDefaults.elevatedCardElevation(defaultElevation = 4.dp)
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(18.dp)) {
             if (!schedule.hasClasses) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -947,7 +948,7 @@ fun AttendanceDashboardVisualCard(
         colors = CardDefaults.elevatedCardColors(containerColor = bentoCardContainerColor()),
         elevation = CardDefaults.elevatedCardElevation(defaultElevation = 2.dp)
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(18.dp)) {
             val summary = if (hasSnapshot && snapshot != null) {
                 remember(snapshot, thresholdPercent) {
                     AttendanceUiHelper.buildAlertSummary(snapshot, thresholdPercent)
@@ -969,14 +970,14 @@ fun AttendanceDashboardVisualCard(
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = if (excludedZeroCount > 0) "0% Excluded • Sync ↻" else "Sync ↻",
+                    text = "Sync ↻",
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.primary
                 )
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(14.dp))
 
             if (summary == null || summary.sortedSubjects.isEmpty()) {
                 Surface(
@@ -1003,11 +1004,11 @@ fun AttendanceDashboardVisualCard(
                 }
                 val rows = visibleSubjects.chunked(3)
 
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     rows.forEach { triplet ->
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             for (slot in 0..2) {
                                 if (slot < triplet.size) {
@@ -1082,12 +1083,12 @@ private fun SubjectMiniDonutTile(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 6.dp, vertical = 10.dp),
+                .padding(horizontal = 6.dp, vertical = 14.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Box(
-                modifier = Modifier.size(44.dp),
+                modifier = Modifier.size(50.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Canvas(modifier = Modifier.matchParentSize()) {
@@ -1096,13 +1097,13 @@ private fun SubjectMiniDonutTile(
                         animatedFraction = animatedFill,
                         accentColor = ringColor,
                         trackColor = trackColor,
-                        strokePx = 4.5.dp.toPx(),
+                        strokePx = 5.dp.toPx(),
                         drawHalo = false
                     )
                 }
                 Text(
                     text = "$pct",
-                    style = MaterialTheme.typography.labelMedium,
+                    style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.ExtraBold,
                     color = ringColor
                 )
