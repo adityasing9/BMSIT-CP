@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="@color/widget_bg" />
+    <gradient
+        android:angle="315"
+        android:centerColor="@color/widget_bg_mid"
+        android:endColor="@color/widget_bg"
+        android:startColor="@color/widget_bg_start"
+        android:type="linear" />
     <corners android:radius="22dp" />
     <stroke android:width="1dp" android:color="@color/widget_border" />
 </shape>

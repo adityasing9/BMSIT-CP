@@ -34,7 +34,12 @@ fun ContineoAutoLoginTheme(
                 dynamic.copy(
                     background = Color.Black,
                     surface = Color.Black,
-                    surfaceVariant = Color(0xFF11141D)
+                    surfaceVariant = Color(0xFF11141D),
+                    surfaceContainerLowest = Color.Black,
+                    surfaceContainerLow = Color(0xFF0D1017),
+                    surfaceContainer = Color(0xFF11141D),
+                    surfaceContainerHigh = Color(0xFF161A26),
+                    surfaceContainerHighest = Color(0xFF1D2333)
                 )
             } else {
                 dynamic

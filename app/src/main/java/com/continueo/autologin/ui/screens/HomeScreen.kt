@@ -6,6 +6,7 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.*
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -47,10 +48,12 @@ import com.continueo.autologin.security.CredentialManager
 import com.continueo.autologin.security.ScheduleStore
 import java.util.Calendar
 import com.continueo.autologin.ui.components.AquamorphicB2HeroSection
+import com.continueo.autologin.ui.components.AquamorphicUpdateDialog
 import com.continueo.autologin.ui.components.AttendanceDashboardVisualCard
 import com.continueo.autologin.ui.components.FeedbackDialog
 import com.continueo.autologin.ui.components.ScheduleDeckCard
 import com.continueo.autologin.ui.components.bentoCardContainerColor
+import com.continueo.autologin.ui.components.bentoTileSurfaceColor
 import com.continueo.autologin.ui.theme.AppThemeMode
 import com.continueo.autologin.ui.theme.ThemeManager
 import com.continueo.autologin.utils.RemoteAnnouncement
@@ -261,9 +264,10 @@ fun HomeScreen(
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(20.dp),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.28f)),
                         colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                            containerColor = bentoCardContainerColor(),
+                            contentColor = MaterialTheme.colorScheme.onSurface
                         )
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
@@ -271,11 +275,18 @@ fun HomeScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
-                                Icon(
-                                    imageVector = Icons.Default.Info,
-                                    contentDescription = "Notice",
-                                    tint = MaterialTheme.colorScheme.secondary
-                                )
+                                Surface(
+                                    shape = RoundedCornerShape(8.dp),
+                                    color = MaterialTheme.colorScheme.primaryContainer
+                                ) {
+                                    Text(
+                                        text = "NOTICE",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                    )
+                                }
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
                                     text = ann.title.ifBlank { "Announcement" },
@@ -290,6 +301,7 @@ fun HomeScreen(
                                     Icon(
                                         imageVector = Icons.Default.Close,
                                         contentDescription = "Dismiss notice",
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.size(18.dp)
                                     )
                                 }
@@ -298,7 +310,8 @@ fun HomeScreen(
                                 Spacer(modifier = Modifier.height(6.dp))
                                 Text(
                                     text = ann.message,
-                                    style = MaterialTheme.typography.bodySmall
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                             val safeUrl = ann.sanitizedActionUrl()
@@ -330,9 +343,10 @@ fun HomeScreen(
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(20.dp),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
                         colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onTertiaryContainer
+                            containerColor = bentoCardContainerColor(),
+                            contentColor = MaterialTheme.colorScheme.onSurface
                         )
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
@@ -340,15 +354,21 @@ fun HomeScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
-                                Icon(
-                                    imageVector = Icons.Default.Info,
-                                    contentDescription = "Update Available",
-                                    tint = MaterialTheme.colorScheme.tertiary,
-                                    modifier = Modifier.size(22.dp)
-                                )
+                                Surface(
+                                    shape = RoundedCornerShape(8.dp),
+                                    color = MaterialTheme.colorScheme.primaryContainer
+                                ) {
+                                    Text(
+                                        text = "UPDATE",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                    )
+                                }
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
-                                    text = "Update Available: v${update.latestVersionName}",
+                                    text = "v${update.latestVersionName} Available",
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold,
                                     modifier = Modifier.weight(1f)
@@ -360,7 +380,7 @@ fun HomeScreen(
                                     Icon(
                                         imageVector = Icons.Default.Close,
                                         contentDescription = "Dismiss",
-                                        tint = MaterialTheme.colorScheme.onTertiaryContainer
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             }
@@ -370,6 +390,7 @@ fun HomeScreen(
                                 Text(
                                     text = update.releaseNotes,
                                     style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 3,
                                     overflow = TextOverflow.Ellipsis
                                 )
@@ -377,8 +398,8 @@ fun HomeScreen(
 
                             Spacer(modifier = Modifier.height(8.dp))
                             Surface(
-                                shape = RoundedCornerShape(8.dp),
-                                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.5f),
+                                shape = RoundedCornerShape(12.dp),
+                                color = bentoTileSurfaceColor(),
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clickable {
@@ -387,7 +408,7 @@ fun HomeScreen(
                                     }
                             ) {
                                 Row(
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Icon(
@@ -396,7 +417,7 @@ fun HomeScreen(
                                         tint = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier.size(16.dp)
                                     )
-                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Spacer(modifier = Modifier.width(8.dp))
                                     Text(
                                         text = "GitHub Release & Changelog",
                                         style = MaterialTheme.typography.labelMedium,
@@ -691,77 +712,16 @@ fun HomeScreen(
     // Main Screen Auto-Update Popup Modal Dialog
     if (showUpdatePopup && updateInfo != null) {
         val update = updateInfo!!
-        AlertDialog(
-            onDismissRequest = { showUpdatePopup = false },
-            icon = {
-                Icon(
-                    imageVector = Icons.Default.Info,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(36.dp)
-                )
+        AquamorphicUpdateDialog(
+            update = update,
+            onDismiss = { showUpdatePopup = false },
+            onDownload = {
+                showUpdatePopup = false
+                UpdateManager.openBrowserDownload(context, update.downloadUrl)
             },
-            title = {
-                Text(
-                    text = "Update Available: v${update.latestVersionName}",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold
-                )
-            },
-            text = {
-                Column {
-                    Text(
-                        text = "A new release of BMSIT CP is available.",
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    if (update.releaseNotes.isNotBlank()) {
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Text(
-                            text = "What's New in v${update.latestVersionName}:",
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Surface(
-                            shape = androidx.compose.foundation.shape.RoundedCornerShape(10.dp),
-                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(
-                                text = update.releaseNotes,
-                                style = MaterialTheme.typography.bodySmall,
-                                modifier = Modifier.padding(12.dp)
-                            )
-                        }
-                    }
-                }
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        showUpdatePopup = false
-                        UpdateManager.openBrowserDownload(context, update.downloadUrl)
-                    }
-                ) {
-                    Text("Update Now 🚀")
-                }
-            },
-                    dismissButton = {
-                Row {
-                    OutlinedButton(
-                        onClick = {
-                            val targetUrl = update.htmlUrl.ifBlank { UpdateManager.RELEASES_PAGE_URL }
-                            UpdateManager.openInBrowser(context, targetUrl)
-                        }
-                    ) {
-                        Text("Changelog ↗")
-                    }
-                    Spacer(modifier = Modifier.width(6.dp))
-                    TextButton(onClick = { showUpdatePopup = false }) {
-                        Text("Later")
-                    }
-                }
+            onOpenReleases = {
+                val targetUrl = update.htmlUrl.ifBlank { UpdateManager.RELEASES_PAGE_URL }
+                UpdateManager.openInBrowser(context, targetUrl)
             }
         )
     }

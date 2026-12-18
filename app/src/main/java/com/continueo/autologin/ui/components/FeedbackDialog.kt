@@ -8,16 +8,17 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Feedback
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
@@ -66,41 +67,29 @@ fun FeedbackDialog(
     var submitError by remember { mutableStateOf<String?>(null) }
     var successMessage by remember { mutableStateOf<String?>(null) }
 
-    AlertDialog(
+    AquamorphicFeatureDialog(
         onDismissRequest = { if (!isSubmitting) onDismiss() },
-        icon = {
-            Icon(
-                imageVector = if (successMessage != null) Icons.Default.CheckCircle else Icons.Default.Feedback,
-                contentDescription = null,
-                tint = if (successMessage != null) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(32.dp)
-            )
-        },
-        title = {
-            Text(
-                text = if (successMessage != null) "Feedback Sent!" else "Feedback & Complaints",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold
-            )
-        },
-        text = {
+        icon = if (successMessage != null) Icons.Default.CheckCircle else Icons.Default.Feedback,
+        title = if (successMessage != null) "Feedback Sent!" else "Feedback & Complaints",
+        subtitle = if (successMessage != null) "Thank you for helping improve BMSIT CP" else "Sent securely without your credentials",
+        content = {
             if (successMessage != null) {
-                Column {
-                    Text(
-                        text = successMessage ?: "Thank you for helping improve BMSIT CP!",
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = "Your submission has been delivered directly to the developer.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                Text(
+                    text = successMessage ?: "Thank you for helping improve BMSIT CP!",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "Your submission has been delivered directly to the developer.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             } else {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .heightIn(max = 420.dp)
                         .verticalScroll(rememberScrollState())
                 ) {
                     Text(
@@ -195,8 +184,8 @@ fun FeedbackDialog(
                     Spacer(modifier = Modifier.height(8.dp))
 
                     Surface(
-                        shape = MaterialTheme.shapes.small,
-                        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f),
+                        shape = RoundedCornerShape(12.dp),
+                        color = bentoTileSurfaceColor(),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
@@ -206,7 +195,7 @@ fun FeedbackDialog(
                             Icon(
                                 imageVector = Icons.Default.Lock,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.secondary,
+                                tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
@@ -221,7 +210,7 @@ fun FeedbackDialog(
                     if (submitError != null) {
                         Spacer(modifier = Modifier.height(10.dp))
                         Surface(
-                            shape = MaterialTheme.shapes.small,
+                            shape = RoundedCornerShape(12.dp),
                             color = MaterialTheme.colorScheme.errorContainer,
                             modifier = Modifier.fillMaxWidth()
                         ) {
@@ -245,7 +234,15 @@ fun FeedbackDialog(
                 }
             }
         },
-        confirmButton = {
+        actions = {
+            if (successMessage == null) {
+                TextButton(
+                    enabled = !isSubmitting,
+                    onClick = onDismiss
+                ) {
+                    Text("Cancel")
+                }
+            }
             if (successMessage != null) {
                 Button(onClick = onDismiss) {
                     Text("Done")
@@ -289,16 +286,6 @@ fun FeedbackDialog(
                     } else {
                         Text("Submit")
                     }
-                }
-            }
-        },
-        dismissButton = {
-            if (successMessage == null) {
-                TextButton(
-                    enabled = !isSubmitting,
-                    onClick = onDismiss
-                ) {
-                    Text("Cancel")
                 }
             }
         }

@@ -1,8 +1,8 @@
 {
-  "versionCode": 39,
-  "versionName": "1.2.36",
-  "releaseTitle": "BMSIT CP v1.2.36",
-  "releaseNotes": "• Live 1×1 Icon widget now shows synced % directly in pin preview and syncs on Home launch/resume\n• Fixed in-app updater download URL to always pull the latest APK",
+  "versionCode": 40,
+  "versionName": "1.2.37",
+  "releaseTitle": "BMSIT CP v1.2.37",
+  "releaseNotes": "• Unified Design B2 Aquamorphic Aurora & Bento theme across Updates, Feedback dialog, Notifications, Home Widgets, and Settings cards",
   "downloadUrl": "https://github.com/adityasing9/BMSIT-CP/releases/download/latest/BMSIT-CP.apk",
   "htmlUrl": "https://github.com/adityasing9/BMSIT-CP/releases/latest",
   "web3formsAccessKey": "605e48ce-89a3-44c9-b19c-c2fe53896441",

@@ -14,6 +14,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
@@ -62,7 +63,9 @@ import com.continueo.autologin.notifications.NotificationScheduler
 import com.continueo.autologin.security.AttendanceSnapshotStore
 import com.continueo.autologin.security.CredentialManager
 import com.continueo.autologin.ui.components.AquamorphicTopHeader
+import com.continueo.autologin.ui.components.AquamorphicUpdateDialog
 import com.continueo.autologin.ui.components.FeedbackDialog
+import com.continueo.autologin.ui.components.bentoCardContainerColor
 import com.continueo.autologin.ui.theme.AppThemeMode
 import com.continueo.autologin.ui.theme.ColorAccent
 import com.continueo.autologin.ui.theme.RefreshRateMode
@@ -276,29 +279,22 @@ fun SettingsScreen(
                 .fillMaxSize()
                 .padding(paddingValues)
                 .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // Accounts Section Header
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 8.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "Saved Accounts (${accounts.size})",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                TextButton(
-                    onClick = onNavigateToAddAccount,
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
-                ) {
-                    Icon(imageVector = Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text("Add Account")
+            SettingsBentoSection(
+                title = "Saved Accounts (${accounts.size})",
+                headerAction = {
+                    TextButton(
+                        onClick = onNavigateToAddAccount,
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                    ) {
+                        Icon(imageVector = Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("Add Account")
+                    }
                 }
-            }
+            ) {
 
             // List Accounts
             if (accounts.isEmpty()) {
@@ -408,16 +404,10 @@ fun SettingsScreen(
                     },
                     modifier = Modifier.clickable { showClearAllDialog = true }
                 )
-                HorizontalDivider()
+            }
             }
 
-            // Appearance & Theme Section
-            Text(
-                text = "Appearance & Theme",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(start = 16.dp, top = 24.dp, bottom = 8.dp)
-            )
+            SettingsBentoSection(title = "Appearance & Theme") {
 
             // Theme Mode
             ListItem(
@@ -658,16 +648,9 @@ fun SettingsScreen(
                     )
                 }
             )
+            }
 
-            HorizontalDivider()
-
-            // Data Management Section
-            Text(
-                text = "Data Management (Backup & Restore)",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(start = 16.dp, top = 24.dp, bottom = 8.dp)
-            )
+            SettingsBentoSection(title = "Data Management (Backup & Restore)") {
 
             ListItem(
                 headlineContent = { Text("Export Accounts Backup") },
@@ -703,16 +686,9 @@ fun SettingsScreen(
                     showImportDialog = true
                 }
             )
+            }
 
-            HorizontalDivider()
-
-            // Updates Section
-            Text(
-                text = "Updates",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(start = 16.dp, top = 24.dp, bottom = 8.dp)
-            )
+            SettingsBentoSection(title = "Updates") {
 
             ListItem(
                 headlineContent = { Text("Check for Updates") },
@@ -782,16 +758,9 @@ fun SettingsScreen(
                     UpdateManager.openInBrowser(context, UpdateManager.RELEASES_PAGE_URL)
                 }
             )
+            }
 
-            HorizontalDivider()
-
-            // Home Screen Widget Section
-            Text(
-                text = "Home Screen Widgets & Schedule",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(start = 16.dp, top = 24.dp, bottom = 8.dp)
-            )
+            SettingsBentoSection(title = "Home Screen Widgets & Schedule") {
 
             ListItem(
                 headlineContent = { Text("Class Schedule & Timetable") },
@@ -840,16 +809,9 @@ fun SettingsScreen(
                 fallbackHint = "Long-press home screen > Widgets > BMSIT CP > Class Schedule",
                 requestPin = { ScheduleWidgetProvider.requestPinWidget(context) }
             )
+            }
 
-            HorizontalDivider()
-
-            // Notification Bar Alerts Section
-            Text(
-                text = "Notification Bar Alerts",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(start = 16.dp, top = 24.dp, bottom = 8.dp)
-            )
+            SettingsBentoSection(title = "Notification Bar Alerts") {
 
             ListItem(
                 headlineContent = { Text("Sync & Shortage Alerts") },
@@ -1066,16 +1028,9 @@ fun SettingsScreen(
                     NotificationScheduler.syncAllSchedules(context, replaceReminderSchedule = true)
                 }
             )
+            }
 
-            HorizontalDivider()
-
-            // Share & Community Section
-            Text(
-                text = "Feedback & Community",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(start = 16.dp, top = 24.dp, bottom = 8.dp)
-            )
+            SettingsBentoSection(title = "Feedback & Community") {
 
             ListItem(
                 headlineContent = { Text("Send Feedback / Report Complaint") },
@@ -1173,16 +1128,9 @@ fun SettingsScreen(
                     ShareUtils.shareAppChooser(context)
                 }
             )
+            }
 
-            HorizontalDivider()
-
-            // About Section
-            Text(
-                text = "About",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(start = 16.dp, top = 24.dp, bottom = 8.dp)
-            )
+            SettingsBentoSection(title = "About") {
 
             ListItem(
                 headlineContent = { Text("BMSIT CP") },
@@ -1303,16 +1251,9 @@ fun SettingsScreen(
                     UpdateManager.openInBrowser(context, "https://github.com/adityasing9")
                 }
             )
+            }
 
-            HorizontalDivider()
-
-            // Privacy Section
-            Text(
-                text = "Privacy & Security",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(start = 16.dp, top = 24.dp, bottom = 8.dp)
-            )
+            SettingsBentoSection(title = "Privacy & Security") {
 
             ListItem(
                 headlineContent = { Text("Local-Only Encrypted Storage") },
@@ -1330,8 +1271,9 @@ fun SettingsScreen(
                     )
                 }
             )
+            }
 
-            Spacer(modifier = Modifier.navigationBarsPadding().height(24.dp))
+            Spacer(modifier = Modifier.navigationBarsPadding().height(16.dp))
         }
     }
 
@@ -1394,108 +1336,17 @@ fun SettingsScreen(
 
     // Update Dialog
     updateDialogInfo?.let { update ->
-        AlertDialog(
-            onDismissRequest = { updateDialogInfo = null },
-            title = {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Default.Info,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Update Available")
-                }
+        AquamorphicUpdateDialog(
+            update = update,
+            onDismiss = { updateDialogInfo = null },
+            onDownload = {
+                UpdateManager.openBrowserDownload(context, update.downloadUrl)
+                updateDialogInfo = null
             },
-            text = {
-                Column {
-                    Text(
-                        text = "A new version of BMSIT CP is available:",
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = "New Version: v${update.latestVersionName}",
-                        fontWeight = FontWeight.Bold,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    if (update.releaseNotes.isNotBlank()) {
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = update.releaseNotes,
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(12.dp))
-                    // Direct GitHub Releases Link Card
-                    Surface(
-                        shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                val targetUrl = update.htmlUrl.ifBlank { UpdateManager.RELEASES_PAGE_URL }
-                                UpdateManager.openInBrowser(context, targetUrl)
-                            }
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                painter = painterResource(id = R.drawable.ic_open_in_browser),
-                                contentDescription = "GitHub Releases",
-                                modifier = Modifier.size(20.dp),
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = "GitHub Release & Downloads",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                                Text(
-                                    text = update.htmlUrl.ifBlank { UpdateManager.RELEASES_PAGE_URL },
-                                    style = MaterialTheme.typography.bodySmall,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
-                    }
-                }
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        UpdateManager.openBrowserDownload(context, update.downloadUrl)
-                        updateDialogInfo = null
-                    }
-                ) {
-                    Text("Update Now 🚀")
-                }
-            },
-            dismissButton = {
-                Row {
-                    OutlinedButton(
-                        onClick = {
-                            val targetUrl = update.htmlUrl.ifBlank { UpdateManager.RELEASES_PAGE_URL }
-                            UpdateManager.openInBrowser(context, targetUrl)
-                            updateDialogInfo = null
-                        }
-                    ) {
-                        Text("Releases ↗")
-                    }
-                    Spacer(modifier = Modifier.width(6.dp))
-                    TextButton(onClick = { updateDialogInfo = null }) {
-                        Text("Later")
-                    }
-                }
+            onOpenReleases = {
+                val targetUrl = update.htmlUrl.ifBlank { UpdateManager.RELEASES_PAGE_URL }
+                UpdateManager.openInBrowser(context, targetUrl)
+                updateDialogInfo = null
             }
         )
     }
@@ -1756,4 +1607,44 @@ private fun HomeWidgetPinRow(
         },
         modifier = Modifier.clickable(onClick = triggerPin)
     )
+}
+
+@Composable
+private fun SettingsBentoSection(
+    title: String,
+    headerAction: (@Composable () -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    val cardColor = bentoCardContainerColor()
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 4.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary
+            )
+            if (headerAction != null) {
+                headerAction()
+            }
+        }
+        Surface(
+            shape = RoundedCornerShape(20.dp),
+            color = cardColor,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            MaterialTheme(
+                colorScheme = MaterialTheme.colorScheme.copy(surface = cardColor)
+            ) {
+                Column(modifier = Modifier.fillMaxWidth(), content = content)
+            }
+        }
+    }
 }
