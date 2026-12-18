@@ -691,33 +691,4 @@ class UpdateAndAccountTest {
         assertEquals(ColorAccent.entries.size, styles.map { it.tintArgb }.distinct().size)
         assertEquals(R.drawable.bg_notif_aurora_purple, ThemeManager.styleForAccent(ColorAccent.PURPLE).auroraBgRes)
     }
-
-    @Test
-    fun testBackgroundSyncAttendanceChangeDetection() {
-        val base = AttendanceSnapshot(
-            accountId = "a1",
-            accountName = "Aaditya",
-            overallPercentage = 53,
-            subjects = listOf(
-                SubjectAttendance("BAI503", 43),
-                SubjectAttendance("BCS501", 45)
-            ),
-            updatedAtMillis = 1000L
-        )
-        assertTrue(AttendanceUiHelper.hasAttendanceChanged(null, base))
-
-        val sameLater = base.copy(updatedAtMillis = 99_999L)
-        assertFalse(AttendanceUiHelper.hasAttendanceChanged(base, sameLater))
-
-        val pctChanged = base.copy(overallPercentage = 55)
-        assertTrue(AttendanceUiHelper.hasAttendanceChanged(base, pctChanged))
-
-        val subjChanged = base.copy(
-            subjects = listOf(
-                SubjectAttendance("BAI503", 48),
-                SubjectAttendance("BCS501", 45)
-            )
-        )
-        assertTrue(AttendanceUiHelper.hasAttendanceChanged(base, subjChanged))
-    }
 }

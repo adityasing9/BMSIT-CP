@@ -381,10 +381,12 @@ object AttendanceNotificationManager {
 
         val safeAccountName = AttendanceUiHelper.formatSafeAccountName(activeAccount, accounts)
         val pendingFlags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        val syncIntent = Intent(context, AttendanceNotificationReceiver::class.java).apply {
-            action = AttendanceNotificationReceiver.ACTION_BACKGROUND_SYNC
+        val syncIntent = Intent(context, MainActivity::class.java).apply {
+            action = AttendanceWidgetProvider.ACTION_WIDGET_LOGIN
+            putExtra(AttendanceWidgetProvider.EXTRA_WIDGET_ACTION, AttendanceWidgetProvider.ACTION_WIDGET_LOGIN)
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
         }
-        val syncPendingIntent = PendingIntent.getBroadcast(
+        val syncPendingIntent = PendingIntent.getActivity(
             context,
             REQUEST_NOTIF_REMINDER,
             syncIntent,
@@ -410,7 +412,7 @@ object AttendanceNotificationManager {
             .setPublicVersion(publicNotification)
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-            .setContentIntent(createOpenAppPendingIntent(context))
+            .setContentIntent(syncPendingIntent)
             .setOngoing(false)
             .setAutoCancel(true)
             .addAction(0, context.getString(R.string.notif_action_sync), syncPendingIntent)
@@ -595,10 +597,12 @@ object AttendanceNotificationManager {
     ) {
         val pendingFlags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
 
-        val syncIntent = Intent(context, AttendanceNotificationReceiver::class.java).apply {
-            action = AttendanceNotificationReceiver.ACTION_BACKGROUND_SYNC
+        val syncIntent = Intent(context, MainActivity::class.java).apply {
+            action = AttendanceWidgetProvider.ACTION_WIDGET_LOGIN
+            putExtra(AttendanceWidgetProvider.EXTRA_WIDGET_ACTION, AttendanceWidgetProvider.ACTION_WIDGET_LOGIN)
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
         }
-        val syncPendingIntent = PendingIntent.getBroadcast(
+        val syncPendingIntent = PendingIntent.getActivity(
             context,
             REQUEST_NOTIF_SYNC,
             syncIntent,

@@ -12,15 +12,8 @@ import com.continueo.autologin.widget.ScheduleWidgetProvider
 class AttendanceNotificationReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
-        when (intent.action) {
-            ACTION_SWITCH_ACCOUNT -> handleSwitchAccount(context)
-            ACTION_BACKGROUND_SYNC -> {
-                NotificationScheduler.enqueueImmediateAttendanceSync(context, userRequested = true)
-            }
-        }
-    }
+        if (intent.action != ACTION_SWITCH_ACCOUNT) return
 
-    private fun handleSwitchAccount(context: Context) {
         try {
             val credentialManager = CredentialManager(context)
             val accounts = credentialManager.getAllAccounts()
@@ -59,6 +52,5 @@ class AttendanceNotificationReceiver : BroadcastReceiver() {
 
     companion object {
         const val ACTION_SWITCH_ACCOUNT = "com.continueo.autologin.notifications.ACTION_SWITCH_ACCOUNT"
-        const val ACTION_BACKGROUND_SYNC = "com.continueo.autologin.notifications.ACTION_BACKGROUND_SYNC"
     }
 }

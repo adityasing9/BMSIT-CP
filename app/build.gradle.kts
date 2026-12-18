@@ -11,8 +11,8 @@ android {
         applicationId = "com.continueo.autologin"
         minSdk = 26
         targetSdk = 34
-        versionCode = 42
-        versionName = "1.2.39"
+        versionCode = 43
+        versionName = "1.2.40"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

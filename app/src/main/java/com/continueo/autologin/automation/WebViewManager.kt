@@ -40,22 +40,13 @@ class WebViewManager {
     }
 
     @SuppressLint("SetJavaScriptEnabled")
-    fun configureWebView(
-        webView: WebView,
-        desktopMode: Boolean = isDesktopMode,
-        useSoftwareLayer: Boolean = false
-    ) {
+    fun configureWebView(webView: WebView, desktopMode: Boolean = isDesktopMode) {
         isDesktopMode = desktopMode
         if (defaultUserAgent == null) {
             defaultUserAgent = webView.settings.userAgentString
         }
 
-        val layerType = if (useSoftwareLayer) {
-            android.view.View.LAYER_TYPE_SOFTWARE
-        } else {
-            android.view.View.LAYER_TYPE_HARDWARE
-        }
-        webView.setLayerType(layerType, null)
+        webView.setLayerType(android.view.View.LAYER_TYPE_HARDWARE, null)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             webView.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, true)
         }

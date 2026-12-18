@@ -4,7 +4,6 @@ import androidx.lifecycle.viewModelScope
 import com.continueo.autologin.automation.AttendanceExtractor
 import com.continueo.autologin.models.AttendanceSnapshot
 import com.continueo.autologin.notifications.AttendanceNotificationManager
-import com.continueo.autologin.notifications.NotificationPreferences
 import com.continueo.autologin.security.AttendanceSnapshotStore
 import com.continueo.autologin.widget.AttendanceWidgetProvider
 import com.continueo.autologin.widget.LiveIconWidgetProvider
@@ -247,7 +246,6 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
                 )
                 if (snapshot != null && snapshot.hasData) {
                     snapshotStore.saveSnapshot(snapshot)
-                    NotificationPreferences(getApplication()).lastWebViewAccountId = account.id
                     AttendanceWidgetProvider.refreshAllWidgets(getApplication())
                     ScheduleWidgetProvider.refreshAllWidgets(getApplication())
                     LiveIconWidgetProvider.refreshAllWidgets(getApplication())

@@ -121,18 +121,6 @@ object AttendanceUiHelper {
             (hasEffectiveOverall && overall!! < thresholdPercent.coerceIn(50, 95))
     }
 
-    fun hasAttendanceChanged(
-        previous: AttendanceSnapshot?,
-        current: AttendanceSnapshot
-    ): Boolean {
-        if (previous == null) return current.hasData
-        if (previous.displayOverallPercentage != current.displayOverallPercentage) return true
-        if (previous.subjects.size != current.subjects.size) return true
-        val prevSubjects = previous.subjects.map { it.name.trim() to it.clampedPercentage }
-        val currSubjects = current.subjects.map { it.name.trim() to it.clampedPercentage }
-        return prevSubjects != currSubjects
-    }
-
     fun formatSafeAccountName(
         account: AccountProfile?,
         accounts: List<AccountProfile>

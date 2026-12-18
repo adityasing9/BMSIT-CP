@@ -51,9 +51,9 @@ class AutomationEngine(
         private const val DETECTION_INTERVAL = 75L
     }
 
-    fun attachWebView(wv: WebView, useSoftwareLayer: Boolean = false) {
+    fun attachWebView(wv: WebView) {
         this.webView = wv
-        webViewManager.configureWebView(wv, useSoftwareLayer = useSoftwareLayer)
+        webViewManager.configureWebView(wv)
     }
 
     fun startAutomation(creds: Credentials) {

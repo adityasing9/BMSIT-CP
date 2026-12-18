@@ -15,7 +15,6 @@ import com.continueo.autologin.MainActivity
 import com.continueo.autologin.R
 import com.continueo.autologin.automation.ContineoSelectors
 import com.continueo.autologin.models.AttendanceSnapshot
-import com.continueo.autologin.notifications.NotificationScheduler
 import com.continueo.autologin.security.AttendanceSnapshotStore
 import com.continueo.autologin.security.CredentialManager
 import com.continueo.autologin.ui.theme.ThemeManager
@@ -44,24 +43,8 @@ class AttendanceWidgetProvider : AppWidgetProvider() {
 
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
-        when (intent.action) {
-            ACTION_SWITCH_ACCOUNT -> cycleToNextAccount(context)
-            ACTION_WIDGET_BG_SYNC -> triggerBackgroundSync(context)
-        }
-    }
-
-    private fun triggerBackgroundSync(context: Context) {
-        NotificationScheduler.enqueueImmediateAttendanceSync(context, userRequested = true)
-        try {
-            val appContext = context.applicationContext
-            val appWidgetManager = AppWidgetManager.getInstance(appContext)
-            val componentName = ComponentName(appContext, AttendanceWidgetProvider::class.java)
-            val ids = appWidgetManager.getAppWidgetIds(componentName)
-            if (ids.isNotEmpty()) {
-                updateWidgets(appContext, appWidgetManager, ids, isSyncing = true)
-            }
-        } catch (_: Exception) {
-            // Non-critical if launcher hasn't hosted widgets
+        if (intent.action == ACTION_SWITCH_ACCOUNT) {
+            cycleToNextAccount(context)
         }
     }
 
@@ -85,7 +68,6 @@ class AttendanceWidgetProvider : AppWidgetProvider() {
 
     companion object {
         const val ACTION_SWITCH_ACCOUNT = "com.continueo.autologin.widget.ACTION_SWITCH_ACCOUNT"
-        const val ACTION_WIDGET_BG_SYNC = "com.continueo.autologin.widget.ACTION_WIDGET_BG_SYNC"
         const val ACTION_WIDGET_LOGIN = "com.continueo.autologin.widget.ACTION_WIDGET_LOGIN"
         const val EXTRA_WIDGET_ACTION = "extra_widget_action"
 
@@ -93,7 +75,6 @@ class AttendanceWidgetProvider : AppWidgetProvider() {
         private const val REQUEST_LOGIN_SYNC = 3002
         private const val REQUEST_SWITCH_ACCOUNT = 3003
         private const val REQUEST_OPEN_PORTAL = 3004
-        private const val REQUEST_BG_SYNC = 3005
 
         private val GRID_SPEC = SubjectGridSpec(
             rowIds = intArrayOf(
@@ -193,8 +174,7 @@ class AttendanceWidgetProvider : AppWidgetProvider() {
         private fun updateWidgets(
             context: Context,
             appWidgetManager: AppWidgetManager,
-            appWidgetIds: IntArray,
-            isSyncing: Boolean = false
+            appWidgetIds: IntArray
         ) {
             for (appWidgetId in appWidgetIds) {
                 val options = try {
@@ -202,16 +182,12 @@ class AttendanceWidgetProvider : AppWidgetProvider() {
                 } catch (_: Exception) {
                     null
                 }
-                val views = buildRemoteViews(context, options, isSyncing)
+                val views = buildRemoteViews(context, options)
                 appWidgetManager.updateAppWidget(appWidgetId, views)
             }
         }
 
-        private fun buildRemoteViews(
-            context: Context,
-            options: Bundle? = null,
-            isSyncing: Boolean = false
-        ): RemoteViews {
+        private fun buildRemoteViews(context: Context, options: Bundle? = null): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.widget_attendance)
 
             val accountState = try {
@@ -230,7 +206,6 @@ class AttendanceWidgetProvider : AppWidgetProvider() {
             val accountDisplayName = AttendanceUiHelper.formatSafeAccountName(activeAccount, accounts)
             val overallPct = snapshot?.displayOverallPercentage
             val subtitleText = when {
-                isSyncing -> "Syncing in background…"
                 activeAccount == null -> "Open app to set up"
                 snapshot == null || !snapshot.hasData -> "Not synced yet"
                 snapshot.subjects.isNotEmpty() -> "${AttendanceUiHelper.formatSyncTime(snapshot.updatedAtMillis)} • ${snapshot.subjects.size} subj"
@@ -292,11 +267,11 @@ class AttendanceWidgetProvider : AppWidgetProvider() {
                 }
             }
 
-            bindClickActions(context, views, hasAccount = activeAccount != null)
+            bindClickActions(context, views)
             return views
         }
 
-        private fun bindClickActions(context: Context, views: RemoteViews, hasAccount: Boolean) {
+        private fun bindClickActions(context: Context, views: RemoteViews) {
             val visualAccent = ThemeManager.resolveVisualAccent(context)
             views.setInt(R.id.widget_btn_sync, "setBackgroundResource", visualAccent.primaryButtonBgRes)
             views.setInt(R.id.widget_btn_login_empty, "setBackgroundResource", visualAccent.primaryButtonBgRes)
@@ -324,22 +299,8 @@ class AttendanceWidgetProvider : AppWidgetProvider() {
                 loginSyncIntent,
                 pendingFlags
             )
-            if (hasAccount) {
-                val bgSyncIntent = Intent(context, AttendanceWidgetProvider::class.java).apply {
-                    action = ACTION_WIDGET_BG_SYNC
-                }
-                val bgSyncPendingIntent = PendingIntent.getBroadcast(
-                    context,
-                    REQUEST_BG_SYNC,
-                    bgSyncIntent,
-                    pendingFlags
-                )
-                views.setOnClickPendingIntent(R.id.widget_btn_sync, bgSyncPendingIntent)
-                views.setOnClickPendingIntent(R.id.widget_btn_login_empty, bgSyncPendingIntent)
-            } else {
-                views.setOnClickPendingIntent(R.id.widget_btn_sync, loginSyncPendingIntent)
-                views.setOnClickPendingIntent(R.id.widget_btn_login_empty, loginSyncPendingIntent)
-            }
+            views.setOnClickPendingIntent(R.id.widget_btn_sync, loginSyncPendingIntent)
+            views.setOnClickPendingIntent(R.id.widget_btn_login_empty, loginSyncPendingIntent)
 
             val switchIntent = Intent(context, AttendanceWidgetProvider::class.java).apply {
                 action = ACTION_SWITCH_ACCOUNT
