@@ -151,16 +151,34 @@ private fun DrawScope.drawAuroraWaves() {
 }
 
 /**
- * Vector emblem matching the C1 adaptive launcher icon: Aurora backdrop, emerald attendance
- * halo ring, white portal arch, emerald keyhole, and corner quick-login lightning spark.
+ * Vector emblem matching the C1 adaptive launcher icon: Aurora backdrop, dynamic attendance
+ * halo ring (reflecting actual synced % when present), white portal arch, keyhole, and bolt spark.
  */
 @Composable
-fun BrandPortalEmblem(modifier: Modifier = Modifier) {
+fun BrandPortalEmblem(
+    modifier: Modifier = Modifier,
+    percentage: Int? = null,
+    thresholdPercent: Int = 85
+) {
     val accent = if (MaterialTheme.colorScheme.background.luminance() < 0.35f) {
         MaterialTheme.colorScheme.tertiary
     } else {
         MaterialTheme.colorScheme.primary
     }
+    val hasPct = percentage != null
+    val targetFraction = ((percentage ?: 0).coerceIn(0, 100)) / 100f
+    val animatedFraction by animateFloatAsState(
+        targetValue = if (hasPct) targetFraction else 1f,
+        animationSpec = tween(durationMillis = 650, easing = FastOutSlowInEasing),
+        label = "emblemAttendanceSweep"
+    )
+    val statusColors = when {
+        percentage == null -> listOf(Color(0xFF38EF7D), Color(0xFF10B981))
+        percentage >= thresholdPercent -> listOf(Color(0xFF38EF7D), Color(0xFF10B981))
+        percentage >= 75 -> listOf(Color(0xFFFBBF24), Color(0xFFD97706))
+        else -> listOf(Color(0xFFF87171), Color(0xFFDC2626))
+    }
+
     Canvas(modifier = modifier.size(40.dp)) {
         val w = size.width
         val h = size.height
@@ -176,7 +194,9 @@ fun BrandPortalEmblem(modifier: Modifier = Modifier) {
 
         val ringInset = w * 0.142f
         val ringSize = Size(w - ringInset * 2f, h - ringInset * 2f)
-        val ringStroke = w * 0.058f
+        val ringStroke = w * 0.062f
+        val activeBrush = Brush.verticalGradient(statusColors)
+
         drawArc(
             color = Color.White.copy(alpha = 0.18f),
             startAngle = 0f,
@@ -187,9 +207,9 @@ fun BrandPortalEmblem(modifier: Modifier = Modifier) {
             style = Stroke(width = ringStroke, cap = StrokeCap.Round)
         )
         drawArc(
-            brush = Brush.verticalGradient(listOf(Color(0xFF38EF7D), Color(0xFF10B981))),
-            startAngle = -15f,
-            sweepAngle = 300f,
+            brush = activeBrush,
+            startAngle = if (hasPct) -90f else -15f,
+            sweepAngle = if (hasPct) animatedFraction * 360f else 300f,
             useCenter = false,
             topLeft = Offset(ringInset, ringInset),
             size = ringSize,
@@ -212,9 +232,8 @@ fun BrandPortalEmblem(modifier: Modifier = Modifier) {
             style = Stroke(width = w * 0.072f, cap = StrokeCap.Round, join = StrokeJoin.Round)
         )
 
-        val emeraldBrush = Brush.verticalGradient(listOf(Color(0xFF38EF7D), Color(0xFF10B981)))
         drawCircle(
-            brush = emeraldBrush,
+            brush = activeBrush,
             radius = w * 0.076f,
             center = Offset(w * 0.50f, h * 0.486f)
         )
@@ -226,8 +245,16 @@ fun BrandPortalEmblem(modifier: Modifier = Modifier) {
             lineTo(w * 0.439f, h * 0.674f)
             close()
         }
-        drawPath(path = stemPath, brush = emeraldBrush)
+        drawPath(path = stemPath, brush = activeBrush)
 
+        // Subtle casing keeps the corner spark separated once the live sweep reaches the upper-right arc
+        if (hasPct && (percentage ?: 0) >= 10) {
+            drawCircle(
+                color = Color(0xFF0E162B),
+                radius = w * 0.125f,
+                center = Offset(w * 0.772f, h * 0.238f)
+            )
+        }
         val boltSpark = Path().apply {
             moveTo(w * 0.785f, h * 0.125f)
             lineTo(w * 0.692f, h * 0.253f)
@@ -538,7 +565,11 @@ fun AquamorphicB2HeroSection(
                         .padding(vertical = 2.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    BrandPortalEmblem(modifier = Modifier.size(38.dp))
+                    BrandPortalEmblem(
+                        modifier = Modifier.size(40.dp),
+                        percentage = summary?.overallPercentage,
+                        thresholdPercent = thresholdPercent
+                    )
                     Spacer(modifier = Modifier.width(10.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
