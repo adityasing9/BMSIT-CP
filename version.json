@@ -1,8 +1,8 @@
 {
-  "versionCode": 45,
-  "versionName": "1.2.42",
-  "releaseTitle": "BMSIT CP v1.2.42",
-  "releaseNotes": "• Removed the boxed purple strip inside the notification card for a clean native layout with B2 Bento tiles and accent header tint\n• Notification lowest-subject text now shows short subject names (e.g. ML instead of BAI503)",
+  "versionCode": 46,
+  "versionName": "1.2.43",
+  "releaseTitle": "BMSIT CP v1.2.43",
+  "releaseNotes": "• Migrated launcher and notification icons to fresh resource IDs (ic_launcher_c1 / ic_stat_bmsit_c1) with standard res/drawable vector layers\n• Added full mdpi–xxxhdpi C1 raster PNG fallbacks to bust stale OEM SystemUI notification icon caches",
   "downloadUrl": "https://github.com/adityasing9/BMSIT-CP/releases/download/latest/BMSIT-CP.apk",
   "htmlUrl": "https://github.com/adityasing9/BMSIT-CP/releases/latest",
   "web3formsAccessKey": "605e48ce-89a3-44c9-b19c-c2fe53896441",

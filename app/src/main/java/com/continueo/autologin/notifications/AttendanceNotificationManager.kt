@@ -208,7 +208,7 @@ object AttendanceNotificationManager {
         val publicNotification = buildPublicLockScreenNotification(context, channelId, summary.belowThresholdCount > 0, visualAccent)
 
         val notification = NotificationCompat.Builder(context, channelId)
-            .setSmallIcon(R.drawable.ic_stat_attendance)
+            .setSmallIcon(R.drawable.ic_stat_bmsit_c1)
             .setColor(visualAccent.tintArgb)
             .setContentTitle(summary.headline)
             .setContentText("$safeAccountName • ${summary.subline}")
@@ -252,7 +252,7 @@ object AttendanceNotificationManager {
         val publicNotification = buildPublicLockScreenNotification(context, CHANNEL_SYNC_ID, hasAlert = false, visualAccent = visualAccent)
 
         val notification = NotificationCompat.Builder(context, CHANNEL_SYNC_ID)
-            .setSmallIcon(R.drawable.ic_stat_attendance)
+            .setSmallIcon(R.drawable.ic_stat_bmsit_c1)
             .setColor(visualAccent.tintArgb)
             .setContentTitle("Switched to $safeName")
             .setContentText("Not synced yet — tap Sync Now to load attendance")
@@ -300,7 +300,7 @@ object AttendanceNotificationManager {
 
         val visualAccent = ThemeManager.resolveVisualAccent(context)
         val builder = NotificationCompat.Builder(context, CHANNEL_ANNOUNCEMENT_ID)
-            .setSmallIcon(R.drawable.ic_stat_attendance)
+            .setSmallIcon(R.drawable.ic_stat_bmsit_c1)
             .setColor(visualAccent.tintArgb)
             .setContentTitle(title)
             .setContentText(body)
@@ -349,7 +349,7 @@ object AttendanceNotificationManager {
 
         val visualAccent = ThemeManager.resolveVisualAccent(context)
         val notification = NotificationCompat.Builder(context, CHANNEL_ANNOUNCEMENT_ID)
-            .setSmallIcon(R.drawable.ic_stat_attendance)
+            .setSmallIcon(R.drawable.ic_stat_bmsit_c1)
             .setColor(visualAccent.tintArgb)
             .setContentTitle("Update Available: v${updateInfo.latestVersionName}")
             .setContentText(body)
@@ -395,7 +395,7 @@ object AttendanceNotificationManager {
 
         val visualAccent = ThemeManager.resolveVisualAccent(context)
         val publicNotification = NotificationCompat.Builder(context, CHANNEL_REMINDER_ID)
-            .setSmallIcon(R.drawable.ic_stat_attendance)
+            .setSmallIcon(R.drawable.ic_stat_bmsit_c1)
             .setColor(visualAccent.tintArgb)
             .setContentTitle(context.getString(R.string.app_name))
             .setContentText(context.getString(R.string.notif_public_reminder_body))
@@ -404,7 +404,7 @@ object AttendanceNotificationManager {
 
         val text = "Tap Sync Now to update $safeAccountName's attendance & home widget."
         val notification = NotificationCompat.Builder(context, CHANNEL_REMINDER_ID)
-            .setSmallIcon(R.drawable.ic_stat_attendance)
+            .setSmallIcon(R.drawable.ic_stat_bmsit_c1)
             .setColor(visualAccent.tintArgb)
             .setContentTitle("Haven't synced today's attendance")
             .setContentText(text)
@@ -578,7 +578,7 @@ object AttendanceNotificationManager {
             context.getString(R.string.notif_public_sync_body)
         }
         return NotificationCompat.Builder(context, channelId)
-            .setSmallIcon(R.drawable.ic_stat_attendance)
+            .setSmallIcon(R.drawable.ic_stat_bmsit_c1)
             .setColor(visualAccent.tintArgb)
             .setContentTitle(context.getString(R.string.app_name))
             .setContentText(publicText)
