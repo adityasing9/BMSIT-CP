@@ -47,17 +47,23 @@ val DarkTertiaryAmber = Color(0xFFD97706)
 
 fun getAppColorScheme(accent: ColorAccent, isDark: Boolean, isAmoled: Boolean): ColorScheme {
     val bg = if (isDark) {
-        if (isAmoled) Color.Black else Color(0xFF14171F)
+        if (isAmoled) Color.Black else Color(0xFF0E1119)
     } else {
-        Color(0xFFFFFBFE)
+        Color(0xFFFAF9FD)
     }
     val surface = if (isDark) {
-        if (isAmoled) Color(0xFF0D0E12) else Color(0xFF1E222B)
+        if (isAmoled) Color.Black else Color(0xFF141824)
     } else {
-        Color(0xFFFFFBFE)
+        Color.White
     }
-    val onBg = if (isDark) Color(0xFFE6E1E5) else Color(0xFF1C1B1F)
-    val onSurface = if (isDark) Color(0xFFE6E1E5) else Color(0xFF1C1B1F)
+    val surfaceVariant = if (isDark) {
+        if (isAmoled) Color(0xFF11141D) else Color(0xFF1C2130)
+    } else {
+        Color(0xFFEFEDF4)
+    }
+    val onBg = if (isDark) Color(0xFFF3F4F6) else Color(0xFF18191D)
+    val onSurface = if (isDark) Color(0xFFF3F4F6) else Color(0xFF18191D)
+    val onSurfaceVar = if (isDark) Color(0xFFA7B0C2) else Color(0xFF5A6072)
 
     return if (isDark) {
         val (pri, sec, ter) = when (accent) {
@@ -73,11 +79,13 @@ fun getAppColorScheme(accent: ColorAccent, isDark: Boolean, isAmoled: Boolean): 
             tertiary = ter,
             background = bg,
             surface = surface,
+            surfaceVariant = surfaceVariant,
             onPrimary = Color(0xFF00193F),
             onSecondary = Color(0xFF00193F),
             onTertiary = Color(0xFF00193F),
             onBackground = onBg,
-            onSurface = onSurface
+            onSurface = onSurface,
+            onSurfaceVariant = onSurfaceVar
         )
     } else {
         val (pri, sec, ter) = when (accent) {
@@ -93,11 +101,13 @@ fun getAppColorScheme(accent: ColorAccent, isDark: Boolean, isAmoled: Boolean): 
             tertiary = ter,
             background = bg,
             surface = surface,
+            surfaceVariant = surfaceVariant,
             onPrimary = Color.White,
             onSecondary = Color.White,
             onTertiary = Color.White,
             onBackground = onBg,
-            onSurface = onSurface
+            onSurface = onSurface,
+            onSurfaceVariant = onSurfaceVar
         )
     }
 }

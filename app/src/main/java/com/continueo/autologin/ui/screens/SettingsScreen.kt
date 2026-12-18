@@ -16,7 +16,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.BrightnessMedium
@@ -62,6 +61,7 @@ import com.continueo.autologin.notifications.NotificationPreferences
 import com.continueo.autologin.notifications.NotificationScheduler
 import com.continueo.autologin.security.AttendanceSnapshotStore
 import com.continueo.autologin.security.CredentialManager
+import com.continueo.autologin.ui.components.AquamorphicTopHeader
 import com.continueo.autologin.ui.components.FeedbackDialog
 import com.continueo.autologin.ui.theme.AppThemeMode
 import com.continueo.autologin.ui.theme.ColorAccent
@@ -261,22 +261,12 @@ fun SettingsScreen(
     }
 
     Scaffold(
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
-            TopAppBar(
-                title = { Text("Settings") },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back"
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimary
-                )
+            AquamorphicTopHeader(
+                title = "Settings",
+                subtitle = activeAccount?.getDisplayName()?.ifBlank { "Preferences & Vault" } ?: "Preferences & Vault",
+                onNavigateBack = onNavigateBack
             )
         }
     ) { paddingValues ->
@@ -1389,7 +1379,7 @@ fun SettingsScreen(
                 }
             )
 
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.navigationBarsPadding().height(24.dp))
         }
     }
 

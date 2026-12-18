@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,6 +24,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.BrightnessMedium
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Feedback
@@ -36,11 +38,13 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -99,18 +103,11 @@ private fun statusAccentColor(status: AttendanceStatus): Color {
 }
 
 /**
- * Shared Bento card container surface opaque enough to cleanly overlap hero edges
- * in Light, Dark, and AMOLED Pure Black modes.
+ * Shared Bento card container surface matching Design B2 across all screens
+ * (AMOLED #11141D, Dark #1C2130, Light #EFEDF4 via ColorScheme.surfaceVariant).
  */
 @Composable
-internal fun bentoCardContainerColor(): Color {
-    val bg = MaterialTheme.colorScheme.background
-    return when {
-        bg == Color.Black -> Color(0xFF11141D)
-        bg.luminance() < 0.35f -> Color(0xFF1C2130)
-        else -> Color(0xFFF3F1F8)
-    }
-}
+internal fun bentoCardContainerColor(): Color = MaterialTheme.colorScheme.surfaceVariant
 
 @Composable
 internal fun bentoTileSurfaceColor(): Color {
@@ -119,6 +116,37 @@ internal fun bentoTileSurfaceColor(): Color {
         bg == Color.Black -> Color(0xFF191D29)
         bg.luminance() < 0.35f -> Color(0xFF252B3D)
         else -> Color.White.copy(alpha = 0.92f)
+    }
+}
+
+@Composable
+internal fun auroraHeroBrush(): Brush {
+    val isDarkScheme = MaterialTheme.colorScheme.background.luminance() < 0.35f
+    val richAccent = if (isDarkScheme) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary
+    return Brush.linearGradient(
+        colors = listOf(Color(0xFF0A1120), Color(0xFF14213D), richAccent),
+        start = Offset.Zero,
+        end = Offset(950f, 820f)
+    )
+}
+
+private fun DrawScope.drawAuroraWaves() {
+    val w = size.width
+    val h = size.height
+    for (i in 0..2) {
+        val wave = Path().apply {
+            moveTo(-20f, h * (0.28f + i * 0.22f))
+            cubicTo(
+                w * 0.35f, h * (0.04f + i * 0.14f),
+                w * 0.65f, h * (0.68f + i * 0.12f),
+                w + 24f, h * (0.24f + i * 0.18f)
+            )
+        }
+        drawPath(
+            path = wave,
+            color = Color.White.copy(alpha = 0.08f - i * 0.018f),
+            style = Stroke(width = 24.dp.toPx(), cap = StrokeCap.Round)
+        )
     }
 }
 
@@ -318,8 +346,9 @@ private fun BoltVectorIcon(tint: Color, sizeDp: Dp = 17.dp) {
 }
 
 @Composable
-private fun HeroUtilityIconButton(
+fun HeroUtilityIconButton(
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
     Surface(
@@ -327,10 +356,89 @@ private fun HeroUtilityIconButton(
         shape = CircleShape,
         color = Color.White.copy(alpha = 0.16f),
         contentColor = Color.White,
-        modifier = Modifier.size(34.dp)
+        modifier = modifier.size(34.dp)
     ) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
             content()
+        }
+    }
+}
+
+/**
+ * Shared Aquamorphic Aurora Top Header so every screen (Settings, Schedule, Login, Setup)
+ * matches HomeScreen's exact Aurora gradient, wave accents, status bar treatment, and icon style.
+ */
+@Composable
+fun AquamorphicTopHeader(
+    title: String,
+    subtitle: String = "",
+    onNavigateBack: (() -> Unit)? = null,
+    showEmblem: Boolean = false,
+    actions: @Composable RowScope.() -> Unit = {}
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(auroraHeroBrush())
+    ) {
+        Canvas(modifier = Modifier.matchParentSize()) {
+            drawAuroraWaves()
+        }
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .statusBarsPadding()
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (onNavigateBack != null) {
+                HeroUtilityIconButton(
+                    onClick = onNavigateBack,
+                    modifier = Modifier.size(36.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "Back",
+                        tint = Color.White,
+                        modifier = Modifier.size(19.dp)
+                    )
+                }
+                Spacer(modifier = Modifier.width(12.dp))
+            }
+
+            if (showEmblem) {
+                BrandPortalEmblem(modifier = Modifier.size(36.dp))
+                Spacer(modifier = Modifier.width(10.dp))
+            }
+
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = Color.White,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (subtitle.isNotBlank()) {
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = Color.White.copy(alpha = 0.85f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+
+            CompositionLocalProvider(LocalContentColor provides Color.White) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    content = actions
+                )
+            }
         }
     }
 }
@@ -354,8 +462,6 @@ fun AquamorphicB2HeroSection(
     onLoginClick: () -> Unit,
     onPortalClick: () -> Unit
 ) {
-    val isDarkScheme = MaterialTheme.colorScheme.background.luminance() < 0.35f
-    val richAccent = if (isDarkScheme) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary
     val summary: AttendanceAlertSummary? = remember(snapshot, thresholdPercent) {
         if (snapshot != null && snapshot.hasData) {
             AttendanceUiHelper.buildAlertSummary(snapshot, thresholdPercent)
@@ -373,33 +479,10 @@ fun AquamorphicB2HeroSection(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(
-                Brush.linearGradient(
-                    colors = listOf(Color(0xFF0A1120), Color(0xFF14213D), richAccent),
-                    start = Offset.Zero,
-                    end = Offset(950f, 820f)
-                )
-            )
+            .background(auroraHeroBrush())
     ) {
-        // Subtle flowing Aurora wave ribbons
         Canvas(modifier = Modifier.matchParentSize()) {
-            val w = size.width
-            val h = size.height
-            for (i in 0..2) {
-                val wave = Path().apply {
-                    moveTo(-20f, h * (0.28f + i * 0.22f))
-                    cubicTo(
-                        w * 0.35f, h * (0.04f + i * 0.14f),
-                        w * 0.65f, h * (0.68f + i * 0.12f),
-                        w + 24f, h * (0.24f + i * 0.18f)
-                    )
-                }
-                drawPath(
-                    path = wave,
-                    color = Color.White.copy(alpha = 0.08f - i * 0.018f),
-                    style = Stroke(width = 24.dp.toPx(), cap = StrokeCap.Round)
-                )
-            }
+            drawAuroraWaves()
         }
 
         Column(

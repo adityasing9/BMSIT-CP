@@ -1,12 +1,6 @@
 package com.continueo.autologin.ui.screens
 
 import android.Manifest
-import android.app.DownloadManager
-import android.content.BroadcastReceiver
-import android.content.Context
-import android.content.Intent
-import android.content.IntentFilter
-import android.app.Activity
 import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -29,18 +23,14 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
-import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.continueo.autologin.R
@@ -177,25 +167,6 @@ fun HomeScreen(
     }
 
     val themeSettings by themeManager.themeSettings.collectAsState()
-    val view = LocalView.current
-    val primaryColor = MaterialTheme.colorScheme.primary
-    val isDarkScheme = MaterialTheme.colorScheme.background.luminance() < 0.35f
-
-    // Keep status bar translucent with light icons over the dark Aurora Hero while HomeScreen is visible
-    if (!view.isInEditMode) {
-        SideEffect {
-            val window = (view.context as? Activity)?.window ?: return@SideEffect
-            window.statusBarColor = Color.Transparent.toArgb()
-            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = false
-        }
-        DisposableEffect(view, isDarkScheme, primaryColor) {
-            onDispose {
-                val window = (view.context as? Activity)?.window ?: return@onDispose
-                window.statusBarColor = primaryColor.toArgb()
-                WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !isDarkScheme
-            }
-        }
-    }
 
     val rawUsn = activeAccount?.credentials?.usn?.trim().orEmpty()
     val maskedUsnTag = when {

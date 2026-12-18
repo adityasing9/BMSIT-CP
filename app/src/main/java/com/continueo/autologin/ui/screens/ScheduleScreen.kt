@@ -12,7 +12,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ContentCopy
@@ -47,6 +46,8 @@ import com.continueo.autologin.models.SubjectAttendance
 import com.continueo.autologin.security.AttendanceSnapshotStore
 import com.continueo.autologin.security.CredentialManager
 import com.continueo.autologin.security.ScheduleStore
+import com.continueo.autologin.ui.components.AquamorphicTopHeader
+import com.continueo.autologin.ui.components.HeroUtilityIconButton
 import com.continueo.autologin.widget.ScheduleWidgetProvider
 import kotlinx.coroutines.delay
 import java.util.Calendar
@@ -152,42 +153,22 @@ fun ScheduleScreen(
     var importError by remember { mutableStateOf<String?>(null) }
 
     Scaffold(
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Text(
-                            text = "Class Schedule",
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        val subtitle = buildString {
-                            append(activeAccount?.getDisplayName() ?: "No Account")
-                            if (schedule.sectionLabel.isNotBlank()) {
-                                append(" • ")
-                                append(schedule.sectionLabel)
-                            }
-                        }
-                        Text(
-                            text = subtitle,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back"
-                        )
-                    }
-                },
+            val subtitle = buildString {
+                append(activeAccount?.getDisplayName() ?: "No Account")
+                if (schedule.sectionLabel.isNotBlank()) {
+                    append(" • ")
+                    append(schedule.sectionLabel)
+                }
+            }
+            AquamorphicTopHeader(
+                title = "Class Schedule",
+                subtitle = subtitle,
+                onNavigateBack = onNavigateBack,
                 actions = {
                     if (activeAccountId.isNotBlank()) {
-                        IconButton(
+                        HeroUtilityIconButton(
                             onClick = {
                                 sectionDraft = schedule.sectionLabel
                                 showSectionDialog = true
@@ -195,18 +176,20 @@ fun ScheduleScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Edit,
-                                contentDescription = "Edit Section Name"
+                                contentDescription = "Edit Section Name",
+                                modifier = Modifier.size(17.dp)
                             )
                         }
-                        IconButton(
+                        HeroUtilityIconButton(
                             onClick = { showShareDialog = true }
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Share,
-                                contentDescription = "Share Section Schedule"
+                                contentDescription = "Share Section Schedule",
+                                modifier = Modifier.size(17.dp)
                             )
                         }
-                        IconButton(
+                        HeroUtilityIconButton(
                             onClick = {
                                 importJsonInput = ""
                                 importError = null
@@ -215,11 +198,12 @@ fun ScheduleScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.ContentPaste,
-                                contentDescription = "Import Schedule JSON"
+                                contentDescription = "Import Schedule JSON",
+                                modifier = Modifier.size(17.dp)
                             )
                         }
                     }
-                    IconButton(
+                    HeroUtilityIconButton(
                         onClick = {
                             val requested = ScheduleWidgetProvider.requestPinWidget(context)
                             if (!requested) {
@@ -233,21 +217,17 @@ fun ScheduleScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Widgets,
-                            contentDescription = "Pin Schedule Widget"
+                            contentDescription = "Pin Schedule Widget",
+                            modifier = Modifier.size(17.dp)
                         )
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimary,
-                    actionIconContentColor = MaterialTheme.colorScheme.onPrimary
-                )
+                }
             )
         },
         floatingActionButton = {
             if (activeAccountId.isNotBlank()) {
                 ExtendedFloatingActionButton(
+                    modifier = Modifier.navigationBarsPadding(),
                     onClick = {
                         editingEntry = null
                         showEditorDialog = true
@@ -276,7 +256,8 @@ fun ScheduleScreen(
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(paddingValues),
+                    .padding(paddingValues)
+                    .navigationBarsPadding(),
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 96.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
@@ -928,6 +909,8 @@ private fun ScheduleClassCard(
 
     OutlinedCard(
         modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
         border = border ?: CardDefaults.outlinedCardBorder()
     ) {
         Row(
@@ -978,8 +961,15 @@ private fun ScheduleClassCard(
             Spacer(modifier = Modifier.width(10.dp))
 
             Column(modifier = Modifier.weight(1f)) {
+                val shortLabel = attendance?.displayName?.trim().orEmpty()
+                val rawCode = entry.cleanCode.trim()
+                val titleText = when {
+                    shortLabel.isNotBlank() && rawCode.isNotBlank() && !shortLabel.equals(rawCode, ignoreCase = true) ->
+                        "$shortLabel ($rawCode)"
+                    else -> rawCode.ifBlank { entry.subjectName.trim().ifBlank { "Class" } }
+                }
                 Text(
-                    text = entry.cleanCode.ifBlank { entry.subjectName.trim().ifBlank { "Class" } },
+                    text = titleText,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,

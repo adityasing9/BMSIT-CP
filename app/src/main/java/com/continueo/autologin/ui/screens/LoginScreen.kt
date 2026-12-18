@@ -8,13 +8,14 @@ import android.webkit.WebView
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.*
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Feedback
 import androidx.compose.material.icons.filled.Refresh
@@ -34,7 +35,9 @@ import com.continueo.autologin.R
 import com.continueo.autologin.automation.AutomationState
 import com.continueo.autologin.automation.ContineoSelectors
 import com.continueo.autologin.automation.StatusMessage
+import com.continueo.autologin.ui.components.AquamorphicTopHeader
 import com.continueo.autologin.ui.components.FeedbackDialog
+import com.continueo.autologin.ui.components.HeroUtilityIconButton
 import com.continueo.autologin.ui.viewmodels.LoginViewModel
 import com.continueo.autologin.utils.FeedbackCategory
 import com.continueo.autologin.utils.NetworkUtils
@@ -109,48 +112,31 @@ fun LoginScreen(
     }
 
     Scaffold(
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Text("BMSIT CP Login", style = MaterialTheme.typography.titleMedium)
-                        activeAccount?.let { acc ->
-                            Text(
-                                acc.getDisplayName(),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f)
-                            )
-                        }
-                    }
-                },
-                navigationIcon = {
-                    IconButton(onClick = {
-                        val wv = webViewRef
-                        if (wv != null && wv.canGoBack()) {
-                            wv.goBack()
-                        } else {
-                            onNavigateBack()
-                        }
-                    }) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Go back"
-                        )
+            AquamorphicTopHeader(
+                title = "BMSIT CP Login",
+                subtitle = activeAccount?.getDisplayName().orEmpty(),
+                onNavigateBack = {
+                    val wv = webViewRef
+                    if (wv != null && wv.canGoBack()) {
+                        wv.goBack()
+                    } else {
+                        onNavigateBack()
                     }
                 },
                 actions = {
-                    IconButton(
-                        onClick = {
-                            webViewRef?.let { loginViewModel.refresh(it) }
-                        }
+                    HeroUtilityIconButton(
+                        onClick = { webViewRef?.let { loginViewModel.refresh(it) } }
                     ) {
                         Icon(
                             imageVector = Icons.Default.Refresh,
                             contentDescription = "Refresh page",
-                            tint = MaterialTheme.colorScheme.onPrimary
+                            tint = Color.White,
+                            modifier = Modifier.size(17.dp)
                         )
                     }
-                    IconButton(
+                    HeroUtilityIconButton(
                         onClick = {
                             val currentUrl = webViewRef?.url?.ifBlank { ContineoSelectors.PORTAL_URL } ?: ContineoSelectors.PORTAL_URL
                             UpdateManager.openInBrowser(context, currentUrl)
@@ -159,51 +145,43 @@ fun LoginScreen(
                         Icon(
                             painter = painterResource(id = R.drawable.ic_open_in_browser),
                             contentDescription = "Open in browser",
-                            tint = MaterialTheme.colorScheme.onPrimary
+                            tint = Color.White,
+                            modifier = Modifier.size(16.dp)
                         )
                     }
-                    IconButton(
-                        onClick = {
-                            ShareUtils.shareViaWhatsApp(context)
-                        }
+                    HeroUtilityIconButton(
+                        onClick = { ShareUtils.shareViaWhatsApp(context) }
                     ) {
                         Icon(
                             painter = painterResource(id = R.drawable.ic_whatsapp),
                             contentDescription = "Share on WhatsApp",
-                            tint = Color(0xFF25D366)
+                            tint = Color(0xFF25D366),
+                            modifier = Modifier.size(16.dp)
                         )
                     }
-                    FilledTonalButton(
+                    Surface(
                         onClick = {
                             webViewRef?.let { loginViewModel.toggleDesktopMode(it) }
                         },
-                        colors = ButtonDefaults.filledTonalButtonColors(
-                            containerColor = if (isDesktopMode) {
-                                MaterialTheme.colorScheme.secondaryContainer
-                            } else {
-                                MaterialTheme.colorScheme.surfaceVariant
-                            },
-                            contentColor = if (isDesktopMode) {
-                                MaterialTheme.colorScheme.onSecondaryContainer
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            }
-                        ),
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                        modifier = Modifier.padding(end = 8.dp)
+                        shape = RoundedCornerShape(16.dp),
+                        color = Color.White.copy(alpha = if (isDesktopMode) 0.28f else 0.16f),
+                        contentColor = Color.White,
+                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
+                        modifier = Modifier.height(34.dp)
                     ) {
-                        Text(
-                            text = if (isDesktopMode) "🖥 Desktop ON" else "📱 Mobile",
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold
-                        )
+                        Box(
+                            modifier = Modifier.padding(horizontal = 10.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = if (isDesktopMode) "Desktop ON" else "Mobile",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1
+                            )
+                        }
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
-                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimary
-                )
+                }
             )
         }
     ) { paddingValues ->
@@ -211,6 +189,7 @@ fun LoginScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
+                .navigationBarsPadding()
         ) {
             // No internet message
             if (showNoInternet) {

@@ -2,9 +2,8 @@ package com.continueo.autologin.ui.screens
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -16,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import com.continueo.autologin.models.AccountProfile
 import com.continueo.autologin.models.Credentials
 import com.continueo.autologin.security.CredentialManager
+import com.continueo.autologin.ui.components.AquamorphicTopHeader
 import java.util.Calendar
 import java.util.UUID
 
@@ -63,54 +63,36 @@ fun SetupScreen(
     var idError by remember { mutableStateOf(false) }
 
     Scaffold(
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
-            if (onNavigateBack != null) {
-                TopAppBar(
-                    title = {
-                        Text(if (isEditing) "Edit Account" else "Add Account")
-                    },
-                    navigationIcon = {
-                        IconButton(onClick = onNavigateBack) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = "Back"
-                            )
-                        }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        titleContentColor = MaterialTheme.colorScheme.onPrimary,
-                        navigationIconContentColor = MaterialTheme.colorScheme.onPrimary
-                    )
-                )
-            }
+            AquamorphicTopHeader(
+                title = when {
+                    isEditing -> "Edit Account"
+                    onNavigateBack != null -> "Add Account"
+                    else -> "BMSIT CP"
+                },
+                subtitle = when {
+                    onNavigateBack != null -> "AES-256 On-Device Vault"
+                    hasExistingAccounts -> "Add New Account • Encrypted Vault"
+                    else -> "Auto Login Setup • Encrypted Vault"
+                },
+                onNavigateBack = onNavigateBack,
+                showEmblem = true
+            )
         }
     ) { paddingValues ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
+                .navigationBarsPadding()
+                .imePadding()
                 .padding(horizontal = 24.dp)
                 .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+            verticalArrangement = Arrangement.Top
         ) {
-            if (onNavigateBack == null) {
-                Spacer(modifier = Modifier.height(24.dp))
-                Text(
-                    text = "BMSIT CP",
-                    style = MaterialTheme.typography.displaySmall,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Text(
-                    text = if (hasExistingAccounts) "Add New Account" else "Auto Login Setup",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.secondary,
-                    modifier = Modifier.padding(bottom = 24.dp)
-                )
-            } else {
-                Spacer(modifier = Modifier.height(16.dp))
-            }
+            Spacer(modifier = Modifier.height(20.dp))
 
             // Account Label / Name (Optional)
             OutlinedTextField(
@@ -317,7 +299,8 @@ fun SetupScreen(
                 },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(52.dp)
+                    .height(52.dp),
+                shape = RoundedCornerShape(16.dp)
             ) {
                 Text(
                     text = if (isEditing) "Save Changes" else "Save Account",

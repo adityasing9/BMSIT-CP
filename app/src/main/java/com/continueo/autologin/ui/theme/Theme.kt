@@ -31,7 +31,11 @@ fun ContineoAutoLoginTheme(
         themeSettings.dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             val dynamic = if (isDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
             if (isDark && themeSettings.amoledDark) {
-                dynamic.copy(background = Color.Black, surface = Color(0xFF0D0E12))
+                dynamic.copy(
+                    background = Color.Black,
+                    surface = Color.Black,
+                    surfaceVariant = Color(0xFF11141D)
+                )
             } else {
                 dynamic
             }
@@ -43,13 +47,14 @@ fun ContineoAutoLoginTheme(
     if (!view.isInEditMode) {
         SideEffect {
             val window = (view.context as Activity).window
-            val statusColor = colorScheme.primary.toArgb()
+            val statusColor = Color.Transparent.toArgb()
             if (window.statusBarColor != statusColor) {
                 window.statusBarColor = statusColor
             }
             val controller = WindowCompat.getInsetsController(window, view)
-            if (controller.isAppearanceLightStatusBars != !isDark) {
-                controller.isAppearanceLightStatusBars = !isDark
+            // Every screen uses the deep dark Aquamorphic Aurora header behind the status bar
+            if (controller.isAppearanceLightStatusBars) {
+                controller.isAppearanceLightStatusBars = false
             }
         }
     }
