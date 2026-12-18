@@ -132,6 +132,7 @@ fun SettingsScreen(
     var remoteAnnouncementsEnabled by remember { mutableStateOf(notificationPrefs.remoteAnnouncementsEnabled) }
     var backgroundUpdateAlertsEnabled by remember { mutableStateOf(notificationPrefs.backgroundUpdateAlertsEnabled) }
     var dailyReminderEnabled by remember { mutableStateOf(notificationPrefs.dailyReminderEnabled) }
+    var backgroundSyncEnabled by remember { mutableStateOf(notificationPrefs.backgroundSyncEnabled) }
     var reminderHour by remember { mutableStateOf(notificationPrefs.reminderHour) }
 
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -798,10 +799,53 @@ fun SettingsScreen(
 
             HomeWidgetPinRow(
                 title = "Add 1×1 Live % Icon to Home",
-                subtitle = "Pin a compact C1 app-icon widget that displays your synced attendance %",
+                subtitle = "Pin a compact C1 app-icon widget that auto-syncs your attendance % in the background",
                 contentDescription = "1x1 Live Attendance Icon Widget",
                 fallbackHint = "Long-press home screen > Widgets > BMSIT CP > Live % Icon",
                 requestPin = { LiveIconWidgetProvider.requestPinWidget(context) }
+            )
+
+            HorizontalDivider()
+
+            ListItem(
+                headlineContent = { Text("Background Auto-Sync (Every 2h)") },
+                supportingContent = { Text("Silently fetches attendance without opening the app so your 1×1 ring & widgets stay live") },
+                leadingContent = {
+                    Icon(
+                        imageVector = Icons.Default.Refresh,
+                        contentDescription = "Background Auto-Sync",
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                },
+                trailingContent = {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        TextButton(
+                            onClick = {
+                                NotificationScheduler.enqueueImmediateAttendanceSync(context, userRequested = true)
+                                Toast.makeText(context, "Syncing attendance in background…", Toast.LENGTH_SHORT).show()
+                            }
+                        ) {
+                            Text("Sync")
+                        }
+                        Switch(
+                            checked = backgroundSyncEnabled,
+                            onCheckedChange = { checked ->
+                                backgroundSyncEnabled = checked
+                                notificationPrefs.backgroundSyncEnabled = checked
+                                NotificationScheduler.syncAllSchedules(context)
+                            }
+                        )
+                    }
+                },
+                modifier = Modifier.clickable {
+                    val next = !backgroundSyncEnabled
+                    backgroundSyncEnabled = next
+                    notificationPrefs.backgroundSyncEnabled = next
+                    NotificationScheduler.syncAllSchedules(context)
+                }
             )
 
             HorizontalDivider()

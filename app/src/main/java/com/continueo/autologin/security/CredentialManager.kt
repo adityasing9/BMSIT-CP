@@ -7,6 +7,7 @@ import androidx.security.crypto.MasterKey
 import com.continueo.autologin.models.AccountProfile
 import com.continueo.autologin.models.Credentials
 import com.continueo.autologin.notifications.AttendanceNotificationManager
+import com.continueo.autologin.notifications.NotificationScheduler
 import com.continueo.autologin.widget.AttendanceWidgetProvider
 import com.continueo.autologin.widget.LiveIconWidgetProvider
 import com.continueo.autologin.widget.ScheduleWidgetProvider
@@ -138,6 +139,7 @@ class CredentialManager(context: Context) {
             cachedAccounts = accounts.toList()
         }
         refreshHomeWidgets()
+        NotificationScheduler.syncAllSchedules(appContext)
     }
 
     fun deleteAccount(accountId: String) {
@@ -177,6 +179,7 @@ class CredentialManager(context: Context) {
         AttendanceSnapshotStore(appContext).deleteSnapshot(accountId)
         ScheduleStore(appContext).deleteSchedule(accountId)
         refreshHomeWidgets()
+        NotificationScheduler.syncAllSchedules(appContext)
     }
 
     /**
@@ -231,6 +234,7 @@ class CredentialManager(context: Context) {
         ScheduleStore(appContext).clearAll()
         AttendanceNotificationManager.cancelAttendanceNotification(appContext)
         refreshHomeWidgets()
+        NotificationScheduler.syncAllSchedules(appContext)
     }
 
     fun hasCredentials(): Boolean {

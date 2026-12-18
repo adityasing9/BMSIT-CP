@@ -1,8 +1,8 @@
 {
-  "versionCode": 41,
-  "versionName": "1.2.38",
-  "releaseTitle": "BMSIT CP v1.2.38",
-  "releaseNotes": "• Notifications now render on a full Design B2 Aurora gradient card matching your active Settings accent color\n• Attendance & Schedule widget buttons and active notifications live-update immediately when you change theme accent",
+  "versionCode": 42,
+  "versionName": "1.2.39",
+  "releaseTitle": "BMSIT CP v1.2.39",
+  "releaseNotes": "• Automatic 2-hour background attendance sync keeps your 1×1 Live % Icon ring, widgets & notifications updated without opening the app\n• Widget Sync & Notification Sync Now buttons now refresh silently in the background",
   "downloadUrl": "https://github.com/adityasing9/BMSIT-CP/releases/download/latest/BMSIT-CP.apk",
   "htmlUrl": "https://github.com/adityasing9/BMSIT-CP/releases/latest",
   "web3formsAccessKey": "605e48ce-89a3-44c9-b19c-c2fe53896441",

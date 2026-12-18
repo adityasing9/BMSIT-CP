@@ -54,6 +54,14 @@ class NotificationPreferences(context: Context) {
         get() = prefs.getString(KEY_LAST_REMINDER_DAY, "") ?: ""
         set(value) { prefs.edit().putString(KEY_LAST_REMINDER_DAY, value).apply() }
 
+    var backgroundSyncEnabled: Boolean
+        get() = prefs.getBoolean(KEY_BG_ATTENDANCE_SYNC, true)
+        set(value) { prefs.edit().putBoolean(KEY_BG_ATTENDANCE_SYNC, value).apply() }
+
+    var lastWebViewAccountId: String
+        get() = prefs.getString(KEY_LAST_WEBVIEW_ACCOUNT_ID, "") ?: ""
+        set(value) { prefs.edit().putString(KEY_LAST_WEBVIEW_ACCOUNT_ID, value).apply() }
+
     companion object {
         private const val PREFS_NAME = "bmsit_cp_notification_prefs"
         private const val KEY_ENABLED = "notifications_enabled"
@@ -68,6 +76,8 @@ class NotificationPreferences(context: Context) {
         private const val KEY_LAST_ANNOUNCEMENT_ID = "last_seen_announcement_id"
         private const val KEY_LAST_UPDATE_VERSION = "last_notified_update_version"
         private const val KEY_LAST_REMINDER_DAY = "last_reminder_day_key"
+        private const val KEY_BG_ATTENDANCE_SYNC = "bg_attendance_sync_enabled"
+        private const val KEY_LAST_WEBVIEW_ACCOUNT_ID = "last_webview_account_id"
 
         const val DEFAULT_THRESHOLD = 85
         const val DEFAULT_REMINDER_HOUR = 18

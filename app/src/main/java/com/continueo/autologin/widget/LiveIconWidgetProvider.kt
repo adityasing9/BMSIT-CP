@@ -22,6 +22,7 @@ import com.continueo.autologin.MainActivity
 import com.continueo.autologin.R
 import com.continueo.autologin.models.AttendanceStatus
 import com.continueo.autologin.notifications.NotificationPreferences
+import com.continueo.autologin.notifications.NotificationScheduler
 import com.continueo.autologin.security.AttendanceSnapshotStore
 import com.continueo.autologin.security.CredentialManager
 import com.continueo.autologin.utils.AttendanceUiHelper
@@ -35,6 +36,19 @@ class LiveIconWidgetProvider : AppWidgetProvider() {
     override fun onEnabled(context: Context) {
         super.onEnabled(context)
         refreshAllWidgets(context)
+        try {
+            val activeAccount = CredentialManager(context).getActiveAccount()
+            if (activeAccount != null) {
+                val snapshot = AttendanceSnapshotStore(context).getSnapshot(activeAccount.id)
+                val isStale = snapshot == null ||
+                    (System.currentTimeMillis() - snapshot.updatedAtMillis) > 30 * 60_000L
+                if (isStale) {
+                    NotificationScheduler.enqueueImmediateAttendanceSync(context, userRequested = false)
+                }
+            }
+        } catch (_: Exception) {
+            // Non-critical background check
+        }
     }
 
     override fun onUpdate(
@@ -100,9 +114,16 @@ class LiveIconWidgetProvider : AppWidgetProvider() {
                     pinnedIntent,
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                 )
-                appWidgetManager.requestPinAppWidget(provider, previewExtras, pinnedCallback)
+                appWidgetManager.requestPinAppWidget(provider, previewExtras, pinnedCallback) ||
+                    appWidgetManager.requestPinAppWidget(provider, null, pinnedCallback)
             } catch (_: Exception) {
-                false
+                try {
+                    val appWidgetManager = AppWidgetManager.getInstance(context)
+                    val provider = ComponentName(context, LiveIconWidgetProvider::class.java)
+                    appWidgetManager.requestPinAppWidget(provider, null, null)
+                } catch (_: Exception) {
+                    false
+                }
             }
         }
 
