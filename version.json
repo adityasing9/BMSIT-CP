@@ -1,8 +1,8 @@
 {
-  "versionCode": 51,
-  "versionName": "1.2.48",
-  "releaseTitle": "BMSIT CP v1.2.48",
-  "releaseNotes": "• Fixed Home Screen banner carousel auto-sliding (prevented animateScrollToPage from cancelling its own LaunchedEffect)",
+  "versionCode": 52,
+  "versionName": "1.2.49",
+  "releaseTitle": "BMSIT CP v1.2.49",
+  "releaseNotes": "• Updated app logo across the Android launcher (adaptive + mdpi–xxxhdpi PNGs + monochrome themed icon), notification status icon, and in-app header emblem to the BMSITM 25 Years of Excellence crest",
   "downloadUrl": "https://github.com/adityasing9/BMSIT-CP/releases/download/latest/BMSIT-CP.apk",
   "htmlUrl": "https://github.com/adityasing9/BMSIT-CP/releases/latest",
   "web3formsAccessKey": "605e48ce-89a3-44c9-b19c-c2fe53896441",
@@ -12,7 +12,7 @@
     "title": "Refreshed Home Banner & Cleanup",
     "message": "Enjoy the larger auto-sliding Class Schedule & IA Marks banners with live visuals and automatic cleanup of leftover empty legacy cards.",
     "actionUrl": "https://github.com/adityasing9/BMSIT-CP/releases/latest",
-    "actionLabel": "Get v1.2.48",
+    "actionLabel": "Get v1.2.49",
     "minVersionCode": 23,
     "maxVersionCode": 999999
   }

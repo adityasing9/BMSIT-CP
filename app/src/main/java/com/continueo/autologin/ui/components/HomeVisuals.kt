@@ -9,6 +9,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
@@ -84,6 +85,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -176,8 +178,8 @@ private fun DrawScope.drawAuroraWaves() {
 }
 
 /**
- * Vector emblem matching the C1 adaptive launcher icon: Aurora backdrop, dynamic attendance
- * halo ring (reflecting actual synced % when present), white portal arch, keyhole, and bolt spark.
+ * Header brand emblem matching the BMSITM 25 Years of Excellence launcher logo,
+ * wrapped with a subtle dynamic attendance ring reflecting synced % when available.
  */
 @Composable
 fun BrandPortalEmblem(
@@ -185,15 +187,10 @@ fun BrandPortalEmblem(
     percentage: Int? = null,
     thresholdPercent: Int = 85
 ) {
-    val accent = if (MaterialTheme.colorScheme.background.luminance() < 0.35f) {
-        MaterialTheme.colorScheme.tertiary
-    } else {
-        MaterialTheme.colorScheme.primary
-    }
     val hasPct = percentage != null
     val targetFraction = ((percentage ?: 0).coerceIn(0, 100)) / 100f
     val animatedFraction by animateFloatAsState(
-        targetValue = if (hasPct) targetFraction else 1f,
+        targetValue = if (hasPct) targetFraction else 0f,
         animationSpec = tween(durationMillis = 650, easing = FastOutSlowInEasing),
         label = "emblemAttendanceSweep"
     )
@@ -204,92 +201,46 @@ fun BrandPortalEmblem(
         else -> listOf(Color(0xFFF87171), Color(0xFFDC2626))
     }
 
-    Canvas(modifier = modifier.size(40.dp)) {
-        val w = size.width
-        val h = size.height
-
-        drawRoundRect(
-            brush = Brush.linearGradient(
-                colors = listOf(Color(0xFF090F1E), Color(0xFF14213D), accent),
-                start = Offset.Zero,
-                end = Offset(w, h)
-            ),
-            cornerRadius = androidx.compose.ui.geometry.CornerRadius(w * 0.24f, h * 0.24f)
-        )
-
-        val ringInset = w * 0.142f
-        val ringSize = Size(w - ringInset * 2f, h - ringInset * 2f)
-        val ringStroke = w * 0.062f
-        val activeBrush = Brush.verticalGradient(statusColors)
-
-        drawArc(
-            color = Color.White.copy(alpha = 0.18f),
-            startAngle = 0f,
-            sweepAngle = 360f,
-            useCenter = false,
-            topLeft = Offset(ringInset, ringInset),
-            size = ringSize,
-            style = Stroke(width = ringStroke, cap = StrokeCap.Round)
-        )
-        drawArc(
-            brush = activeBrush,
-            startAngle = if (hasPct) -90f else -15f,
-            sweepAngle = if (hasPct) animatedFraction * 360f else 300f,
-            useCenter = false,
-            topLeft = Offset(ringInset, ringInset),
-            size = ringSize,
-            style = Stroke(width = ringStroke, cap = StrokeCap.Round)
-        )
-
-        val archPath = Path().apply {
-            moveTo(w * 0.326f, h * 0.681f)
-            lineTo(w * 0.326f, h * 0.424f)
-            cubicTo(
-                w * 0.326f, h * 0.292f,
-                w * 0.674f, h * 0.292f,
-                w * 0.674f, h * 0.424f
-            )
-            lineTo(w * 0.674f, h * 0.681f)
+    Box(
+        modifier = modifier.size(40.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        if (hasPct) {
+            Canvas(modifier = Modifier.matchParentSize()) {
+                val stroke = 2.4.dp.toPx()
+                val inset = stroke / 2f
+                val arcSize = Size(size.width - stroke, size.height - stroke)
+                val topLeft = Offset(inset, inset)
+                drawArc(
+                    color = Color.White.copy(alpha = 0.22f),
+                    startAngle = 0f,
+                    sweepAngle = 360f,
+                    useCenter = false,
+                    topLeft = topLeft,
+                    size = arcSize,
+                    style = Stroke(width = stroke, cap = StrokeCap.Round)
+                )
+                drawArc(
+                    brush = Brush.verticalGradient(statusColors),
+                    startAngle = -90f,
+                    sweepAngle = animatedFraction * 360f,
+                    useCenter = false,
+                    topLeft = topLeft,
+                    size = arcSize,
+                    style = Stroke(width = stroke, cap = StrokeCap.Round)
+                )
+            }
         }
-        drawPath(
-            path = archPath,
-            color = Color.White.copy(alpha = 0.96f),
-            style = Stroke(width = w * 0.072f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        Image(
+            painter = painterResource(id = R.drawable.bms25_emblem),
+            contentDescription = "BMSITM 25 Years of Excellence Logo",
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(if (hasPct) 3.dp else 0.dp)
+                .clip(CircleShape)
+                .background(Color.Black)
         )
-
-        drawCircle(
-            brush = activeBrush,
-            radius = w * 0.076f,
-            center = Offset(w * 0.50f, h * 0.486f)
-        )
-
-        val stemPath = Path().apply {
-            moveTo(w * 0.458f, h * 0.535f)
-            lineTo(w * 0.542f, h * 0.535f)
-            lineTo(w * 0.561f, h * 0.674f)
-            lineTo(w * 0.439f, h * 0.674f)
-            close()
-        }
-        drawPath(path = stemPath, brush = activeBrush)
-
-        // Subtle casing keeps the corner spark separated once the live sweep reaches the upper-right arc
-        if (hasPct && (percentage ?: 0) >= 10) {
-            drawCircle(
-                color = Color(0xFF0E162B),
-                radius = w * 0.125f,
-                center = Offset(w * 0.772f, h * 0.238f)
-            )
-        }
-        val boltSpark = Path().apply {
-            moveTo(w * 0.785f, h * 0.125f)
-            lineTo(w * 0.692f, h * 0.253f)
-            lineTo(w * 0.757f, h * 0.253f)
-            lineTo(w * 0.729f, h * 0.358f)
-            lineTo(w * 0.844f, h * 0.217f)
-            lineTo(w * 0.775f, h * 0.217f)
-            close()
-        }
-        drawPath(path = boltSpark, color = Color.White)
     }
 }
 
