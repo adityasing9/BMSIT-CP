@@ -1,12 +1,15 @@
 package com.continueo.autologin.ui.components
 
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,15 +21,19 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.BrightnessMedium
+import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Feedback
 import androidx.compose.material.icons.filled.Info
@@ -48,10 +55,14 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -947,6 +958,171 @@ fun ScheduleDeckCard(
                         )
                     }
                 }
+            }
+        }
+    }
+}
+
+/**
+ * Slide 1 banner inside the Home Screen feature carousel linking to the offline IA Marks Converter.
+ */
+@Composable
+fun IaMarksBannerCard(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    ElevatedCard(
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable { onClick() },
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.elevatedCardColors(containerColor = bentoCardContainerColor()),
+        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 4.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 96.dp)
+                .padding(18.dp),
+            verticalArrangement = Arrangement.Center
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(6.dp),
+                        color = SafeGreen.copy(alpha = 0.16f)
+                    ) {
+                        Text(
+                            text = "OFFLINE TOOL",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = SafeGreen,
+                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Icon(
+                        imageVector = Icons.Default.Calculate,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
+                Text(
+                    text = "Open →",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = "IA Marks Converter",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.ExtraBold,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = "Best 2 of 3 • SEPM, DCN, ML & RM IPR",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+/**
+ * Swipeable auto-sliding banner carousel on HomeScreen replacing the standalone Schedule card.
+ * Slide 0: Live Class Schedule card. Slide 1: IA Marks Converter banner.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun FeatureBannerCarousel(
+    schedule: com.continueo.autologin.models.SectionSchedule,
+    snapshot: AttendanceSnapshot?,
+    nowMinutes: Int,
+    today: ScheduleDay,
+    onScheduleClick: () -> Unit,
+    onIaMarksClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val pageCount = 2
+    val pagerState = rememberPagerState(initialPage = 0, pageCount = { pageCount })
+    val isDragged by pagerState.interactionSource.collectIsDraggedAsState()
+    val scope = rememberCoroutineScope()
+
+    LaunchedEffect(pagerState.currentPage, isDragged, pagerState.isScrollInProgress) {
+        if (isDragged || pagerState.isScrollInProgress) return@LaunchedEffect
+        delay(4500L)
+        val nextPage = (pagerState.currentPage + 1) % pageCount
+        pagerState.animateScrollToPage(nextPage)
+    }
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        HorizontalPager(
+            state = pagerState,
+            pageSpacing = 12.dp,
+            modifier = Modifier.fillMaxWidth()
+        ) { page ->
+            when (page) {
+                0 -> ScheduleDeckCard(
+                    schedule = schedule,
+                    snapshot = snapshot,
+                    nowMinutes = nowMinutes,
+                    today = today,
+                    onClick = onScheduleClick,
+                    modifier = Modifier.heightIn(min = 96.dp)
+                )
+                else -> IaMarksBannerCard(
+                    onClick = onIaMarksClick,
+                    modifier = Modifier.heightIn(min = 96.dp)
+                )
+            }
+        }
+
+        // Dot indicators below pager
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            repeat(pageCount) { index ->
+                val isSelected = pagerState.currentPage == index
+                val dotWidth by animateDpAsState(
+                    targetValue = if (isSelected) 20.dp else 7.dp,
+                    animationSpec = tween(durationMillis = 220),
+                    label = "bannerDotWidth"
+                )
+                Box(
+                    modifier = Modifier
+                        .height(7.dp)
+                        .width(dotWidth)
+                        .clip(CircleShape)
+                        .background(
+                            if (isSelected) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.24f)
+                            }
+                        )
+                        .clickable {
+                            scope.launch { pagerState.animateScrollToPage(index) }
+                        }
+                )
             }
         }
     }

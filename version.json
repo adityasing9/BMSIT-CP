@@ -1,18 +1,18 @@
 {
-  "versionCode": 46,
-  "versionName": "1.2.43",
-  "releaseTitle": "BMSIT CP v1.2.43",
-  "releaseNotes": "• Migrated launcher and notification icons to fresh resource IDs (ic_launcher_c1 / ic_stat_bmsit_c1) with standard res/drawable vector layers\n• Added full mdpi–xxxhdpi C1 raster PNG fallbacks to bust stale OEM SystemUI notification icon caches",
+  "versionCode": 47,
+  "versionName": "1.2.44",
+  "releaseTitle": "BMSIT CP v1.2.44",
+  "releaseNotes": "• Added offline IA Marks Converter (Best 2 of 3 out of 40) pre-seeded with SEPM (30), DCN (20), ML (30), and RM IPR (30)\n• Added multi-profile persistence, custom subject management, sample marks, exact/rounded totals & color-coded progress bars\n• Replaced standalone Schedule card on Home with an auto-sliding Feature Banner Carousel (Class Schedule + IA Marks Converter)",
   "downloadUrl": "https://github.com/adityasing9/BMSIT-CP/releases/download/latest/BMSIT-CP.apk",
   "htmlUrl": "https://github.com/adityasing9/BMSIT-CP/releases/latest",
   "web3formsAccessKey": "605e48ce-89a3-44c9-b19c-c2fe53896441",
   "announcement": {
-    "id": "v1.2.34-dynamic-emblem-ring",
-    "enabled": false,
-    "title": "Live Attendance Header Emblem in v1.2.34",
-    "message": "Your top header emblem halo ring now updates dynamically to match your live attendance percentage.",
-    "actionUrl": "https://bmsit-cp-web.vercel.app",
-    "actionLabel": "Open Website",
+    "id": "v1.2.44-ia-marks-converter",
+    "enabled": true,
+    "title": "New: IA Marks Converter",
+    "message": "Convert your Best 2 of 3 IA marks (out of 40) for SEPM, DCN, ML, RM IPR, and custom subjects — swipe the new Home Screen banner carousel to open it offline.",
+    "actionUrl": "https://github.com/adityasing9/BMSIT-CP/releases/latest",
+    "actionLabel": "Get v1.2.44",
     "minVersionCode": 23,
     "maxVersionCode": 999999
   }

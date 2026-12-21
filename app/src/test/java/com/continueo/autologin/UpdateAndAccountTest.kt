@@ -11,6 +11,8 @@ import com.continueo.autologin.models.ScheduleTimelineHelper
 import com.continueo.autologin.models.SectionSchedule
 import com.continueo.autologin.models.SubjectAttendance
 import com.continueo.autologin.models.SubjectNameFormatter
+import com.continueo.autologin.security.IaMarksHelper
+import com.continueo.autologin.security.IaSubject
 import com.continueo.autologin.ui.theme.ColorAccent
 import com.continueo.autologin.ui.theme.ThemeManager
 import com.continueo.autologin.ui.viewmodels.LoginNotificationCoordinator
@@ -690,5 +692,60 @@ class UpdateAndAccountTest {
         assertEquals(ColorAccent.entries.size, styles.map { it.primaryButtonBgRes }.distinct().size)
         assertEquals(ColorAccent.entries.size, styles.map { it.tintArgb }.distinct().size)
         assertEquals(R.drawable.bg_notif_aurora_purple, ThemeManager.styleForAccent(ColorAccent.PURPLE).auroraBgRes)
+    }
+
+    @Test
+    fun testIaMarksBestTwoOfThreeAndSanitization() {
+        val defaults = IaMarksHelper.defaultSubjects()
+        assertEquals(listOf("SEPM", "DCN", "ML", "RM IPR"), defaults.map { it.name })
+        assertEquals(listOf(30.0, 20.0, 30.0, 30.0), defaults.map { it.reducedMax })
+        assertTrue(defaults.all { it.maxPerIa == 40.0 })
+
+        // Empty subject
+        val emptyCalc = IaMarksHelper.calculate(defaults[0])
+        assertFalse(emptyCalc.hasAnyMark)
+        assertTrue(emptyCalc.bestTwoIndices.isEmpty())
+        assertNull(emptyCalc.droppedIndex)
+        assertEquals(0.0, emptyCalc.exactReduced, 0.001)
+
+        // Best 2 of 3 (SEPM: 36, 28, 38 -> top 0 & 2 dropped 1 -> 74/80*30 = 27.75 -> 28)
+        val sepmCalc = IaMarksHelper.calculate(defaults[0].copy(ia1 = 36.0, ia2 = 28.0, ia3 = 38.0))
+        assertTrue(sepmCalc.hasAnyMark)
+        assertEquals(setOf(0, 2), sepmCalc.bestTwoIndices)
+        assertEquals(1, sepmCalc.droppedIndex)
+        assertEquals(27.75, sepmCalc.exactReduced, 0.001)
+        assertEquals(28, sepmCalc.roundedReduced)
+        assertEquals("(38 + 36) / 80 × 30", sepmCalc.formulaText)
+
+        // DCN (20 max reduced): 32, 35, 24 -> 67/80*20 = 16.75 -> 17
+        val dcnCalc = IaMarksHelper.calculate(defaults[1].copy(ia1 = 32.0, ia2 = 35.0, ia3 = 24.0))
+        assertEquals(setOf(0, 1), dcnCalc.bestTwoIndices)
+        assertEquals(2, dcnCalc.droppedIndex)
+        assertEquals(16.75, dcnCalc.exactReduced, 0.001)
+        assertEquals(17, dcnCalc.roundedReduced)
+
+        // Partial marks (only 2 entered): keeps both entered selected and drops blank slot
+        val partialCalc = IaMarksHelper.calculate(IaSubject("p", "Custom", 40.0, 30.0, ia1 = 30.0, ia2 = null, ia3 = 34.0))
+        assertEquals(setOf(0, 2), partialCalc.bestTwoIndices)
+        assertEquals(1, partialCalc.droppedIndex)
+        assertEquals(24.0, partialCalc.exactReduced, 0.001)
+
+        // Summary across sample marks
+        val sampled = IaMarksHelper.applySampleMarks(defaults)
+        val summary = IaMarksHelper.summarize(sampled.map { IaMarksHelper.calculate(it) })
+        assertEquals(110.0, summary.totalMaxReduced, 0.001)
+        assertEquals(4, summary.filledSubjectCount)
+        assertTrue(summary.totalReducedExact > 0.0)
+        assertTrue(summary.overallPercentage in 0.0..100.0)
+
+        // Input sanitization (0..40)
+        assertEquals("", IaMarksHelper.sanitizeMarkInput("", 40.0))
+        assertEquals("0.", IaMarksHelper.sanitizeMarkInput(".", 40.0))
+        assertEquals("35.5", IaMarksHelper.sanitizeMarkInput("35.5", 40.0))
+        assertEquals("40", IaMarksHelper.sanitizeMarkInput("40", 40.0))
+        assertNull(IaMarksHelper.sanitizeMarkInput("40.5", 40.0))
+        assertNull(IaMarksHelper.sanitizeMarkInput("41", 40.0))
+        assertNull(IaMarksHelper.sanitizeMarkInput("-5", 40.0))
+        assertNull(IaMarksHelper.sanitizeMarkInput("12a", 40.0))
     }
 }

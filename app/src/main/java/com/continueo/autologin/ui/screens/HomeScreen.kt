@@ -50,8 +50,8 @@ import java.util.Calendar
 import com.continueo.autologin.ui.components.AquamorphicB2HeroSection
 import com.continueo.autologin.ui.components.AquamorphicUpdateDialog
 import com.continueo.autologin.ui.components.AttendanceDashboardVisualCard
+import com.continueo.autologin.ui.components.FeatureBannerCarousel
 import com.continueo.autologin.ui.components.FeedbackDialog
-import com.continueo.autologin.ui.components.ScheduleDeckCard
 import com.continueo.autologin.ui.components.bentoCardContainerColor
 import com.continueo.autologin.ui.components.bentoTileSurfaceColor
 import com.continueo.autologin.ui.theme.AppThemeMode
@@ -69,6 +69,7 @@ import com.continueo.autologin.widget.ScheduleWidgetProvider
 fun HomeScreen(
     onNavigateToLogin: () -> Unit,
     onNavigateToSchedule: () -> Unit,
+    onNavigateToIaMarks: () -> Unit,
     onNavigateToSettings: () -> Unit,
     onNavigateToAddAccount: () -> Unit,
     themeManager: ThemeManager
@@ -465,15 +466,16 @@ fun HomeScreen(
                 }
             }
 
-            // Full-Width Overlapping Class Schedule Card
+            // Sliding Feature Banner Carousel (Class Schedule + IA Marks Converter)
             val today = ScheduleDay.fromCalendarDay(nowCalendar.get(Calendar.DAY_OF_WEEK))
             val nowMins = nowCalendar.get(Calendar.HOUR_OF_DAY) * 60 + nowCalendar.get(Calendar.MINUTE)
-            ScheduleDeckCard(
+            FeatureBannerCarousel(
                 schedule = schedule,
                 snapshot = snapshot,
                 nowMinutes = nowMins,
                 today = today,
-                onClick = onNavigateToSchedule
+                onScheduleClick = onNavigateToSchedule,
+                onIaMarksClick = onNavigateToIaMarks
             )
 
             // 3x2 Circular Subject Mini-Donuts Card (Short Subject Names)

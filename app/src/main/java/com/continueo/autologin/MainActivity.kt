@@ -21,6 +21,7 @@ import com.continueo.autologin.models.AccountProfile
 import com.continueo.autologin.security.CredentialManager
 import com.continueo.autologin.ui.navigation.Screen
 import com.continueo.autologin.ui.screens.HomeScreen
+import com.continueo.autologin.ui.screens.IaMarksScreen
 import com.continueo.autologin.ui.screens.LoginScreen
 import com.continueo.autologin.ui.screens.ScheduleScreen
 import com.continueo.autologin.ui.screens.SettingsScreen
@@ -204,6 +205,9 @@ fun AppNavigation(
                 onNavigateToSchedule = {
                     navController.navigate(Screen.Schedule.route)
                 },
+                onNavigateToIaMarks = {
+                    navController.navigate(Screen.IaMarks.route)
+                },
                 onNavigateToSettings = {
                     navController.navigate(Screen.Settings.route)
                 },
@@ -225,6 +229,14 @@ fun AppNavigation(
 
         composable(Screen.Schedule.route) {
             ScheduleScreen(
+                onNavigateBack = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        composable(Screen.IaMarks.route) {
+            IaMarksScreen(
                 onNavigateBack = {
                     navController.popBackStack()
                 }
