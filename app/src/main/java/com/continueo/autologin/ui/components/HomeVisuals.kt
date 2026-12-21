@@ -1032,7 +1032,7 @@ fun IaMarksBannerCard(
                 overflow = TextOverflow.Ellipsis
             )
             Text(
-                text = "Best 2 of 3 • SEPM, DCN, ML & RM IPR",
+                text = "Best 2 of 3 • Pick your Contineo subjects",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,

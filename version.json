@@ -1,18 +1,18 @@
 {
-  "versionCode": 47,
-  "versionName": "1.2.44",
-  "releaseTitle": "BMSIT CP v1.2.44",
-  "releaseNotes": "• Added offline IA Marks Converter (Best 2 of 3 out of 40) pre-seeded with SEPM (30), DCN (20), ML (30), and RM IPR (30)\n• Added multi-profile persistence, custom subject management, sample marks, exact/rounded totals & color-coded progress bars\n• Replaced standalone Schedule card on Home with an auto-sliding Feature Banner Carousel (Class Schedule + IA Marks Converter)",
+  "versionCode": 48,
+  "versionName": "1.2.45",
+  "releaseTitle": "BMSIT CP v1.2.45",
+  "releaseNotes": "• IA Marks Converter now fetches each user's synced subjects directly from Contineo instead of fixed defaults\n• Tap any Contineo subject to set \"Reduced into\" manually and adjust \"Max per IA\" (defaults to 40, editable anytime)",
   "downloadUrl": "https://github.com/adityasing9/BMSIT-CP/releases/download/latest/BMSIT-CP.apk",
   "htmlUrl": "https://github.com/adityasing9/BMSIT-CP/releases/latest",
   "web3formsAccessKey": "605e48ce-89a3-44c9-b19c-c2fe53896441",
   "announcement": {
-    "id": "v1.2.44-ia-marks-converter",
+    "id": "v1.2.45-ia-marks-contineo-subjects",
     "enabled": true,
-    "title": "New: IA Marks Converter",
-    "message": "Convert your Best 2 of 3 IA marks (out of 40) for SEPM, DCN, ML, RM IPR, and custom subjects — swipe the new Home Screen banner carousel to open it offline.",
+    "title": "IA Marks Converter Updated",
+    "message": "Now fetches your own synced subjects from Contineo! Tap any subject to set its \"Reduced into\" marks and edit \"Max per IA\" (default 40).",
     "actionUrl": "https://github.com/adityasing9/BMSIT-CP/releases/latest",
-    "actionLabel": "Get v1.2.44",
+    "actionLabel": "Get v1.2.45",
     "minVersionCode": 23,
     "maxVersionCode": 999999
   }

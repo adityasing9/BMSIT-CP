@@ -696,20 +696,26 @@ class UpdateAndAccountTest {
 
     @Test
     fun testIaMarksBestTwoOfThreeAndSanitization() {
-        val defaults = IaMarksHelper.defaultSubjects()
-        assertEquals(listOf("SEPM", "DCN", "ML", "RM IPR"), defaults.map { it.name })
-        assertEquals(listOf(30.0, 20.0, 30.0, 30.0), defaults.map { it.reducedMax })
-        assertTrue(defaults.all { it.maxPerIa == 40.0 })
+        val sepm = IaSubject(id = "s1", name = "SEPM", reducedMax = 30.0, courseCode = "BCS501")
+        val dcn = IaSubject(id = "s2", name = "DCN", reducedMax = 20.0, courseCode = "BAI502")
+        val remoteDcn = SubjectAttendance(
+            name = "BAI502",
+            percentage = 78,
+            fullName = "DATA COMMUNICATION AND NETWORKING"
+        )
+        assertTrue(dcn.matchesContineo(remoteDcn))
+        assertFalse(sepm.matchesContineo(remoteDcn))
+        assertEquals(40.0, sepm.maxPerIa, 0.001)
 
         // Empty subject
-        val emptyCalc = IaMarksHelper.calculate(defaults[0])
+        val emptyCalc = IaMarksHelper.calculate(sepm)
         assertFalse(emptyCalc.hasAnyMark)
         assertTrue(emptyCalc.bestTwoIndices.isEmpty())
         assertNull(emptyCalc.droppedIndex)
         assertEquals(0.0, emptyCalc.exactReduced, 0.001)
 
-        // Best 2 of 3 (SEPM: 36, 28, 38 -> top 0 & 2 dropped 1 -> 74/80*30 = 27.75 -> 28)
-        val sepmCalc = IaMarksHelper.calculate(defaults[0].copy(ia1 = 36.0, ia2 = 28.0, ia3 = 38.0))
+        // Best 2 of 3 (SEPM: 36, 28, 38 -> top 2 & 0 dropped 1 -> 74/80*30 = 27.75 -> 28)
+        val sepmCalc = IaMarksHelper.calculate(sepm.copy(ia1 = 36.0, ia2 = 28.0, ia3 = 38.0))
         assertTrue(sepmCalc.hasAnyMark)
         assertEquals(setOf(0, 2), sepmCalc.bestTwoIndices)
         assertEquals(1, sepmCalc.droppedIndex)
@@ -718,11 +724,25 @@ class UpdateAndAccountTest {
         assertEquals("(38 + 36) / 80 × 30", sepmCalc.formulaText)
 
         // DCN (20 max reduced): 32, 35, 24 -> 67/80*20 = 16.75 -> 17
-        val dcnCalc = IaMarksHelper.calculate(defaults[1].copy(ia1 = 32.0, ia2 = 35.0, ia3 = 24.0))
+        val dcnCalc = IaMarksHelper.calculate(dcn.copy(ia1 = 32.0, ia2 = 35.0, ia3 = 24.0))
         assertEquals(setOf(0, 1), dcnCalc.bestTwoIndices)
         assertEquals(2, dcnCalc.droppedIndex)
         assertEquals(16.75, dcnCalc.exactReduced, 0.001)
         assertEquals(17, dcnCalc.roundedReduced)
+
+        // Updating maxPerIa clamps existing marks cleanly
+        val updated = IaMarksHelper.updateSubjectConfigInList(
+            subjects = listOf(sepm.copy(ia1 = 36.0, ia2 = 28.0, ia3 = 38.0)),
+            subjectId = "s1",
+            name = "SEPM",
+            reducedMax = 25.0,
+            maxPerIa = 30.0
+        ).first()
+        assertEquals(25.0, updated.reducedMax, 0.001)
+        assertEquals(30.0, updated.maxPerIa, 0.001)
+        assertEquals(30.0, updated.ia1 ?: 0.0, 0.001)
+        assertEquals(28.0, updated.ia2 ?: 0.0, 0.001)
+        assertEquals(30.0, updated.ia3 ?: 0.0, 0.001)
 
         // Partial marks (only 2 entered): keeps both entered selected and drops blank slot
         val partialCalc = IaMarksHelper.calculate(IaSubject("p", "Custom", 40.0, 30.0, ia1 = 30.0, ia2 = null, ia3 = 34.0))
@@ -730,11 +750,11 @@ class UpdateAndAccountTest {
         assertEquals(1, partialCalc.droppedIndex)
         assertEquals(24.0, partialCalc.exactReduced, 0.001)
 
-        // Summary across sample marks
-        val sampled = IaMarksHelper.applySampleMarks(defaults)
+        // Summary across sample marks on user-configured subjects
+        val sampled = IaMarksHelper.applySampleMarks(listOf(sepm, dcn))
         val summary = IaMarksHelper.summarize(sampled.map { IaMarksHelper.calculate(it) })
-        assertEquals(110.0, summary.totalMaxReduced, 0.001)
-        assertEquals(4, summary.filledSubjectCount)
+        assertEquals(50.0, summary.totalMaxReduced, 0.001)
+        assertEquals(2, summary.filledSubjectCount)
         assertTrue(summary.totalReducedExact > 0.0)
         assertTrue(summary.overallPercentage in 0.0..100.0)
 

@@ -1,6 +1,7 @@
 package com.continueo.autologin.security
 
 import android.content.Context
+import com.continueo.autologin.models.SubjectAttendance
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Locale
@@ -12,11 +13,12 @@ import kotlin.math.roundToInt
 data class IaSubject(
     val id: String,
     val name: String,
-    val maxPerIa: Double = 40.0,
+    val maxPerIa: Double = IaMarksHelper.DEFAULT_MAX_PER_IA,
     val reducedMax: Double,
     val ia1: Double? = null,
     val ia2: Double? = null,
-    val ia3: Double? = null
+    val ia3: Double? = null,
+    val courseCode: String = ""
 ) {
     fun markAt(index: Int): Double? = when (index) {
         0 -> ia1
@@ -30,6 +32,18 @@ data class IaSubject(
         1 -> copy(ia2 = value)
         2 -> copy(ia3 = value)
         else -> this
+    }
+
+    fun matchesContineo(remote: SubjectAttendance): Boolean {
+        val code = courseCode.trim()
+        val remoteCode = remote.name.trim()
+        if (code.isNotBlank() && remoteCode.isNotBlank() && code.equals(remoteCode, ignoreCase = true)) {
+            return true
+        }
+        val cleanName = name.trim()
+        return cleanName.equals(remote.displayName.trim(), ignoreCase = true) ||
+            (remoteCode.isNotBlank() && cleanName.equals(remoteCode, ignoreCase = true)) ||
+            (remote.fullName.isNotBlank() && cleanName.equals(remote.fullName.trim(), ignoreCase = true))
     }
 }
 
@@ -59,13 +73,6 @@ data class IaSummary(
 object IaMarksHelper {
 
     const val DEFAULT_MAX_PER_IA = 40.0
-
-    fun defaultSubjects(): List<IaSubject> = listOf(
-        IaSubject(id = "default_sepm", name = "SEPM", maxPerIa = DEFAULT_MAX_PER_IA, reducedMax = 30.0),
-        IaSubject(id = "default_dcn", name = "DCN", maxPerIa = DEFAULT_MAX_PER_IA, reducedMax = 20.0),
-        IaSubject(id = "default_ml", name = "ML", maxPerIa = DEFAULT_MAX_PER_IA, reducedMax = 30.0),
-        IaSubject(id = "default_rm_ipr", name = "RM IPR", maxPerIa = DEFAULT_MAX_PER_IA, reducedMax = 30.0)
-    )
 
     fun calculate(subject: IaSubject): IaSubjectCalculation {
         val maxIa = subject.maxPerIa.coerceAtLeast(1.0)
@@ -189,13 +196,7 @@ object IaMarksHelper {
         return subjects.mapIndexed { idx, subject ->
             val max = subject.maxPerIa.coerceAtLeast(1.0)
             val ratio = max / DEFAULT_MAX_PER_IA
-            val preset = when {
-                subject.name.equals("SEPM", ignoreCase = true) -> samples[0]
-                subject.name.equals("DCN", ignoreCase = true) -> samples[1]
-                subject.name.equals("ML", ignoreCase = true) -> samples[2]
-                subject.name.equals("RM IPR", ignoreCase = true) -> samples[3]
-                else -> samples[idx % samples.size]
-            }
+            val preset = samples[idx % samples.size]
             subject.copy(
                 ia1 = (round(preset.first * ratio * 2.0) / 2.0).coerceIn(0.0, max),
                 ia2 = (round(preset.second * ratio * 2.0) / 2.0).coerceIn(0.0, max),
@@ -203,11 +204,40 @@ object IaMarksHelper {
             )
         }
     }
+
+    fun updateSubjectConfigInList(
+        subjects: List<IaSubject>,
+        subjectId: String,
+        name: String,
+        reducedMax: Double,
+        maxPerIa: Double
+    ): List<IaSubject> {
+        val safeName = name.trim()
+        val safeMax = maxPerIa.coerceAtLeast(1.0)
+        val safeReduced = reducedMax.coerceAtLeast(1.0)
+        return subjects.map { subject ->
+            if (subject.id == subjectId) {
+                subject.copy(
+                    name = safeName.ifBlank { subject.name },
+                    maxPerIa = safeMax,
+                    reducedMax = safeReduced,
+                    ia1 = subject.ia1?.coerceIn(0.0, safeMax),
+                    ia2 = subject.ia2?.coerceIn(0.0, safeMax),
+                    ia3 = subject.ia3?.coerceIn(0.0, safeMax)
+                )
+            } else {
+                subject
+            }
+        }
+    }
 }
 
 /**
  * Non-sensitive SharedPreferences store for the offline IA Marks Converter, keyed by active
  * account/profile ID so multi-profile switching stays isolated. Never touches EncryptedSharedPreferences.
+ *
+ * Subjects are populated per user by tapping synced Contineo subjects (or adding manually),
+ * with user-supplied "Reduced into" and editable "Max marks per IA" (default 40).
  */
 class IaMarksStore(context: Context) {
 
@@ -219,16 +249,8 @@ class IaMarksStore(context: Context) {
     }
 
     fun getSubjects(accountId: String): List<IaSubject> {
-        val key = keyFor(accountId)
-        val raw = prefs.getString(key, null)
-        if (raw == null) {
-            val seeded = IaMarksHelper.defaultSubjects()
-            saveSubjects(accountId, seeded)
-            return seeded
-        }
-        return deserialize(raw) ?: IaMarksHelper.defaultSubjects().also {
-            saveSubjects(accountId, it)
-        }
+        val raw = prefs.getString(keyFor(accountId), null) ?: return emptyList()
+        return deserialize(raw) ?: emptyList()
     }
 
     fun saveSubjects(accountId: String, subjects: List<IaSubject>) {
@@ -239,7 +261,8 @@ class IaMarksStore(context: Context) {
         accountId: String,
         name: String,
         reducedMax: Double,
-        maxPerIa: Double = IaMarksHelper.DEFAULT_MAX_PER_IA
+        maxPerIa: Double = IaMarksHelper.DEFAULT_MAX_PER_IA,
+        courseCode: String = ""
     ): List<IaSubject> {
         val cleanName = name.trim()
         if (cleanName.isBlank()) return getSubjects(accountId)
@@ -248,7 +271,26 @@ class IaMarksStore(context: Context) {
             id = UUID.randomUUID().toString(),
             name = cleanName,
             maxPerIa = maxPerIa.coerceAtLeast(1.0),
-            reducedMax = reducedMax.coerceAtLeast(1.0)
+            reducedMax = reducedMax.coerceAtLeast(1.0),
+            courseCode = courseCode.trim()
+        )
+        saveSubjects(accountId, updated)
+        return updated
+    }
+
+    fun updateSubjectConfig(
+        accountId: String,
+        subjectId: String,
+        name: String,
+        reducedMax: Double,
+        maxPerIa: Double
+    ): List<IaSubject> {
+        val updated = IaMarksHelper.updateSubjectConfigInList(
+            subjects = getSubjects(accountId),
+            subjectId = subjectId,
+            name = name,
+            reducedMax = reducedMax,
+            maxPerIa = maxPerIa
         )
         saveSubjects(accountId, updated)
         return updated
@@ -285,16 +327,11 @@ class IaMarksStore(context: Context) {
     }
 
     fun loadSampleMarks(accountId: String): List<IaSubject> {
-        val base = getSubjects(accountId).ifEmpty { IaMarksHelper.defaultSubjects() }
-        val sampled = IaMarksHelper.applySampleMarks(base)
+        val current = getSubjects(accountId)
+        if (current.isEmpty()) return emptyList()
+        val sampled = IaMarksHelper.applySampleMarks(current)
         saveSubjects(accountId, sampled)
         return sampled
-    }
-
-    fun resetToDefaults(accountId: String): List<IaSubject> {
-        val defaults = IaMarksHelper.defaultSubjects()
-        saveSubjects(accountId, defaults)
-        return defaults
     }
 
     fun deleteAccountData(accountId: String) {
@@ -316,6 +353,7 @@ class IaMarksStore(context: Context) {
                         put("name", s.name.trim())
                         put("maxPerIa", s.maxPerIa)
                         put("reducedMax", s.reducedMax)
+                        if (s.courseCode.isNotBlank()) put("courseCode", s.courseCode.trim())
                         if (s.ia1 != null) put("ia1", s.ia1)
                         if (s.ia2 != null) put("ia2", s.ia2)
                         if (s.ia3 != null) put("ia3", s.ia3)
@@ -345,6 +383,7 @@ class IaMarksStore(context: Context) {
                     val reducedMax = obj.optDouble("reducedMax", 30.0)
                         .takeIf { it.isFinite() && it > 0.0 } ?: 30.0
                     val id = obj.optString("id", "").trim().ifBlank { UUID.randomUUID().toString() }
+                    val courseCode = obj.optString("courseCode", "").trim()
                     result.add(
                         IaSubject(
                             id = id,
@@ -353,7 +392,8 @@ class IaMarksStore(context: Context) {
                             reducedMax = reducedMax,
                             ia1 = obj.optMark("ia1", maxPerIa),
                             ia2 = obj.optMark("ia2", maxPerIa),
-                            ia3 = obj.optMark("ia3", maxPerIa)
+                            ia3 = obj.optMark("ia3", maxPerIa),
+                            courseCode = courseCode
                         )
                     )
                 }
