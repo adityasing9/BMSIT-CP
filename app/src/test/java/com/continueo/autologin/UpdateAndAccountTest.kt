@@ -758,6 +758,15 @@ class UpdateAndAccountTest {
         assertTrue(summary.totalReducedExact > 0.0)
         assertTrue(summary.overallPercentage in 0.0..100.0)
 
+        // Legacy empty defaults from v1.2.44 are stripped while filled & user-added subjects stay
+        val legacyMix = listOf(
+            IaSubject(id = "default_rm_ipr", name = "RM IPR", reducedMax = 30.0),
+            IaSubject(id = "default_sepm", name = "SEPM", reducedMax = 30.0, ia1 = 32.0),
+            IaSubject(id = "user_uuid_1", name = "DIW", reducedMax = 20.0, courseCode = "BCS508")
+        )
+        val cleanedLegacy = IaMarksHelper.stripLegacyEmptyDefaults(legacyMix)
+        assertEquals(listOf("default_sepm", "user_uuid_1"), cleanedLegacy.map { it.id })
+
         // Input sanitization (0..40)
         assertEquals("", IaMarksHelper.sanitizeMarkInput("", 40.0))
         assertEquals("0.", IaMarksHelper.sanitizeMarkInput(".", 40.0))

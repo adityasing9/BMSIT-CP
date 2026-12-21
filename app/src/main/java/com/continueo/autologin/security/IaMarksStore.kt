@@ -74,6 +74,26 @@ object IaMarksHelper {
 
     const val DEFAULT_MAX_PER_IA = 40.0
 
+    private val LEGACY_DEFAULT_IDS = setOf(
+        "default_sepm",
+        "default_dcn",
+        "default_ml",
+        "default_rm_ipr"
+    )
+
+    /**
+     * Removes untouched legacy pre-seeded defaults from v1.2.44 (no IA marks entered)
+     * while preserving any subject with entered marks or added by the user.
+     */
+    fun stripLegacyEmptyDefaults(subjects: List<IaSubject>): List<IaSubject> {
+        return subjects.filterNot { subject ->
+            subject.id in LEGACY_DEFAULT_IDS &&
+                subject.ia1 == null &&
+                subject.ia2 == null &&
+                subject.ia3 == null
+        }
+    }
+
     fun calculate(subject: IaSubject): IaSubjectCalculation {
         val maxIa = subject.maxPerIa.coerceAtLeast(1.0)
         val reducedMax = subject.reducedMax.coerceAtLeast(1.0)
@@ -250,7 +270,12 @@ class IaMarksStore(context: Context) {
 
     fun getSubjects(accountId: String): List<IaSubject> {
         val raw = prefs.getString(keyFor(accountId), null) ?: return emptyList()
-        return deserialize(raw) ?: emptyList()
+        val parsed = deserialize(raw) ?: return emptyList()
+        val cleaned = IaMarksHelper.stripLegacyEmptyDefaults(parsed)
+        if (cleaned.size != parsed.size) {
+            saveSubjects(accountId, cleaned)
+        }
+        return cleaned
     }
 
     fun saveSubjects(accountId: String, subjects: List<IaSubject>) {

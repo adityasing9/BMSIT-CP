@@ -1,6 +1,8 @@
 package com.continueo.autologin.ui.components
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -66,6 +68,7 @@ import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -804,161 +807,294 @@ fun ScheduleDeckCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val accent = MaterialTheme.colorScheme.primary
+    val onSurface = MaterialTheme.colorScheme.onSurface
+    val cardBg = bentoCardContainerColor()
+    val isDark = cardBg.luminance() < 0.35f
+    val washStart = accent.copy(alpha = if (isDark) 0.22f else 0.12f)
+    val washEnd = if (isDark) Color(0xFF14213D).copy(alpha = 0.28f) else accent.copy(alpha = 0.03f)
+
     ElevatedCard(
         modifier = modifier
             .fillMaxWidth()
+            .height(132.dp)
             .clickable { onClick() },
         shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.elevatedCardColors(containerColor = bentoCardContainerColor()),
+        colors = CardDefaults.elevatedCardColors(containerColor = cardBg),
         elevation = CardDefaults.elevatedCardElevation(defaultElevation = 4.dp)
     ) {
-        Column(modifier = Modifier.padding(18.dp)) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.linearGradient(
+                        colors = listOf(washStart, washEnd, Color.Transparent),
+                        start = Offset.Zero,
+                        end = Offset(720f, 360f)
+                    )
+                )
+        ) {
+            // Subtle decorative arcs on the right edge for depth
+            Canvas(modifier = Modifier.matchParentSize()) {
+                val w = size.width
+                val h = size.height
+                drawCircle(
+                    color = accent.copy(alpha = if (isDark) 0.14f else 0.08f),
+                    radius = h * 0.72f,
+                    center = Offset(w * 0.94f, h * 0.18f)
+                )
+                drawCircle(
+                    color = accent.copy(alpha = if (isDark) 0.09f else 0.05f),
+                    radius = h * 0.45f,
+                    center = Offset(w * 0.84f, h * 0.98f)
+                )
+            }
+
             if (!schedule.hasClasses) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 18.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Default.Schedule,
-                            contentDescription = "Class Schedule",
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(19.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Surface(
+                                shape = RoundedCornerShape(6.dp),
+                                color = accent.copy(alpha = 0.18f)
+                            ) {
+                                Text(
+                                    text = "TIMETABLE",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = accent,
+                                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Icon(
+                                imageVector = Icons.Default.Schedule,
+                                contentDescription = "Class Schedule",
+                                tint = accent,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
                         Text(
                             text = "Class Schedule",
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            text = "Mon–Sat timetable, live countdowns & Up Next alerts.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
-                    Text(
-                        text = "Set Up →",
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
+
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        ScheduleBannerClockGraphic(accent = accent, isDark = isDark)
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = accent.copy(alpha = 0.16f)
+                        ) {
+                            Text(
+                                text = "Set Up →",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = accent,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                            )
+                        }
+                    }
                 }
-                Spacer(modifier = Modifier.height(6.dp))
-                Text(
-                    text = "Add your Mon–Sat timetable for live class countdowns & Up Next reminders.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
             } else {
                 val timeline: DayScheduleTimeline = ScheduleTimelineHelper.resolveTimeline(schedule, today, nowMinutes)
                 val heroEntry: ScheduleEntry? = timeline.currentClass ?: timeline.nextClass
                 val heroAtt = heroEntry?.let { ScheduleTimelineHelper.attendanceForClass(it, snapshot) }
                 val nextAtt = timeline.nextClass?.let { ScheduleTimelineHelper.attendanceForClass(it, snapshot) }
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 18.dp, vertical = 14.dp),
+                    verticalArrangement = Arrangement.Center
                 ) {
                     Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Surface(
-                            shape = RoundedCornerShape(6.dp),
-                            color = MaterialTheme.colorScheme.primary
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.weight(1f)
                         ) {
+                            Surface(
+                                shape = RoundedCornerShape(6.dp),
+                                color = accent
+                            ) {
+                                Text(
+                                    text = timeline.statusBadge,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onPrimary,
+                                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = timeline.statusBadge,
-                                style = MaterialTheme.typography.labelSmall,
+                                text = timeline.statusDetail,
+                                style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onPrimary,
-                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+                                color = accent,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
-                        Spacer(modifier = Modifier.width(8.dp))
+
+                        if (heroAtt != null) {
+                            Text(
+                                text = "${heroAtt.clampedPercentage}% Attd",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = statusAccentColor(heroAtt.status)
+                            )
+                        } else {
+                            Text(
+                                text = "View All ↗",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = accent
+                            )
+                        }
+                    }
+
+                    if (heroEntry != null) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        val preferredTitle = buildScheduleHeadline(heroEntry, heroAtt)
                         Text(
-                            text = timeline.statusDetail,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary,
+                            text = preferredTitle,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = onSurface,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
-                    }
 
-                    if (heroAtt != null) {
-                        Text(
-                            text = "${heroAtt.clampedPercentage}% Attd",
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = statusAccentColor(heroAtt.status)
-                        )
-                    } else {
-                        Text(
-                            text = "View All ↗",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                }
-
-                if (heroEntry != null) {
-                    Spacer(modifier = Modifier.height(6.dp))
-                    val preferredTitle = buildScheduleHeadline(heroEntry, heroAtt)
-                    Text(
-                        text = preferredTitle,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.ExtraBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-
-                    val meta = buildString {
-                        if (heroEntry.room.isNotBlank()) {
-                            append("Room ")
-                            append(heroEntry.room.trim())
-                        } else {
-                            append(heroEntry.formattedTimeRange)
+                        val meta = buildString {
+                            if (heroEntry.room.isNotBlank()) {
+                                append("Room ")
+                                append(heroEntry.room.trim())
+                            } else {
+                                append(heroEntry.formattedTimeRange)
+                            }
+                            val nextDifferent = timeline.currentClass != null && timeline.nextClass != null
+                            if (nextDifferent) {
+                                val nextItem = timeline.nextClass!!
+                                val nextLabel = nextAtt?.displayName ?: nextItem.cleanCode.ifBlank { nextItem.subjectName }
+                                append(" • Up Next: ")
+                                append(nextLabel)
+                                append(" @ ")
+                                append(ScheduleTimelineHelper.formatCompactTime12h(nextItem.startMinutes))
+                            } else if (heroEntry.room.isNotBlank()) {
+                                append(" • ")
+                                append(heroEntry.formattedTimeRange)
+                            }
                         }
-                        val nextDifferent = timeline.currentClass != null && timeline.nextClass != null
-                        if (nextDifferent) {
-                            val nextItem = timeline.nextClass!!
-                            val nextLabel = nextAtt?.displayName ?: nextItem.cleanCode.ifBlank { nextItem.subjectName }
-                            append(" • Up Next: ")
-                            append(nextLabel)
-                            append(" @ ")
-                            append(ScheduleTimelineHelper.formatCompactTime12h(nextItem.startMinutes))
-                        } else if (heroEntry.room.isNotBlank()) {
-                            append(" • ")
-                            append(heroEntry.formattedTimeRange)
-                        }
-                    }
-                    Text(
-                        text = meta,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                        Text(
+                            text = meta,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
 
-                    timeline.currentClass?.let { running ->
-                        val liveFraction = ScheduleTimelineHelper.computeClassProgressFraction(
-                            startMinutes = running.startMinutes,
-                            endMinutes = running.endMinutes,
-                            nowMinutes = nowMinutes
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        LinearProgressIndicator(
-                            progress = { liveFraction },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(6.dp)
-                                .clip(RoundedCornerShape(4.dp)),
-                            color = MaterialTheme.colorScheme.primary,
-                            trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
-                        )
+                        timeline.currentClass?.let { running ->
+                            val liveFraction = ScheduleTimelineHelper.computeClassProgressFraction(
+                                startMinutes = running.startMinutes,
+                                endMinutes = running.endMinutes,
+                                nowMinutes = nowMinutes
+                            )
+                            Spacer(modifier = Modifier.height(10.dp))
+                            LinearProgressIndicator(
+                                progress = { liveFraction },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(6.dp)
+                                    .clip(RoundedCornerShape(4.dp)),
+                                color = accent,
+                                trackColor = onSurface.copy(alpha = 0.12f)
+                            )
+                        }
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun ScheduleBannerClockGraphic(accent: Color, isDark: Boolean) {
+    val surface = if (isDark) Color.White.copy(alpha = 0.08f) else Color.White.copy(alpha = 0.85f)
+    Box(
+        modifier = Modifier
+            .size(56.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(surface),
+        contentAlignment = Alignment.Center
+    ) {
+        Canvas(modifier = Modifier.size(38.dp)) {
+            val w = size.width
+            val h = size.height
+            val cx = w / 2f
+            val cy = h / 2f
+            val r = w * 0.42f
+            drawCircle(
+                color = accent.copy(alpha = 0.22f),
+                radius = r,
+                center = Offset(cx, cy),
+                style = Stroke(width = 3.2.dp.toPx())
+            )
+            drawArc(
+                color = accent,
+                startAngle = -90f,
+                sweepAngle = 250f,
+                useCenter = false,
+                topLeft = Offset(cx - r, cy - r),
+                size = Size(r * 2f, r * 2f),
+                style = Stroke(width = 3.2.dp.toPx(), cap = StrokeCap.Round)
+            )
+            // Clock hands
+            drawLine(
+                color = accent,
+                start = Offset(cx, cy),
+                end = Offset(cx, cy - r * 0.56f),
+                strokeWidth = 2.6.dp.toPx(),
+                cap = StrokeCap.Round
+            )
+            drawLine(
+                color = SafeGreen,
+                start = Offset(cx, cy),
+                end = Offset(cx + r * 0.46f, cy + r * 0.20f),
+                strokeWidth = 2.4.dp.toPx(),
+                cap = StrokeCap.Round
+            )
+            drawCircle(
+                color = if (isDark) Color.White else accent,
+                radius = 2.4.dp.toPx(),
+                center = Offset(cx, cy)
+            )
         }
     }
 }
@@ -971,72 +1107,187 @@ fun IaMarksBannerCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val accent = MaterialTheme.colorScheme.primary
+    val cardBg = bentoCardContainerColor()
+    val isDark = cardBg.luminance() < 0.35f
+    val washStart = SafeGreen.copy(alpha = if (isDark) 0.20f else 0.12f)
+    val washMid = accent.copy(alpha = if (isDark) 0.16f else 0.08f)
+
     ElevatedCard(
         modifier = modifier
             .fillMaxWidth()
+            .height(132.dp)
             .clickable { onClick() },
         shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.elevatedCardColors(containerColor = bentoCardContainerColor()),
+        colors = CardDefaults.elevatedCardColors(containerColor = cardBg),
         elevation = CardDefaults.elevatedCardElevation(defaultElevation = 4.dp)
     ) {
-        Column(
+        Box(
             modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 96.dp)
-                .padding(18.dp),
-            verticalArrangement = Arrangement.Center
+                .fillMaxSize()
+                .background(
+                    Brush.linearGradient(
+                        colors = listOf(washStart, washMid, Color.Transparent),
+                        start = Offset.Zero,
+                        end = Offset(760f, 360f)
+                    )
+                )
         ) {
+            // Soft decorative aurora ribbon + glow
+            Canvas(modifier = Modifier.matchParentSize()) {
+                val w = size.width
+                val h = size.height
+                drawCircle(
+                    color = SafeGreen.copy(alpha = if (isDark) 0.16f else 0.10f),
+                    radius = h * 0.68f,
+                    center = Offset(w * 0.90f, h * 0.85f)
+                )
+                val wave = Path().apply {
+                    moveTo(-12f, h * 0.82f)
+                    cubicTo(
+                        w * 0.28f, h * 0.36f,
+                        w * 0.60f, h * 1.05f,
+                        w + 16f, h * 0.28f
+                    )
+                }
+                drawPath(
+                    path = wave,
+                    color = (if (isDark) Color.White else SafeGreen).copy(alpha = if (isDark) 0.06f else 0.07f),
+                    style = Stroke(width = 18.dp.toPx(), cap = StrokeCap.Round)
+                )
+            }
+
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 18.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.weight(1f)
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Surface(
+                            shape = RoundedCornerShape(6.dp),
+                            color = SafeGreen.copy(alpha = 0.18f)
+                        ) {
+                            Text(
+                                text = "OFFLINE TOOL",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = SafeGreen,
+                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Icon(
+                            imageVector = Icons.Default.Calculate,
+                            contentDescription = null,
+                            tint = accent,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
+                    Text(
+                        text = "IA Marks Converter",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = "Best 2 of 3 • Pick your Contineo subjects & custom scale.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    IaBannerBarsGraphic(isDark = isDark, muted = MaterialTheme.colorScheme.onSurfaceVariant)
                     Surface(
-                        shape = RoundedCornerShape(6.dp),
-                        color = SafeGreen.copy(alpha = 0.16f)
+                        shape = RoundedCornerShape(10.dp),
+                        color = SafeGreen.copy(alpha = 0.18f)
                     ) {
                         Text(
-                            text = "OFFLINE TOOL",
+                            text = "Open →",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             color = SafeGreen,
-                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                         )
                     }
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Icon(
-                        imageVector = Icons.Default.Calculate,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(16.dp)
-                    )
                 }
-                Text(
-                    text = "Open →",
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-                )
             }
-            Spacer(modifier = Modifier.height(6.dp))
-            Text(
-                text = "IA Marks Converter",
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.ExtraBold,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+        }
+    }
+}
+
+@Composable
+private fun IaBannerBarsGraphic(isDark: Boolean, muted: Color) {
+    val surface = if (isDark) Color.White.copy(alpha = 0.08f) else Color.White.copy(alpha = 0.85f)
+    Box(
+        modifier = Modifier
+            .size(width = 62.dp, height = 56.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(surface),
+        contentAlignment = Alignment.Center
+    ) {
+        // Mini 3-bar graphic representing Best 2 (green) + Dropped lowest (dimmed + strikethrough)
+        Canvas(modifier = Modifier.size(width = 44.dp, height = 38.dp)) {
+            val w = size.width
+            val h = size.height
+            val baseY = h - 3.dp.toPx()
+            val barW = 9.dp.toPx()
+            val gap = (w - barW * 3f) / 2f
+            val r = CornerRadius(4.dp.toPx(), 4.dp.toPx())
+
+            // Bar 1 (Best): tall green
+            val h1 = h * 0.72f
+            drawRoundRect(
+                color = SafeGreen.copy(alpha = 0.85f),
+                topLeft = Offset(0f, baseY - h1),
+                size = Size(barW, h1),
+                cornerRadius = r
             )
-            Text(
-                text = "Best 2 of 3 • Pick your Contineo subjects",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+            // Bar 2 (Dropped): short dimmed with slash
+            val h2 = h * 0.36f
+            val x2 = barW + gap
+            drawRoundRect(
+                color = muted.copy(alpha = 0.35f),
+                topLeft = Offset(x2, baseY - h2),
+                size = Size(barW, h2),
+                cornerRadius = r
+            )
+            drawLine(
+                color = DangerRed.copy(alpha = 0.80f),
+                start = Offset(x2 - 1.dp.toPx(), baseY - 2.dp.toPx()),
+                end = Offset(x2 + barW + 1.dp.toPx(), baseY - h2 - 1.dp.toPx()),
+                strokeWidth = 2.dp.toPx(),
+                cap = StrokeCap.Round
+            )
+            // Bar 3 (Best): tallest bright emerald
+            val h3 = h * 0.90f
+            val x3 = (barW + gap) * 2f
+            drawRoundRect(
+                brush = Brush.verticalGradient(listOf(Color(0xFF38EF7D), SafeGreen)),
+                topLeft = Offset(x3, baseY - h3),
+                size = Size(barW, h3),
+                cornerRadius = r
+            )
+            // Baseline
+            drawLine(
+                color = muted.copy(alpha = 0.35f),
+                start = Offset(0f, baseY + 2.dp.toPx()),
+                end = Offset(w, baseY + 2.dp.toPx()),
+                strokeWidth = 1.5.dp.toPx(),
+                cap = StrokeCap.Round
             )
         }
     }
@@ -1058,21 +1309,33 @@ fun FeatureBannerCarousel(
     modifier: Modifier = Modifier
 ) {
     val pageCount = 2
+    val autoSlideMs = 3800L
     val pagerState = rememberPagerState(initialPage = 0, pageCount = { pageCount })
     val isDragged by pagerState.interactionSource.collectIsDraggedAsState()
     val scope = rememberCoroutineScope()
+    val progress = remember { Animatable(0f) }
 
     LaunchedEffect(pagerState.currentPage, isDragged, pagerState.isScrollInProgress) {
-        if (isDragged || pagerState.isScrollInProgress) return@LaunchedEffect
-        delay(4500L)
+        if (isDragged || pagerState.isScrollInProgress) {
+            progress.snapTo(0f)
+            return@LaunchedEffect
+        }
+        progress.snapTo(0f)
+        progress.animateTo(
+            targetValue = 1f,
+            animationSpec = tween(durationMillis = autoSlideMs.toInt(), easing = LinearEasing)
+        )
         val nextPage = (pagerState.currentPage + 1) % pageCount
-        pagerState.animateScrollToPage(nextPage)
+        pagerState.animateScrollToPage(
+            page = nextPage,
+            animationSpec = tween(durationMillis = 550, easing = FastOutSlowInEasing)
+        )
     }
 
     Column(
         modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(9.dp)
     ) {
         HorizontalPager(
             state = pagerState,
@@ -1085,17 +1348,15 @@ fun FeatureBannerCarousel(
                     snapshot = snapshot,
                     nowMinutes = nowMinutes,
                     today = today,
-                    onClick = onScheduleClick,
-                    modifier = Modifier.heightIn(min = 96.dp)
+                    onClick = onScheduleClick
                 )
                 else -> IaMarksBannerCard(
-                    onClick = onIaMarksClick,
-                    modifier = Modifier.heightIn(min = 96.dp)
+                    onClick = onIaMarksClick
                 )
             }
         }
 
-        // Dot indicators below pager
+        // Animated progress pill + dot indicators below pager
         Row(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -1103,7 +1364,7 @@ fun FeatureBannerCarousel(
             repeat(pageCount) { index ->
                 val isSelected = pagerState.currentPage == index
                 val dotWidth by animateDpAsState(
-                    targetValue = if (isSelected) 20.dp else 7.dp,
+                    targetValue = if (isSelected) 28.dp else 7.dp,
                     animationSpec = tween(durationMillis = 220),
                     label = "bannerDotWidth"
                 )
@@ -1112,17 +1373,26 @@ fun FeatureBannerCarousel(
                         .height(7.dp)
                         .width(dotWidth)
                         .clip(CircleShape)
-                        .background(
-                            if (isSelected) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.24f)
-                            }
-                        )
+                        .background(MaterialTheme.colorScheme.onSurface.copy(alpha = if (isSelected) 0.20f else 0.24f))
                         .clickable {
-                            scope.launch { pagerState.animateScrollToPage(index) }
+                            scope.launch {
+                                pagerState.animateScrollToPage(
+                                    page = index,
+                                    animationSpec = tween(durationMillis = 420, easing = FastOutSlowInEasing)
+                                )
+                            }
                         }
-                )
+                ) {
+                    if (isSelected) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth(fraction = progress.value.coerceIn(0.08f, 1f))
+                                .height(7.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.primary)
+                        )
+                    }
+                }
             }
         }
     }
