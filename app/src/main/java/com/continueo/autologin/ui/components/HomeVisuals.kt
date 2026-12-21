@@ -59,11 +59,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -1314,22 +1317,31 @@ fun FeatureBannerCarousel(
     val isDragged by pagerState.interactionSource.collectIsDraggedAsState()
     val scope = rememberCoroutineScope()
     val progress = remember { Animatable(0f) }
+    var manualTapToken by remember { mutableIntStateOf(0) }
 
-    LaunchedEffect(pagerState.currentPage, isDragged, pagerState.isScrollInProgress) {
-        if (isDragged || pagerState.isScrollInProgress) {
+    // Do NOT key this LaunchedEffect on pagerState.isScrollInProgress or pagerState.currentPage:
+    // animateScrollToPage() flips both mid-transition and would cancel its own scroll!
+    LaunchedEffect(pagerState, isDragged, manualTapToken) {
+        if (isDragged) {
             progress.snapTo(0f)
             return@LaunchedEffect
         }
-        progress.snapTo(0f)
-        progress.animateTo(
-            targetValue = 1f,
-            animationSpec = tween(durationMillis = autoSlideMs.toInt(), easing = LinearEasing)
-        )
-        val nextPage = (pagerState.currentPage + 1) % pageCount
-        pagerState.animateScrollToPage(
-            page = nextPage,
-            animationSpec = tween(durationMillis = 550, easing = FastOutSlowInEasing)
-        )
+        // Wait for any user fling or dot-tap scroll to settle before starting the countdown
+        if (pagerState.isScrollInProgress) {
+            snapshotFlow { pagerState.isScrollInProgress }.first { !it }
+        }
+        while (true) {
+            progress.snapTo(0f)
+            progress.animateTo(
+                targetValue = 1f,
+                animationSpec = tween(durationMillis = autoSlideMs.toInt(), easing = LinearEasing)
+            )
+            val nextPage = (pagerState.currentPage + 1) % pageCount
+            pagerState.animateScrollToPage(
+                page = nextPage,
+                animationSpec = tween(durationMillis = 550, easing = FastOutSlowInEasing)
+            )
+        }
     }
 
     Column(
@@ -1375,6 +1387,7 @@ fun FeatureBannerCarousel(
                         .clip(CircleShape)
                         .background(MaterialTheme.colorScheme.onSurface.copy(alpha = if (isSelected) 0.20f else 0.24f))
                         .clickable {
+                            manualTapToken++
                             scope.launch {
                                 pagerState.animateScrollToPage(
                                     page = index,
