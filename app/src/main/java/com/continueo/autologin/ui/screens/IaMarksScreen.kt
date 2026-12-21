@@ -31,7 +31,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ClearAll
@@ -312,32 +311,6 @@ fun IaMarksScreen(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text("Add Subject", maxLines = 1)
-                    }
-
-                    OutlinedButton(
-                        onClick = {
-                            if (subjects.isEmpty()) {
-                                Toast.makeText(
-                                    context,
-                                    "Tap a Contineo subject or Add Subject first",
-                                    Toast.LENGTH_SHORT
-                                ).show()
-                            } else {
-                                subjects = iaStore.loadSampleMarks(activeAccountId)
-                                bulkSyncVersion++
-                                Toast.makeText(context, "Sample marks loaded", Toast.LENGTH_SHORT).show()
-                            }
-                        },
-                        shape = RoundedCornerShape(14.dp),
-                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.AutoAwesome,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text("Sample Marks", maxLines = 1)
                     }
 
                     OutlinedButton(
