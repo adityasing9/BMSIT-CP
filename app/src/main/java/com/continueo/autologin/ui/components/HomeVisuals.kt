@@ -1,5 +1,6 @@
 package com.continueo.autologin.ui.components
 
+import android.graphics.Bitmap
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
@@ -81,6 +82,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.luminance
@@ -178,14 +180,16 @@ private fun DrawScope.drawAuroraWaves() {
 }
 
 /**
- * Header brand emblem matching the BMSITM 25 Years of Excellence launcher logo,
- * wrapped with a subtle dynamic attendance ring reflecting synced % when available.
+ * Header brand avatar: displays the student's locally cached Contineo photo when fetched
+ * (falling back cleanly to the BMSITM 25 Years of Excellence crest), wrapped with a
+ * subtle dynamic attendance ring reflecting synced % when available.
  */
 @Composable
 fun BrandPortalEmblem(
     modifier: Modifier = Modifier,
     percentage: Int? = null,
-    thresholdPercent: Int = 85
+    thresholdPercent: Int = 85,
+    photoBitmap: Bitmap? = null
 ) {
     val hasPct = percentage != null
     val targetFraction = ((percentage ?: 0).coerceIn(0, 100)) / 100f
@@ -231,16 +235,26 @@ fun BrandPortalEmblem(
                 )
             }
         }
-        Image(
-            painter = painterResource(id = R.drawable.bms25_emblem),
-            contentDescription = "BMSITM 25 Years of Excellence Logo",
-            contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(if (hasPct) 3.dp else 0.dp)
-                .clip(CircleShape)
-                .background(Color.Black)
-        )
+        val avatarModifier = Modifier
+            .fillMaxSize()
+            .padding(if (hasPct) 3.dp else 0.dp)
+            .clip(CircleShape)
+            .background(Color.Black)
+        if (photoBitmap != null && !photoBitmap.isRecycled) {
+            Image(
+                bitmap = photoBitmap.asImageBitmap(),
+                contentDescription = "Student profile photo",
+                contentScale = ContentScale.Crop,
+                modifier = avatarModifier
+            )
+        } else {
+            Image(
+                painter = painterResource(id = R.drawable.bms25_emblem),
+                contentDescription = "BMSITM 25 Years of Excellence Logo",
+                contentScale = ContentScale.Crop,
+                modifier = avatarModifier
+            )
+        }
     }
 }
 
@@ -490,6 +504,7 @@ fun AquamorphicB2HeroSection(
     snapshot: AttendanceSnapshot?,
     thresholdPercent: Int,
     themeMode: AppThemeMode,
+    photoBitmap: Bitmap? = null,
     onAccountClick: () -> Unit,
     onFeedbackClick: () -> Unit,
     onToggleTheme: () -> Unit,
@@ -544,7 +559,8 @@ fun AquamorphicB2HeroSection(
                     BrandPortalEmblem(
                         modifier = Modifier.size(40.dp),
                         percentage = summary?.overallPercentage,
-                        thresholdPercent = thresholdPercent
+                        thresholdPercent = thresholdPercent,
+                        photoBitmap = photoBitmap
                     )
                     Spacer(modifier = Modifier.width(10.dp))
                     Column(modifier = Modifier.weight(1f)) {

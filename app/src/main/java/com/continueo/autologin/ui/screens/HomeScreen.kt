@@ -7,9 +7,12 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.*
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
@@ -24,7 +27,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
@@ -46,6 +52,7 @@ import com.continueo.autologin.notifications.NotificationPreferences
 import com.continueo.autologin.security.AttendanceSnapshotStore
 import com.continueo.autologin.security.CredentialManager
 import com.continueo.autologin.security.ScheduleStore
+import com.continueo.autologin.security.StudentPhotoStore
 import java.util.Calendar
 import com.continueo.autologin.ui.components.AquamorphicB2HeroSection
 import com.continueo.autologin.ui.components.AquamorphicUpdateDialog
@@ -79,6 +86,7 @@ fun HomeScreen(
     val notificationPrefs = remember { NotificationPreferences(context) }
     val scheduleStore = remember { ScheduleStore(context) }
     val snapshotStore = remember { AttendanceSnapshotStore(context) }
+    val photoStore = remember { StudentPhotoStore(context) }
 
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
@@ -91,6 +99,9 @@ fun HomeScreen(
     }
     var snapshot by remember {
         mutableStateOf(activeAccount?.let { snapshotStore.getSnapshot(it.id) })
+    }
+    var activePhotoVersion by remember {
+        mutableStateOf(activeAccount?.let { photoStore.getPhotoVersion(it.id) } ?: 0L)
     }
     var nowCalendar by remember { mutableStateOf(Calendar.getInstance()) }
 
@@ -144,10 +155,12 @@ fun HomeScreen(
         val current = credentialManager.getActiveAccount()
         val nextSchedule = current?.let { scheduleStore.getSchedule(it.id) } ?: SectionSchedule()
         val nextSnapshot = current?.let { snapshotStore.getSnapshot(it.id) }
+        val nextPhotoVersion = current?.let { photoStore.getPhotoVersion(it.id) } ?: 0L
         if (accounts != loaded) accounts = loaded
         if (activeAccount != current) activeAccount = current
         if (schedule != nextSchedule) schedule = nextSchedule
         if (snapshot != nextSnapshot) snapshot = nextSnapshot
+        if (activePhotoVersion != nextPhotoVersion) activePhotoVersion = nextPhotoVersion
         nowCalendar = Calendar.getInstance()
     }
 
@@ -211,6 +224,9 @@ fun HomeScreen(
             ) {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     // Design B2 Aquamorphic Aurora Hero
+                    val activePhotoBitmap = remember(activeAccount?.id, activePhotoVersion) {
+                        activeAccount?.let { photoStore.getPhotoBitmap(it.id) }
+                    }
                     AquamorphicB2HeroSection(
                         accountTitle = if (heroAccountTitle.equals(rawUsn, ignoreCase = true) && maskedUsnTag.isNotBlank()) {
                             maskedUsnTag
@@ -222,6 +238,7 @@ fun HomeScreen(
                         snapshot = snapshot,
                         thresholdPercent = notificationPrefs.thresholdPercent,
                         themeMode = themeSettings.themeMode,
+                        photoBitmap = activePhotoBitmap,
                         onAccountClick = { showAccountSwitcher = true },
                         onFeedbackClick = { showFeedbackDialog = true },
                         onToggleTheme = {
@@ -656,6 +673,31 @@ fun HomeScreen(
                                     .padding(12.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
+                                val rowPhoto = remember(account.id, activePhotoVersion) {
+                                    photoStore.getPhotoBitmap(account.id)
+                                }
+                                if (rowPhoto != null && !rowPhoto.isRecycled) {
+                                    Image(
+                                        bitmap = rowPhoto.asImageBitmap(),
+                                        contentDescription = account.getDisplayName(),
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier
+                                            .size(36.dp)
+                                            .clip(CircleShape)
+                                            .background(Color.Black)
+                                    )
+                                } else {
+                                    Image(
+                                        painter = painterResource(id = R.drawable.bms25_emblem),
+                                        contentDescription = null,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier
+                                            .size(36.dp)
+                                            .clip(CircleShape)
+                                            .background(Color.Black)
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(12.dp))
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = account.getDisplayName(),

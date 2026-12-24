@@ -176,6 +176,7 @@ class CredentialManager(context: Context) {
         }
         AttendanceSnapshotStore(appContext).deleteSnapshot(accountId)
         ScheduleStore(appContext).deleteSchedule(accountId)
+        StudentPhotoStore(appContext).deletePhoto(accountId)
         refreshHomeWidgets()
     }
 
@@ -229,6 +230,7 @@ class CredentialManager(context: Context) {
         }
         AttendanceSnapshotStore(appContext).clearAll()
         ScheduleStore(appContext).clearAll()
+        StudentPhotoStore(appContext).clearAll()
         AttendanceNotificationManager.cancelAttendanceNotification(appContext)
         refreshHomeWidgets()
     }

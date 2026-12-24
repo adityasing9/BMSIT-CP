@@ -2,9 +2,11 @@ package com.continueo.autologin.ui.viewmodels
 
 import androidx.lifecycle.viewModelScope
 import com.continueo.autologin.automation.AttendanceExtractor
+import com.continueo.autologin.automation.StudentPhotoExtractor
 import com.continueo.autologin.models.AttendanceSnapshot
 import com.continueo.autologin.notifications.AttendanceNotificationManager
 import com.continueo.autologin.security.AttendanceSnapshotStore
+import com.continueo.autologin.security.StudentPhotoStore
 import com.continueo.autologin.widget.AttendanceWidgetProvider
 import com.continueo.autologin.widget.LiveIconWidgetProvider
 import com.continueo.autologin.widget.ScheduleWidgetProvider
@@ -17,6 +19,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 import android.app.Application
+import android.webkit.CookieManager
 import android.webkit.WebView
 import androidx.lifecycle.AndroidViewModel
 import com.continueo.autologin.automation.AutomationEngine
@@ -77,13 +80,17 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
 
     private val credentialManager = CredentialManager(application)
     private val snapshotStore = AttendanceSnapshotStore(application)
+    private val photoStore = StudentPhotoStore(application)
     private val webViewManager = WebViewManager()
     private val adapter = ContineoAdapter()
     private val automationEngine = AutomationEngine(webViewManager, adapter)
     private val syncCoordinator = LoginNotificationCoordinator()
 
     private var attendanceSyncJob: Job? = null
+    private var photoSyncJob: Job? = null
     private var activeSyncSessionId: Long = -1L
+    private var photoFetchedSessionId: Long = -1L
+    private var lastPhotoCheckUrl: String = ""
     private val _widgetSyncNotice = MutableStateFlow<String?>(null)
     val widgetSyncNotice: StateFlow<String?> = _widgetSyncNotice.asStateFlow()
 
@@ -101,6 +108,18 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
                         }
                         if (backOnLoginForm) {
                             syncCoordinator.markCompletedLoginFormReturn()
+                        } else {
+                            // If photo hasn't been captured yet (e.g. it lives on a Profile sub-page), try once per URL
+                            val account = credentialManager.getActiveAccount()
+                            val pageUrl = view.url.orEmpty()
+                            if (account != null &&
+                                !photoStore.hasPhoto(account.id) &&
+                                pageUrl.isNotBlank() &&
+                                pageUrl != lastPhotoCheckUrl
+                            ) {
+                                lastPhotoCheckUrl = pageUrl
+                                extractAndSaveStudentPhoto(view)
+                            }
                         }
                         return@launch
                     }
@@ -128,6 +147,9 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
     fun startLogin(webView: WebView) {
         syncCoordinator.beginNewLoginSession()
         attendanceSyncJob?.cancel()
+        photoSyncJob?.cancel()
+        photoFetchedSessionId = -1L
+        lastPhotoCheckUrl = ""
         val desktopMode = _isDesktopMode.value
         webViewManager.setDesktopMode(webView, desktopMode, reload = false)
         automationEngine.attachWebView(webView)
@@ -143,6 +165,9 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
     fun retry(webView: WebView) {
         syncCoordinator.beginNewLoginSession()
         attendanceSyncJob?.cancel()
+        photoSyncJob?.cancel()
+        photoFetchedSessionId = -1L
+        lastPhotoCheckUrl = ""
         val desktopMode = _isDesktopMode.value
         webViewManager.setDesktopMode(webView, desktopMode, reload = false)
         automationEngine.attachWebView(webView)
@@ -201,6 +226,12 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
                 val saved = extractAndSaveAttendance(webView)
                 if (saved != null) {
                     lastSavedSnapshot = saved
+                    if (photoFetchedSessionId != sessionId) {
+                        val gotPhoto = extractAndSaveStudentPhoto(webView)
+                        if (gotPhoto) {
+                            photoFetchedSessionId = sessionId
+                        }
+                    }
                     if (syncCoordinator.consumeToastPermit(sessionId)) {
                         _widgetSyncNotice.value = if (saved.subjects.isNotEmpty()) {
                             "Widget synced (${saved.subjects.size} subjects)"
@@ -212,7 +243,21 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
                         if (syncCoordinator.consumeNotificationPermit(sessionId)) {
                             postAttendanceNotification(saved)
                         }
+                        // If photo was still loading lazily, run one quiet background retry without touching notifications
+                        if (photoFetchedSessionId != sessionId) {
+                            photoSyncJob?.cancel()
+                            photoSyncJob = viewModelScope.launch {
+                                delay(2200L)
+                                if (extractAndSaveStudentPhoto(webView)) {
+                                    photoFetchedSessionId = sessionId
+                                }
+                            }
+                        }
                         return@launch
+                    }
+                } else if (photoFetchedSessionId != sessionId) {
+                    if (extractAndSaveStudentPhoto(webView)) {
+                        photoFetchedSessionId = sessionId
                     }
                 }
             }
@@ -259,6 +304,40 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    private suspend fun extractAndSaveStudentPhoto(webView: WebView): Boolean {
+        val account = credentialManager.getActiveAccount() ?: return false
+        return try {
+            val script = StudentPhotoExtractor.buildExtractScript(account.credentials.usn)
+            val rawResult = webViewManager.evaluateJavascript(webView, script)
+            val extracted = StudentPhotoExtractor.parseExtractedResult(rawResult)
+            if (!extracted.found) return false
+
+            if (extracted.dataUrl.isNotBlank()) {
+                val savedInline = withContext(Dispatchers.IO) {
+                    photoStore.saveFromDataUrl(account.id, extracted.dataUrl)
+                }
+                if (savedInline) return true
+            }
+
+            if (extracted.url.isNotBlank()) {
+                val cookieHeader = try {
+                    CookieManager.getInstance().getCookie(extracted.url)
+                        ?: CookieManager.getInstance().getCookie(webView.url.orEmpty())
+                } catch (_: Exception) {
+                    null
+                }
+                return withContext(Dispatchers.IO) {
+                    val bytes = StudentPhotoExtractor.downloadImageWithCookies(extracted.url, cookieHeader)
+                        ?: return@withContext false
+                    photoStore.saveFromBytes(account.id, bytes)
+                }
+            }
+            false
+        } catch (_: Exception) {
+            false
+        }
+    }
+
     /**
      * Cancels the running automation.
      */
@@ -268,6 +347,7 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
 
     override fun onCleared() {
         attendanceSyncJob?.cancel()
+        photoSyncJob?.cancel()
         webViewManager.onPageFinishedCallback = null
         super.onCleared()
         automationEngine.destroy()

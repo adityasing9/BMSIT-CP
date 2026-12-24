@@ -1,6 +1,7 @@
 package com.continueo.autologin
 
 import com.continueo.autologin.automation.AttendanceExtractor
+import com.continueo.autologin.automation.StudentPhotoExtractor
 import com.continueo.autologin.models.AccountProfile
 import com.continueo.autologin.models.AttendanceSnapshot
 import com.continueo.autologin.models.AttendanceStatus
@@ -13,6 +14,7 @@ import com.continueo.autologin.models.SubjectAttendance
 import com.continueo.autologin.models.SubjectNameFormatter
 import com.continueo.autologin.security.IaMarksHelper
 import com.continueo.autologin.security.IaSubject
+import com.continueo.autologin.security.StudentPhotoStore
 import com.continueo.autologin.ui.theme.ColorAccent
 import com.continueo.autologin.ui.theme.ThemeManager
 import com.continueo.autologin.ui.viewmodels.LoginNotificationCoordinator
@@ -776,5 +778,55 @@ class UpdateAndAccountTest {
         assertNull(IaMarksHelper.sanitizeMarkInput("41", 40.0))
         assertNull(IaMarksHelper.sanitizeMarkInput("-5", 40.0))
         assertNull(IaMarksHelper.sanitizeMarkInput("12a", 40.0))
+    }
+
+    @Test
+    fun testStudentPhotoParserAndKeyHashing() {
+        // Valid inline data URL + HTTPS URL pass validation
+        val parsed = StudentPhotoExtractor.validateExtractedFields(
+            found = true,
+            rawUrl = "https://student.bmsit.ac.in/uploads/1BY23AI001.jpg",
+            rawDataUrl = "data:image/jpeg;base64,/9j/4AAQ",
+            score = 22
+        )
+        assertTrue(parsed.found)
+        assertEquals("https://student.bmsit.ac.in/uploads/1BY23AI001.jpg", parsed.url)
+        assertEquals("data:image/jpeg;base64,/9j/4AAQ", parsed.dataUrl)
+        assertEquals(22, parsed.score)
+
+        // Rejects SVG data URLs & javascript:/file: schemes
+        val parsedBad = StudentPhotoExtractor.validateExtractedFields(
+            found = true,
+            rawUrl = "javascript:alert(1)",
+            rawDataUrl = "data:image/svg+xml;base64,PHN2Zz4=",
+            score = 10
+        )
+        assertFalse(parsedBad.found)
+        assertEquals("invalid_source", parsedBad.reason)
+
+        // Empty WebView result returns empty cleanly
+        assertFalse(StudentPhotoExtractor.parseExtractedResult("null").found)
+        assertFalse(StudentPhotoExtractor.parseExtractedResult("").found)
+
+        // Unquotes WebView evaluateJavascript output cleanly (no org.json stub dependency)
+        val quoted = "\"{\\\"found\\\":true,\\\"url\\\":\\\"https://student.bmsit.ac.in/photo.jpg\\\"}\""
+        assertEquals(
+            "{\"found\":true,\"url\":\"https://student.bmsit.ac.in/photo.jpg\"}",
+            AttendanceExtractor.unquoteEvaluateJavascriptResult(quoted)
+        )
+
+        assertTrue(StudentPhotoExtractor.isAllowedPhotoUrl("https://student.bmsit.ac.in/photo.jpg"))
+        assertFalse(StudentPhotoExtractor.isAllowedPhotoUrl("file:///etc/passwd"))
+        assertFalse(StudentPhotoExtractor.isAllowedPhotoUrl("data:image/png;base64,abc"))
+
+        assertEquals("/9j/4AAQ", StudentPhotoStore.stripDataUrlBase64("data:image/jpeg;base64,/9j/4AAQ"))
+        assertNull(StudentPhotoStore.stripDataUrlBase64("data:image/svg+xml;base64,PHN2Zz4="))
+
+        // Deterministic safe hex key with no path-traversal characters
+        val keyA = StudentPhotoStore.hashAccountKey("../weird/account-1")
+        val keyB = StudentPhotoStore.hashAccountKey("../weird/account-1")
+        assertEquals(keyA, keyB)
+        assertEquals(24, keyA.length)
+        assertTrue(keyA.all { it in '0'..'9' || it in 'a'..'f' })
     }
 }
