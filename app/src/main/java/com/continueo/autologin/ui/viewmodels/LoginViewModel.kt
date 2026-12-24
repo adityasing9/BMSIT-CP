@@ -118,7 +118,9 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
                                 pageUrl != lastPhotoCheckUrl
                             ) {
                                 lastPhotoCheckUrl = pageUrl
-                                extractAndSaveStudentPhoto(view)
+                                if (extractAndSaveStudentPhoto(view)) {
+                                    AttendanceNotificationManager.refreshActiveNotificationIfShowing(getApplication())
+                                }
                             }
                         }
                         return@launch
@@ -250,6 +252,7 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
                                 delay(2200L)
                                 if (extractAndSaveStudentPhoto(webView)) {
                                     photoFetchedSessionId = sessionId
+                                    AttendanceNotificationManager.refreshActiveNotificationIfShowing(getApplication())
                                 }
                             }
                         }

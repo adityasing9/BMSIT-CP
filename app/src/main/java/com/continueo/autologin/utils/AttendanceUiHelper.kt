@@ -2,9 +2,13 @@ package com.continueo.autologin.utils
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.BitmapShader
 import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.RectF
+import android.graphics.Shader
 import android.view.View
 import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
@@ -227,6 +231,143 @@ object AttendanceUiHelper {
         val fontMetrics = textPaint.fontMetrics
         val textY = sizePx / 2f - (fontMetrics.ascent + fontMetrics.descent) / 2f
         canvas.drawText(label, sizePx / 2f, textY, textPaint)
+
+        return bitmap
+    }
+
+    /**
+     * Renders a crisp circular avatar bitmap (for NotificationCompat.Builder.setLargeIcon).
+     */
+    fun createCircularAvatarBitmap(
+        photoBitmap: Bitmap,
+        sizePx: Int = 128
+    ): Bitmap {
+        val output = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(output)
+        val radius = sizePx / 2f
+        val shader = BitmapShader(photoBitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
+        val matrix = Matrix()
+        val scale = maxOf(
+            sizePx.toFloat() / photoBitmap.width.toFloat(),
+            sizePx.toFloat() / photoBitmap.height.toFloat()
+        )
+        val dx = (sizePx - photoBitmap.width * scale) / 2f
+        val dy = (sizePx - photoBitmap.height * scale) / 2f
+        matrix.setScale(scale, scale)
+        matrix.postTranslate(dx, dy)
+        shader.setLocalMatrix(matrix)
+
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            this.shader = shader
+            isFilterBitmap = true
+        }
+        canvas.drawCircle(radius, radius, radius, paint)
+        return output
+    }
+
+    /**
+     * Draws the student's circular photo wrapped by the live attendance progress arc
+     * and a compact bottom percentage badge so notifications stay crisp on every OEM skin.
+     */
+    fun drawAvatarAttendanceRingBitmap(
+        context: Context,
+        photoBitmap: Bitmap,
+        overallPercentage: Int?,
+        sizePx: Int = 128,
+        strokePx: Float = 9f,
+        trackColorRes: Int = R.color.notif_track
+    ): Bitmap {
+        val bitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        val center = sizePx / 2f
+
+        val trackColor = ContextCompat.getColor(context, trackColorRes)
+        val ringColorRes = when {
+            overallPercentage == null -> trackColorRes
+            overallPercentage >= 85 -> R.color.attendance_safe
+            overallPercentage >= 75 -> R.color.attendance_warn
+            else -> R.color.attendance_danger
+        }
+        val arcColor = ContextCompat.getColor(context, ringColorRes)
+
+        val inset = strokePx / 2f + 3f
+        val rect = RectF(inset, inset, sizePx - inset, sizePx - inset)
+
+        // Draw circular photo slightly inside the ring track
+        val photoGap = strokePx + 5f
+        val photoDiameter = (sizePx - photoGap * 2f).coerceAtLeast(16f)
+        val photoRadius = photoDiameter / 2f
+        val shader = BitmapShader(photoBitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
+        val matrix = Matrix()
+        val scale = maxOf(
+            photoDiameter / photoBitmap.width.toFloat(),
+            photoDiameter / photoBitmap.height.toFloat()
+        )
+        val dx = center - (photoBitmap.width * scale) / 2f
+        val dy = center - (photoBitmap.height * scale) / 2f
+        matrix.setScale(scale, scale)
+        matrix.postTranslate(dx, dy)
+        shader.setLocalMatrix(matrix)
+
+        val photoPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            this.shader = shader
+            isFilterBitmap = true
+        }
+        canvas.drawCircle(center, center, photoRadius, photoPaint)
+
+        // Draw background track + live attendance progress arc
+        val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = strokePx
+            strokeCap = Paint.Cap.ROUND
+            color = trackColor
+        }
+        canvas.drawArc(rect, 0f, 360f, false, trackPaint)
+
+        if (overallPercentage != null) {
+            val clamped = overallPercentage.coerceIn(0, 100)
+            val arcPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.STROKE
+                strokeWidth = strokePx
+                strokeCap = Paint.Cap.ROUND
+                color = arcColor
+            }
+            canvas.drawArc(rect, -90f, (clamped * 360f) / 100f, false, arcPaint)
+
+            // Compact status pill at the bottom edge displaying %
+            val label = "$clamped%"
+            val s = sizePx / 128f
+            val pillTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.WHITE
+                textAlign = Paint.Align.CENTER
+                isFakeBoldText = true
+                textSize = if (label.length >= 4) 17f * s else 19f * s
+            }
+            val textWidth = pillTextPaint.measureText(label)
+            val pillW = (textWidth + 16f * s).coerceAtLeast(48f * s)
+            val pillH = 26f * s
+            val pillBottom = sizePx - 1f * s
+            val pillRect = RectF(
+                center - pillW / 2f,
+                pillBottom - pillH,
+                center + pillW / 2f,
+                pillBottom
+            )
+            val pillBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.FILL
+                color = arcColor
+            }
+            val pillBorderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.STROKE
+                strokeWidth = 2.5f * s
+                color = Color.parseColor("#181C24")
+            }
+            canvas.drawRoundRect(pillRect, pillH / 2f, pillH / 2f, pillBgPaint)
+            canvas.drawRoundRect(pillRect, pillH / 2f, pillH / 2f, pillBorderPaint)
+            val fm = pillTextPaint.fontMetrics
+            val textY = pillRect.centerY() - (fm.ascent + fm.descent) / 2f
+            canvas.drawText(label, center, textY, pillTextPaint)
+        }
 
         return bitmap
     }

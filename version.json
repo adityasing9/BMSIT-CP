@@ -1,18 +1,18 @@
 {
-  "versionCode": 53,
-  "versionName": "1.2.50",
-  "releaseTitle": "BMSIT CP v1.2.50",
-  "releaseNotes": "• Auto-fetches your student profile photo from Contineo on login (stored strictly on-device per account) with smart logo/icon rejection and cookie-authenticated fallback\n• Displays your photo in the Home header (with dynamic attendance ring) and Account Switcher, falling back cleanly to the BMSITM 25 crest",
+  "versionCode": 54,
+  "versionName": "1.2.51",
+  "releaseTitle": "BMSIT CP v1.2.51",
+  "releaseNotes": "• Displays your fetched Contineo student photo inside unlocked attendance notifications (wrapped with the live attendance ring & % badge plus largeIcon), while keeping lock-screen previews redacted",
   "downloadUrl": "https://github.com/adityasing9/BMSIT-CP/releases/download/latest/BMSIT-CP.apk",
   "htmlUrl": "https://github.com/adityasing9/BMSIT-CP/releases/latest",
   "web3formsAccessKey": "605e48ce-89a3-44c9-b19c-c2fe53896441",
   "announcement": {
     "id": "v1.2.50-contineo-student-photo",
-    "enabled": true,
+    "enabled": false,
     "title": "Contineo Profile Photo Sync",
-    "message": "Log in once on v1.2.50 to automatically pull your student photo onto the Home header & Account Switcher (stored locally on your device only).",
+    "message": "Log in once on v1.2.51 to automatically pull your student photo onto the Home header, Account Switcher & notifications (stored locally on your device only).",
     "actionUrl": "https://github.com/adityasing9/BMSIT-CP/releases/latest",
-    "actionLabel": "Get v1.2.50",
+    "actionLabel": "Get v1.2.51",
     "minVersionCode": 23,
     "maxVersionCode": 999999
   }

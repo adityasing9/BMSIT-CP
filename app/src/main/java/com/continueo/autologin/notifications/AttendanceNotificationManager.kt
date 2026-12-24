@@ -9,6 +9,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Build
 import android.view.View
@@ -24,6 +25,7 @@ import com.continueo.autologin.models.AttendanceSnapshot
 import com.continueo.autologin.models.AttendanceStatus
 import com.continueo.autologin.security.AttendanceSnapshotStore
 import com.continueo.autologin.security.CredentialManager
+import com.continueo.autologin.security.StudentPhotoStore
 import com.continueo.autologin.ui.theme.ThemeManager
 import com.continueo.autologin.utils.AttendanceAlertSummary
 import com.continueo.autologin.utils.AttendanceUiHelper
@@ -196,6 +198,10 @@ object AttendanceNotificationManager {
         val summary = AttendanceUiHelper.buildAlertSummary(snapshot, prefs.thresholdPercent)
         val safeAccountName = AttendanceUiHelper.formatSafeAccountName(activeAccount, accounts)
         val syncTime = AttendanceUiHelper.formatSyncTime(snapshot.updatedAtMillis)
+        val photoBitmap = activeAccount?.id
+            ?.takeIf { it.isNotBlank() }
+            ?.let { StudentPhotoStore(context).getPhotoBitmap(it) }
+            ?.takeIf { !it.isRecycled }
 
         val channelId = if (summary.belowThresholdCount > 0 || summary.severity == AttendanceStatus.DANGER) {
             CHANNEL_ALERT_ID
@@ -203,13 +209,18 @@ object AttendanceNotificationManager {
             CHANNEL_SYNC_ID
         }
 
-        val collapsedViews = buildCollapsedViews(context, summary, safeAccountName)
-        val expandedViews = buildExpandedViews(context, summary, safeAccountName, syncTime)
+        val collapsedViews = buildCollapsedViews(context, summary, safeAccountName, photoBitmap)
+        val expandedViews = buildExpandedViews(context, summary, safeAccountName, syncTime, photoBitmap)
         val publicNotification = buildPublicLockScreenNotification(context, channelId, summary.belowThresholdCount > 0, visualAccent)
 
         val notification = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_stat_bms25)
             .setColor(visualAccent.tintArgb)
+            .apply {
+                if (photoBitmap != null) {
+                    setLargeIcon(AttendanceUiHelper.createCircularAvatarBitmap(photoBitmap, 128))
+                }
+            }
             .setContentTitle(summary.headline)
             .setContentText("$safeAccountName • ${summary.subline}")
             .setSubText(safeAccountName)
@@ -249,11 +260,20 @@ object AttendanceNotificationManager {
         ensureChannels(context)
         val visualAccent = ThemeManager.resolveVisualAccent(context)
         val safeName = AttendanceUiHelper.formatSafeAccountName(activeAccount, accounts)
+        val photoBitmap = activeAccount?.id
+            ?.takeIf { it.isNotBlank() }
+            ?.let { StudentPhotoStore(context).getPhotoBitmap(it) }
+            ?.takeIf { !it.isRecycled }
         val publicNotification = buildPublicLockScreenNotification(context, CHANNEL_SYNC_ID, hasAlert = false, visualAccent = visualAccent)
 
         val notification = NotificationCompat.Builder(context, CHANNEL_SYNC_ID)
             .setSmallIcon(R.drawable.ic_stat_bms25)
             .setColor(visualAccent.tintArgb)
+            .apply {
+                if (photoBitmap != null) {
+                    setLargeIcon(AttendanceUiHelper.createCircularAvatarBitmap(photoBitmap, 128))
+                }
+            }
             .setContentTitle("Switched to $safeName")
             .setContentText("Not synced yet — tap Sync Now to load attendance")
             .setPublicVersion(publicNotification)
@@ -453,11 +473,20 @@ object AttendanceNotificationManager {
     private fun buildCollapsedViews(
         context: Context,
         summary: AttendanceAlertSummary,
-        safeAccountName: String
+        safeAccountName: String,
+        photoBitmap: Bitmap?
     ): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.notification_attendance_collapsed)
-        views.setImageViewBitmap(
-            R.id.notif_collapsed_ring,
+        val ringBitmap = if (photoBitmap != null && !photoBitmap.isRecycled) {
+            AttendanceUiHelper.drawAvatarAttendanceRingBitmap(
+                context = context,
+                photoBitmap = photoBitmap,
+                overallPercentage = summary.overallPercentage,
+                sizePx = 112,
+                strokePx = 9f,
+                trackColorRes = R.color.notif_track
+            )
+        } else {
             AttendanceUiHelper.drawAttendanceRingBitmap(
                 context = context,
                 overallPercentage = summary.overallPercentage,
@@ -466,7 +495,8 @@ object AttendanceNotificationManager {
                 textColorRes = R.color.notif_text_primary,
                 trackColorRes = R.color.notif_track
             )
-        )
+        }
+        views.setImageViewBitmap(R.id.notif_collapsed_ring, ringBitmap)
         views.setTextViewText(R.id.notif_collapsed_title, summary.headline)
         views.setTextViewText(R.id.notif_collapsed_subtitle, "$safeAccountName • ${summary.subline}")
 
@@ -485,11 +515,20 @@ object AttendanceNotificationManager {
         context: Context,
         summary: AttendanceAlertSummary,
         safeAccountName: String,
-        syncTime: String
+        syncTime: String,
+        photoBitmap: Bitmap?
     ): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.notification_attendance_expanded)
-        views.setImageViewBitmap(
-            R.id.notif_exp_ring,
+        val ringBitmap = if (photoBitmap != null && !photoBitmap.isRecycled) {
+            AttendanceUiHelper.drawAvatarAttendanceRingBitmap(
+                context = context,
+                photoBitmap = photoBitmap,
+                overallPercentage = summary.overallPercentage,
+                sizePx = 128,
+                strokePx = 10f,
+                trackColorRes = R.color.notif_track
+            )
+        } else {
             AttendanceUiHelper.drawAttendanceRingBitmap(
                 context = context,
                 overallPercentage = summary.overallPercentage,
@@ -498,7 +537,8 @@ object AttendanceNotificationManager {
                 textColorRes = R.color.notif_text_primary,
                 trackColorRes = R.color.notif_track
             )
-        )
+        }
+        views.setImageViewBitmap(R.id.notif_exp_ring, ringBitmap)
         val expTitle = if (summary.belowThresholdCount > 0) "Low Attendance Alert" else "Attendance Overview"
         views.setTextViewText(R.id.notif_exp_title, expTitle)
         views.setTextViewText(R.id.notif_exp_subtitle, "$safeAccountName • ${summary.headline} • $syncTime")
