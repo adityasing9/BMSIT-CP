@@ -7,8 +7,10 @@
 <meta content="web_standard" name="shell-type"/>
 <title>ContinueO - Instant 1-Tap Login for BMSIT Student Portal</title>
 <meta name="description" content="One-tap automated login utility for BMSIT&M ContinueO Parent Portal. Available as a native Android App and a Chromium desktop extension."/>
-<link rel="icon" type="image/svg+xml" href="assets/icon.svg"/>
+<link rel="icon" type="image/png" href="assets/bms25_emblem.png"/>
+<link rel="stylesheet" href="assets/app-mockup.css"/>
 <script src="assets/latest-release.js"></script>
+<script src="assets/app-mockup.js" defer></script>
 
 <!-- Anti-flicker theme initialization -->
 <script>
@@ -288,322 +290,41 @@
 </div>
 <span class="text-surface-container-highest">|</span>
 <div class="flex items-center gap-2">
-<span class="text-lg font-bold text-primary">0 Bytes</span>
-<span>External Telemetry<br/>Never tracked</span>
+<span class="text-lg font-bold text-primary">120–144 Hz</span>
+<span>Design B2 Aurora UI<br/>AMOLED &amp; Dynamic</span>
 </div>
 <span class="text-surface-container-highest">|</span>
 <div class="flex items-center gap-2">
-<span class="text-lg font-bold text-on-surface">1280px</span>
-<span>Native Desktop Mode<br/>Full portal view</span>
+<span class="text-lg font-bold text-on-surface">0 Bytes</span>
+<span>External Telemetry<br/>100% On-Device</span>
 </div>
 </div>
 </div>
-<!-- Right Column: Hero Visual with Organic Green Graphic Arc & 2-Step Login Mockup -->
-<div class="lg:col-span-6 relative flex justify-center items-center py-6 lg:py-0">
-<!-- Green Organic Graphic Backdrop Disc -->
-<div class="absolute w-[340px] h-[340px] sm:w-[460px] sm:h-[460px] lg:w-[490px] lg:h-[490px] rounded-full bg-primary-container -right-4 sm:right-4 lg:right-6 top-1/2 -translate-y-1/2 opacity-95 shadow-[0_20px_50px_rgba(26,115,232,0.3)]"></div>
+<!-- Right Column: Hero Visual with Aurora Graphic Arc & Interactive v1.2.51 App Preview -->
+<div class="lg:col-span-6 relative flex flex-col justify-center items-center py-8 lg:py-0">
+<!-- Ambient Aurora Backdrop Disc -->
+<div class="absolute w-[340px] h-[340px] sm:w-[460px] sm:h-[460px] lg:w-[490px] lg:h-[490px] rounded-full bg-gradient-to-br from-[#0A1120] via-[#14213D] to-[#6D28D9] top-1/2 -translate-y-1/2 opacity-90 shadow-[0_24px_60px_rgba(109,40,217,0.34)] pointer-events-none"></div>
 <!-- Secondary Ambient Glow -->
-<div class="absolute w-[280px] h-[280px] sm:w-[380px] sm:h-[380px] rounded-full bg-primary-fixed/50 filter blur-3xl top-1/3 -right-4 pointer-events-none"></div>
-<!-- Floating Badge: 2.5s Login Time -->
-<div class="absolute -left-3 sm:left-4 top-16 z-20 flex items-center gap-2.5 bg-surface-container-lowest p-2.5 sm:p-3 rounded-full shadow-[0_8px_24px_rgba(0,0,0,0.12)] border border-surface-container">
-<div class="w-9 h-9 rounded-full bg-primary-fixed flex items-center justify-center text-primary"><span class="material-symbols-outlined text-[20px]">bolt</span></div>
-<div class="pr-2">
-<p class="text-[11px] font-bold text-on-surface">2.5s Login Time</p>
-<p class="text-[10px] text-outline">vs 50s manual entry</p>
+<div class="absolute w-[280px] h-[280px] sm:w-[380px] sm:h-[380px] rounded-full bg-purple-500/25 filter blur-3xl top-1/3 -right-4 pointer-events-none"></div>
+<!-- Interactive BMSIT CP v1.2.51 App Interface -->
+<div class="relative z-10 w-full flex flex-col items-center">
+<div class="mb-3 inline-flex items-center gap-1.5 px-3 py-1 bg-surface-container-lowest rounded-full text-[11px] font-bold text-[#6D28D9] dark:text-purple-300 shadow-md border border-outline-variant/40 whitespace-nowrap">
+<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+<span data-version-template="Interactive {version} Preview • Tap inside phone">Interactive v1.2.51 Preview • Tap inside phone</span>
+</div>
+<div data-bmsit-app-preview data-initial-screen="home"></div>
+<div class="mt-3 flex flex-wrap items-center justify-center gap-2.5">
+<div class="inline-flex items-center gap-2 bg-surface-container-lowest px-3 py-1.5 rounded-full shadow-md border border-surface-container">
+<span class="w-6 h-6 rounded-full bg-primary-fixed flex items-center justify-center text-primary"><span class="material-symbols-outlined text-[14px]">bolt</span></span>
+<span class="text-[11px] font-bold text-on-surface">2.5s Auto Login</span>
+<span class="text-[10px] text-outline hidden sm:inline">• Live rings &amp; photo sync</span>
+</div>
+<div class="inline-flex items-center gap-2 bg-surface-container-lowest px-3 py-1.5 rounded-full shadow-md border border-surface-container">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span class="text-[11px] font-bold text-on-surface">AES-256 Vault</span>
+<span class="text-[10px] text-outline hidden sm:inline">• Offline IA &amp; Timetable</span>
 </div>
 </div>
-<!-- Floating Badge: AES-256 Vault -->
-<div class="absolute right-0 sm:right-2 bottom-10 z-20 bg-surface-container-lowest/95 backdrop-blur-md px-4 py-2.5 rounded-full shadow-[0_8px_24px_rgba(0,0,0,0.12)] border border-surface-container flex items-center gap-2.5">
-<span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
-<div>
-<p class="text-xs font-bold text-on-surface">AES-256 Vault: 0ms Latency</p>
-<p class="text-[10px] text-outline">Android Keystore • Verified</p>
-</div>
-</div>
-<!-- Smartphone Mockup Displaying 2-Step Login Sequence -->
-<div class="relative z-10 w-[300px] sm:w-[330px] h-[610px] sm:h-[640px] bg-inverse-surface rounded-[44px] p-3 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.35)] ring-1 ring-white/20 select-none">
-<!-- Interactive Demo Badge Banner -->
-<div class="absolute -top-10 left-1/2 -translate-x-1/2 z-30 inline-flex items-center gap-1.5 px-3 py-1 bg-surface-container-lowest/95 backdrop-blur-md rounded-full text-[11px] font-bold text-primary shadow-md border border-outline-variant/40 whitespace-nowrap animate-bounce">
-<span>👆</span>
-<span>Click phone to test login simulation</span>
-</div>
-<div class="relative w-full h-full bg-surface-container-lowest rounded-[34px] overflow-hidden flex flex-col justify-between" id="phone-screen">
-<!-- Status Bar -->
-<div class="w-full px-5 pt-3 pb-2 flex justify-between items-center text-on-surface bg-surface-container-lowest relative z-10">
-<span class="text-xs font-bold font-mono" id="phone-clock">09:41</span>
-<div class="w-20 h-4 bg-inverse-surface rounded-full mx-auto"></div>
-<div class="flex items-center gap-1.5 text-[13px]">
-<span class="material-symbols-outlined text-[14px]">wifi</span>
-<span class="material-symbols-outlined text-[14px]">signal_cellular_alt</span>
-<span class="material-symbols-outlined text-[14px]">battery_full</span>
-</div>
-</div>
-<!-- App Header -->
-<div class="px-4 py-2 flex items-center justify-between border-b border-surface-container bg-surface-container-lowest relative z-10">
-<div class="flex items-center gap-1.5">
-<span class="text-sm font-extrabold tracking-tight text-on-surface">BMSIT <span class="text-primary-container">CP</span></span>
-<span class="w-2 h-2 rounded-full bg-secondary inline-block"></span>
-</div>
-<span class="inline-flex items-center gap-1 text-[10px] font-semibold text-secondary bg-secondary-fixed/40 px-2 py-0.5 rounded-full">
-<span class="material-symbols-outlined text-[11px]">lock</span> On-Device Vault
-</span>
-</div>
-<!-- Main Screen Content Area -->
-<div class="px-4 py-3 flex-1 flex flex-col justify-between overflow-hidden bg-surface-container-low/40 relative">
-<!-- State 1: Default Ready State -->
-<div class="flex flex-col justify-between h-full" id="mockup-state-default">
-<div>
-<!-- Status pill -->
-<div class="flex items-center gap-2 bg-secondary-container/50 border border-secondary/30 text-on-secondary-fixed-variant px-3 py-1.5 rounded-xl text-[11px] font-medium">
-<span class="material-symbols-outlined text-[15px] text-secondary">check_circle</span>
-<span>Ready • Credentials Secured</span>
-</div>
-<!-- Switchable Profile Card -->
-<div class="bg-inverse-surface text-inverse-on-surface rounded-2xl p-3.5 shadow-md border border-outline/20 relative mt-2.5 transition-all">
-<div class="flex items-center justify-between mb-2.5">
-<div class="flex items-center gap-2">
-<div class="w-9 h-9 rounded-full bg-surface-container-high/20 border border-white/20 flex items-center justify-center text-white">
-<span class="material-symbols-outlined text-[20px]" id="mockup-profile-icon">person</span>
-</div>
-<div>
-<p class="text-xs font-bold text-white" id="mockup-profile-name">Student Account (Profile #1)</p>
-<p class="text-[10px] text-gray-300 font-mono" id="mockup-profile-usn">USN: 1BYXXCSXXX</p>
-</div>
-</div>
-<span class="bg-secondary/30 text-secondary-fixed text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full border border-secondary/40">
-                3 Accounts
-              </span>
-</div>
-<div class="bg-white/10 rounded-xl px-2.5 py-1.5 flex items-center justify-between text-[11px] mb-2 font-mono">
-<span class="text-gray-300 text-[10px]" id="mockup-profile-id">ID: ••••••</span>
-<span class="text-[10px] text-primary-fixed bg-primary-container/40 px-2 py-0.5 rounded">Active</span>
-</div>
-<div class="flex items-center justify-between text-[10px] text-gray-300 pt-1 border-t border-white/10">
-<span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-secondary-fixed"></span> Auto-Fill Enabled</span>
-<button class="text-secondary-fixed font-semibold hover:underline flex items-center gap-0.5 cursor-pointer bg-white/5 hover:bg-white/15 px-2 py-0.5 rounded transition-all" id="btn-switch-profile" type="button">
-<span>Switch ▾</span>
-</button>
-</div>
-</div>
-<!-- Action Buttons -->
-<div class="space-y-2 mt-3">
-<!-- LOGIN NOW 🚀 Trigger -->
-<button class="w-full bg-primary-container hover:bg-primary text-white py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 text-xs font-bold shadow-md shadow-primary-container/20 cursor-pointer active:scale-95 transition-all duration-150" id="btn-phone-login" type="button">
-<span>LOGIN NOW</span>
-<span>🚀</span>
-</button>
-<!-- Secondary Action -->
-<button class="w-full bg-surface-container-lowest hover:bg-surface-container text-on-surface border border-outline-variant/60 py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 text-[11px] font-semibold shadow-sm cursor-pointer transition-all" id="btn-phone-open-browser" type="button">
-<span class="material-symbols-outlined text-[14px] text-primary">open_in_browser</span>
-<span>Open Contineo in Browser</span>
-</button>
-</div>
-</div>
-<!-- Bottom Settings & Stats Bar -->
-<div class="pt-2 border-t border-surface-container flex items-center justify-between text-[11px] text-outline">
-<button class="flex items-center gap-1 font-medium hover:text-on-surface cursor-pointer p-1 rounded hover:bg-surface-container transition-colors" id="btn-phone-settings" type="button">
-<span class="material-symbols-outlined text-[15px] text-primary">settings</span>
-<span class="text-on-surface font-semibold">Settings</span>
-</button>
-<span class="text-xs font-bold text-primary flex items-center gap-1"><span class="material-symbols-outlined text-[13px]">speed</span> 2.5s</span>
-</div>
-</div>
-<!-- State 2: Loading State -->
-<div class="hidden flex-col items-center justify-center h-full text-center space-y-4 py-8" id="mockup-state-loading">
-<div class="relative flex items-center justify-center">
-<div class="w-14 h-14 rounded-full border-4 border-surface-container border-t-primary animate-spin"></div>
-<span class="material-symbols-outlined text-primary absolute text-[22px]">bolt</span>
-</div>
-<div>
-<p class="text-xs font-bold text-on-surface animate-pulse">Logging in BMSIT Portal...</p>
-<p class="text-[10px] text-outline font-mono mt-1">Bypassing putdate() &amp; OTP challenge</p>
-</div>
-<div class="bg-surface-container-lowest px-3 py-1.5 rounded-full border border-outline-variant/40 text-[10px] text-primary font-mono">
-<span>Executing State: 8/10</span>
-</div>
-</div>
-<!-- State 3: Success Dashboard View -->
-<div class="hidden flex-col justify-between h-full animate-fadeIn" id="mockup-state-success">
-<div>
-<div class="flex items-center justify-between bg-secondary-fixed/50 text-on-secondary-fixed-variant px-3 py-1.5 rounded-xl text-[11px] font-bold border border-secondary/30 mb-2">
-<span class="flex items-center gap-1.5">
-<span class="material-symbols-outlined text-[15px] text-secondary">check_circle</span>
-<span>Bypassed &amp; Authenticated!</span>
-</span>
-<span class="text-[10px] font-mono bg-surface-container-lowest px-1.5 py-0.5 rounded text-secondary">2.3s</span>
-</div>
-<!-- Mini Dashboard Card -->
-<div class="bg-surface-container-lowest rounded-2xl p-3 border border-outline-variant/30 space-y-2.5 shadow-sm">
-<div class="flex items-center justify-between pb-2 border-b border-surface-container">
-<div>
-<p class="text-[11px] font-bold text-on-surface" id="success-profile-name">Student Account (CSE / AI)</p>
-<p class="text-[9px] text-outline font-mono">B.E • SEM 05 • SEC B</p>
-</div>
-<span class="text-[9px] font-mono bg-secondary/20 text-secondary px-2 py-0.5 rounded-full font-bold">Active Session</span>
-</div>
-<!-- Gauges row -->
-<div class="grid grid-cols-2 gap-2 text-center">
-<div class="bg-surface-container-low p-2 rounded-xl">
-<p class="text-[9px] text-outline font-medium">Attendance</p>
-<p class="text-sm font-extrabold text-secondary mt-0.5">88.4%</p>
-<span class="text-[8px] text-outline">Safe &gt; 80%</span>
-</div>
-<div class="bg-surface-container-low p-2 rounded-xl">
-<p class="text-[9px] text-outline font-medium">CIE Score</p>
-<p class="text-sm font-extrabold text-primary mt-0.5">44.2 / 50</p>
-<span class="text-[8px] text-outline">Rank #4 Sec B</span>
-</div>
-</div>
-<!-- Quick subject preview -->
-<div class="text-[10px] space-y-1">
-<div class="flex justify-between text-outline text-[9px]">
-<span>BCS501 • AI Algorithms</span>
-<span class="font-mono font-bold text-on-surface">46/50 (92%)</span>
-</div>
-<div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden">
-<div class="bg-secondary h-full rounded-full" style="width: 92%;"></div>
-</div>
-</div>
-</div>
-</div>
-<!-- Reset / Back button -->
-<div class="space-y-1.5 mt-2">
-<button class="w-full bg-primary-container hover:bg-primary text-white py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 text-xs font-bold cursor-pointer transition-all" id="btn-phone-reset" type="button">
-<span class="material-symbols-outlined text-[14px]">refresh</span>
-<span>Reset Login Simulation</span>
-</button>
-<p class="text-[9px] text-outline text-center">PHPSESSID preserved via isolated keystore</p>
-</div>
-</div>
-<!-- Sliding Settings Modal Sheet -->
-<div class="hidden absolute inset-0 z-30 bg-surface-container-lowest/98 backdrop-blur-md p-4 flex flex-col justify-between rounded-t-3xl border-t border-outline-variant/40 transition-all" id="mockup-settings-sheet">
-<div>
-<div class="flex items-center justify-between pb-3 border-b border-surface-container mb-3">
-<div class="flex items-center gap-1.5">
-<span class="material-symbols-outlined text-[17px] text-primary">tune</span>
-<span class="text-xs font-bold text-on-surface">BMSIT CP Settings</span>
-</div>
-<button class="w-6 h-6 rounded-full bg-surface-container hover:bg-surface-container-high flex items-center justify-center text-outline cursor-pointer" id="btn-close-settings" type="button">
-<span class="material-symbols-outlined text-[15px]">close</span>
-</button>
-</div>
-<div class="space-y-2.5 text-[11px]">
-<div class="flex items-center justify-between p-2 rounded-xl bg-surface-container-low">
-<div>
-<p class="font-bold text-on-surface">Bypass Joomla Challenge</p>
-<p class="text-[9px] text-outline">Auto-inject ID card as OTP</p>
-</div>
-<span class="text-secondary font-bold text-[10px] bg-secondary-fixed/50 px-2 py-0.5 rounded-full">ON</span>
-</div>
-<div class="flex items-center justify-between p-2 rounded-xl bg-surface-container-low">
-<div>
-<p class="font-bold text-on-surface">1280px Desktop Mode</p>
-<p class="text-[9px] text-outline">Pinch-zoom attendance sheets</p>
-</div>
-<span class="text-secondary font-bold text-[10px] bg-secondary-fixed/50 px-2 py-0.5 rounded-full">ON</span>
-</div>
-<div class="flex items-center justify-between p-2 rounded-xl bg-surface-container-low">
-<div>
-<p class="font-bold text-on-surface">Local AES-256 Vault</p>
-<p class="text-[9px] text-outline">Android MasterKey Keystore</p>
-</div>
-<span class="text-primary font-bold text-[10px] bg-primary-fixed px-2 py-0.5 rounded-full">HARDWARE</span>
-</div>
-</div>
-</div>
-<button class="w-full bg-primary-container hover:bg-primary text-white py-2 rounded-xl text-xs font-bold cursor-pointer transition-all" id="btn-done-settings" type="button">
-          Done
-</button>
-</div>
-</div>
-<!-- Bottom System Navigation Pill -->
-<div class="py-1.5 bg-surface-container-lowest flex justify-center relative z-10">
-<div class="w-24 h-1 bg-on-surface/30 rounded-full"></div>
-</div>
-</div>
-<!-- Inlined Interactive Event Handler Script -->
-<script>
-    (function() {
-      const profiles = [
-        { name: 'Aaditya S. (Profile #1)', usn: 'USN: 1BY***01', id: 'ID: 17***80', display: 'Aaditya S. (AI & ML)' },
-        { name: 'Sharath M. (Profile #2)', usn: 'USN: 1BY***45', id: 'ID: 18***22', display: 'Sharath M. (CSE)' },
-        { name: 'Pooja R. (Profile #3)', usn: 'USN: 1BY***89', id: 'ID: 19***04', display: 'Pooja R. (ISE)' }
-      ];
-      let currentProfileIndex = 0;
-
-      const btnLogin = document.getElementById('btn-phone-login');
-      const btnReset = document.getElementById('btn-phone-reset');
-      const btnSwitch = document.getElementById('btn-switch-profile');
-      const btnSettings = document.getElementById('btn-phone-settings');
-      const btnCloseSettings = document.getElementById('btn-close-settings');
-      const btnDoneSettings = document.getElementById('btn-done-settings');
-
-      const stateDefault = document.getElementById('mockup-state-default');
-      const stateLoading = document.getElementById('mockup-state-loading');
-      const stateSuccess = document.getElementById('mockup-state-success');
-      const settingsSheet = document.getElementById('mockup-settings-sheet');
-
-      const profileNameEl = document.getElementById('mockup-profile-name');
-      const profileUsnEl = document.getElementById('mockup-profile-usn');
-      const profileIdEl = document.getElementById('mockup-profile-id');
-      const successProfileEl = document.getElementById('success-profile-name');
-
-      if (btnLogin) {
-        btnLogin.addEventListener('click', function(e) {
-          e.preventDefault();
-          stateDefault.classList.add('hidden');
-          stateLoading.classList.remove('hidden');
-          stateLoading.classList.add('flex');
-
-          setTimeout(function() {
-            stateLoading.classList.remove('flex');
-            stateLoading.classList.add('hidden');
-            stateSuccess.classList.remove('hidden');
-            stateSuccess.classList.add('flex');
-          }, 1200);
-        });
-      }
-
-      if (btnReset) {
-        btnReset.addEventListener('click', function(e) {
-          e.preventDefault();
-          stateSuccess.classList.remove('flex');
-          stateSuccess.classList.add('hidden');
-          stateDefault.classList.remove('hidden');
-        });
-      }
-
-      if (btnSwitch) {
-        btnSwitch.addEventListener('click', function(e) {
-          e.preventDefault();
-          currentProfileIndex = (currentProfileIndex + 1) % profiles.length;
-          const p = profiles[currentProfileIndex];
-          profileNameEl.textContent = p.name;
-          profileUsnEl.textContent = p.usn;
-          profileIdEl.textContent = p.id;
-          if (successProfileEl) {
-            successProfileEl.textContent = p.display;
-          }
-        });
-      }
-
-      function openSettings(e) {
-        e && e.preventDefault();
-        settingsSheet.classList.remove('hidden');
-        settingsSheet.classList.add('flex');
-      }
-
-      function closeSettings(e) {
-        e && e.preventDefault();
-        settingsSheet.classList.remove('flex');
-        settingsSheet.classList.add('hidden');
-      }
-
-      if (btnSettings) btnSettings.addEventListener('click', openSettings);
-      if (btnCloseSettings) btnCloseSettings.addEventListener('click', closeSettings);
-      if (btnDoneSettings) btnDoneSettings.addEventListener('click', closeSettings);
-    })();
-</script>
 </div>
 </div>
 </div>
@@ -644,8 +365,8 @@
 <div class="bg-surface-container-lowest rounded-3xl p-8 shadow-[0_4px_24px_rgba(0,0,0,0.04)] hover:shadow-[0_12px_36px_rgba(0,0,0,0.08)] transition-all duration-300 flex flex-col justify-between border border-surface-container relative group" id="android-app">
 <div>
 <div class="flex items-center justify-between mb-6">
-<div class="w-14 h-14 rounded-2xl bg-secondary-container flex items-center justify-center text-on-secondary-container group-hover:scale-105 transition-transform">
-<span class="material-symbols-outlined text-[30px]">phone_android</span>
+<div class="w-14 h-14 rounded-2xl bg-black p-1 flex items-center justify-center group-hover:scale-105 transition-transform shadow-sm overflow-hidden">
+<img src="assets/bms25_emblem.png" alt="BMSIT CP Logo" class="w-full h-full object-cover rounded-xl"/>
 </div>
 <span class="bg-secondary-fixed/40 text-on-secondary-container text-xs font-semibold px-3 py-1 rounded-full" data-version-template="{version} • API 26+">
               Latest • API 26+
@@ -655,20 +376,20 @@
             BMSIT CP (Android App)
 </h3>
 <p class="text-sm text-outline leading-relaxed mb-6">
-            Fast 1-tap mobile portal login, native 1280px desktop viewport rendering with pinch-to-zoom, offline PDF downloads, WhatsApp sharing, and hardware Android Keystore isolation.
+            Aquamorphic B2 Aurora dashboard with 3×2 attendance mini-donuts, 1×1 Live % icon widget, Mon–Sat schedule countdowns, offline Best-2-of-3 IA Marks Converter, student photo notification shade, and 60–144 Hz UI.
 </p>
 <div class="space-y-2 mb-8 bg-surface-container-low rounded-2xl p-4 text-xs text-on-surface font-medium">
 <div class="flex items-center gap-2">
 <span class="material-symbols-outlined text-[18px] text-secondary">check_circle</span>
-<span>Pinch-zoomable 1280px portal view</span>
+<span>Live attendance rings, 4×2 &amp; 1×1 % icon widgets</span>
 </div>
 <div class="flex items-center gap-2">
 <span class="material-symbols-outlined text-[18px] text-secondary">check_circle</span>
-<span>Downloads notes with PHPSESSID preserved</span>
+<span>Offline IA Marks Converter &amp; Class Schedule JSON</span>
 </div>
 <div class="flex items-center gap-2">
 <span class="material-symbols-outlined text-[18px] text-secondary">check_circle</span>
-<span>Multi-profile support for siblings &amp; wards</span>
+<span>Notification photo ring with lock-screen privacy</span>
 </div>
 </div>
 </div>
@@ -746,15 +467,55 @@
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 <!-- Feature 1 -->
 <div class="bg-surface-container-lowest p-6 rounded-3xl shadow-sm hover:shadow-md transition-shadow border border-surface-container">
+<div class="w-11 h-11 rounded-2xl bg-primary-fixed/50 flex items-center justify-center text-primary mb-4">
+<span class="material-symbols-outlined text-[24px]">donut_large</span>
+</div>
+<h3 class="text-base font-bold text-on-surface mb-1.5">Attendance Rings &amp; 1×1 Live % Widget</h3>
+<p class="text-xs text-outline leading-relaxed">
+              In-app 3×2 Subject Mini-Donuts with short Contineo names, a resizable 4×2 attendance ring widget, and a compact 1×1 Live % icon widget right on your home screen.
+</p>
+</div>
+<!-- Feature 2 -->
+<div class="bg-surface-container-lowest p-6 rounded-3xl shadow-sm hover:shadow-md transition-shadow border border-surface-container">
+<div class="w-11 h-11 rounded-2xl bg-secondary-fixed/50 flex items-center justify-center text-on-secondary-container mb-4">
+<span class="material-symbols-outlined text-[24px]">calculate</span>
+</div>
+<h3 class="text-base font-bold text-on-surface mb-1.5">Offline IA Marks Converter</h3>
+<p class="text-xs text-outline leading-relaxed">
+              Automatically loads your synced Contineo subjects, lets you configure custom reduced totals &amp; max marks (default 40), and computes Best 2 of 3 offline per account.
+</p>
+</div>
+<!-- Feature 3 -->
+<div class="bg-surface-container-lowest p-6 rounded-3xl shadow-sm hover:shadow-md transition-shadow border border-surface-container">
+<div class="w-11 h-11 rounded-2xl bg-primary-container/10 flex items-center justify-center text-primary-container mb-4">
+<span class="material-symbols-outlined text-[24px]">calendar_month</span>
+</div>
+<h3 class="text-base font-bold text-on-surface mb-1.5">Class Schedule &amp; Section JSON</h3>
+<p class="text-xs text-outline leading-relaxed">
+              Auto-sliding Home banner carousel with <code class="text-[11px] font-mono text-primary">LIVE NOW</code> countdowns, matched attendance %, BMSIT period presets, and 1-paste section JSON sharing.
+</p>
+</div>
+<!-- Feature 4 -->
+<div class="bg-surface-container-lowest p-6 rounded-3xl shadow-sm hover:shadow-md transition-shadow border border-surface-container">
+<div class="w-11 h-11 rounded-2xl bg-tertiary-fixed/50 flex items-center justify-center text-on-tertiary-fixed-variant mb-4">
+<span class="material-symbols-outlined text-[24px]">notifications_active</span>
+</div>
+<h3 class="text-base font-bold text-on-surface mb-1.5">Photo Notification Shade &amp; Privacy</h3>
+<p class="text-xs text-outline leading-relaxed">
+              Displays your fetched Contineo student photo wrapped inside the live attendance arc when unlocked, while keeping lock-screen previews fully redacted via <code class="text-[11px] font-mono text-primary">VISIBILITY_PRIVATE</code>.
+</p>
+</div>
+<!-- Feature 5 -->
+<div class="bg-surface-container-lowest p-6 rounded-3xl shadow-sm hover:shadow-md transition-shadow border border-surface-container">
 <div class="w-11 h-11 rounded-2xl bg-secondary-fixed/50 flex items-center justify-center text-on-secondary-container mb-4">
 <span class="material-symbols-outlined text-[24px]">group</span>
 </div>
 <h3 class="text-base font-bold text-on-surface mb-1.5">Multiple Student Profiles</h3>
 <p class="text-xs text-outline leading-relaxed">
-              1-tap switching between siblings or ward profiles. Parents tracking two students in BMSIT can easily switch credentials with zero session cross-contamination.
+              1-tap switching between siblings or ward profiles across Home, Widgets, Schedule, IA Marks, and Notifications with isolated AES-256 credentials.
 </p>
 </div>
-<!-- Feature 2 -->
+<!-- Feature 6 -->
 <div class="bg-surface-container-lowest p-6 rounded-3xl shadow-sm hover:shadow-md transition-shadow border border-surface-container">
 <div class="w-11 h-11 rounded-2xl bg-primary-fixed/50 flex items-center justify-center text-primary mb-4">
 <span class="material-symbols-outlined text-[24px]">picture_as_pdf</span>
@@ -764,37 +525,27 @@
               Downloads circulars, hall tickets, and notes using Android DownloadManager while seamlessly preserving the active <code class="text-[11px] font-mono text-primary">PHPSESSID</code> cookie and referer headers.
 </p>
 </div>
-<!-- Feature 3 -->
-<div class="bg-surface-container-lowest p-6 rounded-3xl shadow-sm hover:shadow-md transition-shadow border border-surface-container">
-<div class="w-11 h-11 rounded-2xl bg-tertiary-fixed/50 flex items-center justify-center text-on-tertiary-fixed-variant mb-4">
-<span class="material-symbols-outlined text-[24px]">update</span>
-</div>
-<h3 class="text-base font-bold text-on-surface mb-1.5">OTA Auto-Updates</h3>
-<p class="text-xs text-outline leading-relaxed">
-              GitHub Releases &amp; jsDelivr CDN integration. Instant notification whenever BMSIT modifies their portal DOM without running into GitHub API rate limits.
-</p>
-</div>
-<!-- Feature 4 -->
+<!-- Feature 7 -->
 <div class="bg-surface-container-lowest p-6 rounded-3xl shadow-sm hover:shadow-md transition-shadow border border-surface-container">
 <div class="w-11 h-11 rounded-2xl bg-surface-container flex items-center justify-center text-on-surface mb-4">
-<span class="material-symbols-outlined text-[24px]">sync</span>
+<span class="material-symbols-outlined text-[24px]">speed</span>
 </div>
-<h3 class="text-base font-bold text-on-surface mb-1.5">1-Tap Refresh</h3>
+<h3 class="text-base font-bold text-on-surface mb-1.5">60–144 Hz &amp; Aquamorphic B2 Theme</h3>
 <p class="text-xs text-outline leading-relaxed">
-              Quickly reload marks, internal assessments, and latest attendance updates without losing your active login session or re-authenticating.
+              In-app refresh rate switcher (Auto / 60 / 90 / 120 / 144 Hz), AMOLED Pure Black, Material You Dynamic Colors, and 5 Aurora accent palettes.
 </p>
 </div>
-<!-- Feature 5 -->
+<!-- Feature 8 -->
 <div class="bg-surface-container-lowest p-6 rounded-3xl shadow-sm hover:shadow-md transition-shadow border border-surface-container">
 <div class="w-11 h-11 rounded-2xl bg-primary-container/10 flex items-center justify-center text-primary-container mb-4">
 <span class="material-symbols-outlined text-[24px]">open_in_browser</span>
 </div>
-<h3 class="text-base font-bold text-on-surface mb-1.5">External Browser Launch</h3>
+<h3 class="text-base font-bold text-on-surface mb-1.5">External Browser &amp; Remote Notices</h3>
 <p class="text-xs text-outline leading-relaxed">
-              Want desktop-class inspection? Hand off your authenticated session instantly to Chrome, Brave, Firefox, or Samsung Internet with a single click.
+              Hand off sessions instantly to Chrome or Brave, and receive OTA APK updates plus serverless exam/portal notices without waiting for app rebuilds.
 </p>
 </div>
-<!-- Feature 6 -->
+<!-- Feature 9 -->
 <div class="bg-surface-container-lowest p-6 rounded-3xl shadow-sm hover:shadow-md transition-shadow border border-surface-container">
 <div class="w-11 h-11 rounded-2xl bg-secondary-container/50 flex items-center justify-center text-secondary mb-4">
 <span class="material-symbols-outlined text-[24px]">qr_code_2</span>
@@ -936,6 +687,18 @@
 <div class="col-span-5 sm:col-span-4 font-semibold text-on-surface">Credential Security</div>
 <div class="col-span-4 sm:col-span-4 text-outline">Unprotected browser plaintext autofill</div>
 <div class="col-span-3 sm:col-span-4 font-semibold text-secondary">Master PIN + AES-256-GCM Keystore</div>
+</div>
+<!-- Row 7 -->
+<div class="grid grid-cols-12 px-6 py-4 items-center">
+<div class="col-span-5 sm:col-span-4 font-semibold text-on-surface">Attendance Glance &amp; Alerts</div>
+<div class="col-span-4 sm:col-span-4 text-outline">None — log in every time</div>
+<div class="col-span-3 sm:col-span-4 font-semibold text-primary">Mini-Donuts, 1×1 % Icon &amp; Photo Shade</div>
+</div>
+<!-- Row 8 -->
+<div class="grid grid-cols-12 px-6 py-4 items-center bg-surface-container-low/40">
+<div class="col-span-5 sm:col-span-4 font-semibold text-on-surface">IA Marks &amp; Timetable</div>
+<div class="col-span-4 sm:col-span-4 text-outline">Manual calculator &amp; static screenshots</div>
+<div class="col-span-3 sm:col-span-4 font-semibold text-secondary">Offline Best 2 of 3 &amp; Live Countdowns</div>
 </div>
 </div>
 </div>

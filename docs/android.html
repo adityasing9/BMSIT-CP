@@ -7,8 +7,10 @@
 <meta content="web_standard" name="shell-type"/>
 <title>BMSIT CP for Android — Features & Direct APK Download</title>
 <meta name="description" content="Instant 1-tap automated portal login, unscaled 1280px desktop view, and local hardware-encrypted credential keystore built specifically for BMSIT students."/>
-<link rel="icon" type="image/svg+xml" href="assets/icon.svg"/>
+<link rel="icon" type="image/png" href="assets/bms25_emblem.png"/>
+<link rel="stylesheet" href="assets/app-mockup.css"/>
 <script src="assets/latest-release.js"></script>
+<script src="assets/app-mockup.js" defer></script>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
@@ -95,129 +97,28 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"surface-container-high
 </div>
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-center">
 <!-- Hero Phone Preview Container (5 Cols) on Left -->
-<div class="lg:col-span-5 flex justify-center relative mt-space-lg lg:mt-0 lg:order-1">
-<!-- Geometric Circular Backdrop -->
-<div class="absolute w-[360px] h-[360px] sm:w-[420px] sm:h-[420px] rounded-full bg-primary/20 -top-6 -right-6 pointer-events-none -z-10 blur-2xl"></div>
-<div class="absolute w-[320px] h-[320px] rounded-full bg-primary -top-2 right-4 pointer-events-none -z-10 opacity-90"></div>
-<!-- Floating Top Callout: Instant Login Time -->
-<div class="absolute -top-6 -left-6 z-20 bg-surface-container-lowest text-on-surface px-3 py-2 rounded-2xl shadow-[0_4px_16px_rgba(32,33,36,0.12)] flex flex-col items-start">
-<div class="flex items-center gap-1.5 font-label-sm text-label-sm font-semibold text-on-surface">
-<span class="material-symbols-outlined text-secondary text-[16px]">speed</span>
-<span>&lt; 2.5s Login Time</span>
+<div class="lg:col-span-5 flex flex-col items-center justify-center relative mt-space-lg lg:mt-0 lg:order-1">
+<!-- Geometric Aurora Backdrop -->
+<div class="absolute w-[340px] h-[340px] sm:w-[400px] sm:h-[400px] rounded-full bg-gradient-to-br from-[#0A1120] via-[#14213D] to-[#6D28D9] top-8 pointer-events-none -z-10 opacity-85 shadow-[0_24px_60px_rgba(109,40,217,0.3)]"></div>
+<div class="absolute w-[360px] h-[360px] sm:w-[420px] sm:h-[420px] rounded-full bg-purple-500/20 -top-4 -right-6 pointer-events-none -z-10 blur-2xl"></div>
+<!-- Interactive Preview Pill -->
+<div class="mb-3 inline-flex items-center gap-1.5 px-3 py-1 bg-surface-container-lowest rounded-full text-[11px] font-bold text-[#6D28D9] dark:text-purple-300 shadow-md border border-outline-variant/40 whitespace-nowrap">
+<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+<span data-version-template="Interactive {version} App Interface">Interactive v1.2.51 App Interface</span>
 </div>
-<span class="text-[12px] text-on-surface-variant font-normal">Bypasses manual entry</span>
-</div>
-<!-- Floating Bottom Callout: AES-256 Vault -->
-<div class="absolute -bottom-4 -right-6 z-20 bg-surface-container-lowest text-on-surface px-space-md py-2 rounded-2xl shadow-[0_4px_16px_rgba(32,33,36,0.12)] flex items-center gap-2">
-<span class="w-2.5 h-2.5 rounded-full bg-primary shrink-0"></span>
-<div class="flex flex-col text-left">
-<span class="font-label-sm text-label-sm font-semibold text-on-surface leading-tight">AES-256 Vault</span>
-<span class="text-[12px] text-on-surface-variant leading-tight">Android Keystore • On-Device</span>
-</div>
-</div>
-<!-- Realistic Hardware Mockup Frame -->
-<div class="relative w-[300px] sm:w-[320px] bg-inverse-surface rounded-[40px] p-3 shadow-[0_24px_50px_-12px_rgba(32,33,36,0.22)] select-none">
-<!-- Dynamic Island / Speaker Pill -->
-<div class="absolute top-4 left-1/2 -translate-x-1/2 w-24 h-5 bg-on-surface rounded-full z-20 flex items-center justify-center">
-<div class="w-3 h-3 bg-inverse-surface rounded-full mr-2"></div>
-<div class="w-2 h-2 bg-inverse-surface/60 rounded-full"></div>
-</div>
-<!-- Phone Screen Viewport (Clean Light Shell matching user design) -->
-<div class="relative bg-surface-container-lowest text-on-surface rounded-[32px] p-4 pt-7 overflow-hidden flex flex-col justify-between min-h-[580px]">
-<!-- Status Bar -->
-<div class="flex items-center justify-between text-[12px] text-on-surface-variant font-medium mb-3 px-1">
-<span>09:41</span>
-<div class="flex items-center gap-1.5">
-<span class="material-symbols-outlined text-[14px]">wifi</span>
-<span class="material-symbols-outlined text-[14px]">signal_cellular_alt</span>
-<span class="material-symbols-outlined text-[14px]">battery_full</span>
-</div>
-</div>
-<!-- Phone Screen Header -->
-<div class="flex items-center justify-between mb-3 px-1">
-<div class="flex items-center gap-1.5">
-<span class="font-headline-sm text-[18px] tracking-tight font-bold text-on-surface">BMSIT <span class="text-primary">CP</span></span>
-<span class="w-2 h-2 rounded-full bg-secondary"></span>
-</div>
-<div class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-secondary-fixed/30 text-secondary font-label-sm text-[12px] font-semibold">
-<span class="material-symbols-outlined text-[14px]">lock_open</span>
-<span>On-Device Vault</span>
-</div>
-</div>
-<!-- Ready Status Banner -->
-<div class="flex items-center justify-center gap-2 px-3 py-1.5 rounded-full bg-secondary-fixed/40 text-on-secondary-fixed font-label-sm text-[12px] font-medium mb-3">
-<span class="w-2 h-2 rounded-full bg-secondary"></span>
-<span>Ready • Credentials Secured</span>
-</div>
-<!-- Anonymized Student Profile Card (Dark Modern Container) -->
-<div class="bg-inverse-surface text-inverse-on-surface rounded-2xl p-3.5 shadow-md flex flex-col gap-2.5 mb-3">
-<div class="flex items-start justify-between">
-<div class="flex items-center gap-2.5">
-<div class="w-9 h-9 rounded-full bg-surface-container-highest/20 text-surface-container-lowest flex items-center justify-center">
-<span class="material-symbols-outlined text-[20px]">person</span>
-</div>
-<div class="flex flex-col">
-<span class="font-label-md text-[14px] font-semibold text-surface-container-lowest leading-tight">Student Account (Profile #1)</span>
-<span class="text-[12px] text-surface-variant font-mono leading-tight mt-0.5">USN: 1BYXXCSXXX</span>
-</div>
-</div>
-<div class="px-2 py-0.5 rounded-md bg-secondary-fixed/20 text-secondary-fixed text-[11px] font-medium text-center leading-tight">
-          3<br/>Accounts
-        </div>
-</div>
-<!-- USN ID Strip -->
-<div class="flex items-center justify-between bg-surface-container-highest/10 px-3 py-1.5 rounded-lg text-surface-variant text-[12px]">
-<span class="font-mono text-surface-container-lowest">ID: ••••••</span>
-<span class="px-2 py-0.5 rounded-md bg-primary/40 text-primary-fixed text-[11px] font-semibold">Active</span>
-</div>
-<!-- Auto-fill indicator & Switch Dropdown -->
-<div class="flex items-center justify-between pt-1 text-[12px]">
-<div class="flex items-center gap-1.5 text-secondary-fixed font-medium">
-<span class="w-2 h-2 rounded-full bg-secondary-fixed"></span>
-<span>Auto-Fill Enabled</span>
-</div>
-<button class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container-highest/15 text-surface-variant hover:text-surface-container-lowest text-[12px] font-medium transition-colors">
-<span>Switch</span>
-<span class="material-symbols-outlined text-[14px]">arrow_drop_down</span>
-</button>
-</div>
-</div>
-<!-- Main Action Buttons -->
-<div class="flex flex-col gap-2.5 mt-auto mb-3">
-<a data-latest-apk-href href="https://github.com/adityasing9/BMSIT-CP/releases/download/latest/BMSIT-CP.apk" class="w-full h-11 rounded-2xl bg-primary-container hover:bg-primary text-on-primary-container font-label-lg text-label-lg font-semibold flex items-center justify-center gap-2 shadow-md transition-transform active:scale-[0.98]">
-<span>LOGIN NOW</span>
-<span>🚀</span>
-</a>
-<a href="https://student.bmsit.ac.in" target="_blank" rel="noopener" class="w-full h-10 rounded-2xl bg-surface-container-low hover:bg-surface-container-high text-on-surface font-label-md text-label-md flex items-center justify-center gap-2 shadow-sm transition-colors border-t-0">
-<span class="material-symbols-outlined text-primary text-[18px]">open_in_browser</span>
-<span>Open Contineo in Browser</span>
-</a>
-</div>
-<!-- Phone Screen Footer / Settings -->
-<div class="flex items-center justify-between pt-2 border-t-0 px-1 text-on-surface-variant">
-<div class="flex items-center gap-1.5 text-on-surface-variant font-label-sm text-[13px] font-medium">
-<span class="material-symbols-outlined text-primary text-[18px]">settings</span>
-<span>Settings</span>
-</div>
-<div class="flex items-center gap-1 text-[11px] text-outline">
-<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-<span>Keystore AES-256</span>
-</div>
-</div>
-</div>
-</div>
+<div data-bmsit-app-preview data-initial-screen="home"></div>
 </div>
 <!-- Hero Text Column (7 Cols) on Right -->
 <div class="lg:col-span-7 flex flex-col items-start lg:order-2">
 <div class="inline-flex items-center gap-2 text-primary font-label-md text-label-md tracking-wider uppercase mb-space-xs">
-<span class="material-symbols-outlined text-[20px]">android</span>
-<span>Independent Student Client</span>
+<img src="assets/bms25_emblem.png" alt="BMSIT CP Logo" class="w-7 h-7 rounded-full object-cover bg-black shadow-sm"/>
+<span>BMSIT CP • Design B2 Aurora</span>
 </div>
 <h1 class="font-display-hero text-display-hero-mobile md:text-display-hero text-on-surface tracking-tight mb-space-md text-left">
             BMSIT <span class="text-primary">CP</span> for Android
 </h1>
 <p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl mb-space-xl leading-relaxed text-left">
-            Instant 1-tap automated portal login, unscaled 1280px desktop view, and local hardware-encrypted credential keystore built specifically for BMSIT students.
+            Instant 1-tap automated login, live 3×2 attendance mini-donuts &amp; 1×1 Live % icon widget, Mon–Sat schedule countdowns, offline Best-2-of-3 IA Marks Converter, student photo notification shade, and hardware-encrypted AES-256 security — running smoothly up to 144 Hz.
 </p>
 <!-- CTAs Pill Group -->
 <div class="flex flex-wrap items-center gap-space-md w-full sm:w-auto mb-space-lg">
@@ -279,7 +180,7 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"surface-container-high
 <!-- Metric 4 -->
 <div class="flex flex-col items-start bg-surface-container-lowest p-space-lg rounded-2xl shadow-sm">
 <div class="flex items-center gap-2 text-on-surface font-headline-md text-headline-md mb-1">
-<span>API 26-35</span>
+<span>API 26–34</span>
 <span class="material-symbols-outlined text-[20px]">devices</span>
 </div>
 <span class="font-label-md text-label-md font-semibold text-on-surface">Broad Compatibility</span>
@@ -307,96 +208,96 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"surface-container-high
 <div class="flex flex-col justify-between bg-surface-container-lowest p-space-xl rounded-2xl shadow-sm hover:shadow-md transition-shadow group">
 <div>
 <div class="w-12 h-12 rounded-full bg-primary-fixed text-primary flex items-center justify-center mb-space-lg group-hover:scale-110 transition-transform">
-<span class="material-symbols-outlined text-[26px]">electric_bolt</span>
+<span class="material-symbols-outlined text-[26px]">donut_large</span>
 </div>
-<h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-xs">1-Tap 2-Step Login Engine</h3>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-xs">Attendance Rings &amp; 1×1 Live % Icon</h3>
 <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
-              Deterministic automated bypass of legacy portal drop-downs and Joomla ID card challenges. Complete authenticated state achieved in under 2.5 seconds.
+              In-app 3×2 Subject Mini-Donuts with short Contineo names, a resizable 4×2 attendance ring widget, and a compact 1×1 Live % icon widget synced straight from Billboard.js charts.
 </p>
 </div>
 <div class="mt-space-lg pt-space-md flex items-center gap-2 text-secondary font-label-sm text-label-sm font-semibold">
 <span class="material-symbols-outlined text-[18px]">verified</span>
-<span>Bypasses CAPTCHA latency</span>
+<span>0% subjects auto-excluded from avg</span>
 </div>
 </div>
 <!-- Feature 2 -->
 <div class="flex flex-col justify-between bg-surface-container-lowest p-space-xl rounded-2xl shadow-sm hover:shadow-md transition-shadow group">
 <div>
 <div class="w-12 h-12 rounded-full bg-secondary-fixed text-secondary flex items-center justify-center mb-space-lg group-hover:scale-110 transition-transform">
-<span class="material-symbols-outlined text-[26px]">aspect_ratio</span>
+<span class="material-symbols-outlined text-[26px]">calculate</span>
 </div>
-<h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-xs">True 1280px Desktop Mode</h3>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-xs">Offline IA Marks Converter</h3>
 <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
-              Overrides default Android WebView mobile viewport scaling so wide attendance percentage tables, CIE mark reports, and semester schedules render cleanly without truncated columns.
+              Picks each user's synced Contineo subjects, lets you manually set reduced totals &amp; max per IA (default 40), and computes Best 2 of 3 totals with green highlights and dropped strikethrough.
 </p>
 </div>
 <div class="mt-space-lg pt-space-md flex items-center gap-2 text-primary font-label-sm text-label-sm font-semibold">
-<span class="material-symbols-outlined text-[18px]">fit_screen</span>
-<span>Fixed horizontal grid bounds</span>
+<span class="material-symbols-outlined text-[18px]">offline_bolt</span>
+<span>100% offline • saved per profile</span>
 </div>
 </div>
 <!-- Feature 3 -->
 <div class="flex flex-col justify-between bg-surface-container-lowest p-space-xl rounded-2xl shadow-sm hover:shadow-md transition-shadow group">
 <div>
 <div class="w-12 h-12 rounded-full bg-primary-fixed text-primary flex items-center justify-center mb-space-lg group-hover:scale-110 transition-transform">
-<span class="material-symbols-outlined text-[26px]">switch_account</span>
+<span class="material-symbols-outlined text-[26px]">calendar_month</span>
 </div>
-<h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-xs">Multi-Account Profiles</h3>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-xs">Class Schedule &amp; Sliding Banner</h3>
 <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
-              Seamlessly switch between multiple sibling or peer USNs with 1 click. Isolated sandbox memory prevents session cross-contamination and cookie collision.
+              Auto-sliding Home Screen carousel linking your Mon–Sat timetable (with LIVE NOW / UP NEXT countdowns &amp; matched attendance %) and 1-paste Section JSON sharing.
 </p>
 </div>
 <div class="mt-space-lg pt-space-md flex items-center gap-2 text-on-surface-variant font-label-sm text-label-sm font-medium">
-<span class="material-symbols-outlined text-[18px]">groups</span>
-<span>Unlimited saved USN credentials</span>
+<span class="material-symbols-outlined text-[18px]">widgets</span>
+<span>Includes resizable schedule widget</span>
 </div>
 </div>
 <!-- Feature 4 -->
 <div class="flex flex-col justify-between bg-surface-container-lowest p-space-xl rounded-2xl shadow-sm hover:shadow-md transition-shadow group">
 <div>
 <div class="w-12 h-12 rounded-full bg-surface-container-high text-on-surface flex items-center justify-center mb-space-lg group-hover:scale-110 transition-transform">
-<span class="material-symbols-outlined text-[26px]">download_for_offline</span>
+<span class="material-symbols-outlined text-[26px]">notifications_active</span>
 </div>
-<h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-xs">Direct PDF &amp; Notes Download</h3>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-xs">Photo Notification Shade</h3>
 <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
-              Native Android DownloadManager integration preserves authenticated PHP session cookies, saving fee receipts, hall tickets, and circular PDFs straight to device storage.
+              Auto-fetches your Contineo student photo onto the Home header, Account Switcher, and unlocked notification ring with % pill — while keeping lock-screen previews redacted (VISIBILITY_PRIVATE).
 </p>
 </div>
 <div class="mt-space-lg pt-space-md flex items-center gap-2 text-secondary font-label-sm text-label-sm font-semibold">
-<span class="material-symbols-outlined text-[18px]">folder_special</span>
-<span>Background cookie-hooked streaming</span>
+<span class="material-symbols-outlined text-[18px]">visibility_off</span>
+<span>Stored strictly on-device</span>
 </div>
 </div>
 <!-- Feature 5 -->
 <div class="flex flex-col justify-between bg-surface-container-lowest p-space-xl rounded-2xl shadow-sm hover:shadow-md transition-shadow group">
 <div>
 <div class="w-12 h-12 rounded-full bg-secondary-fixed text-secondary flex items-center justify-center mb-space-lg group-hover:scale-110 transition-transform">
-<span class="material-symbols-outlined text-[26px]">enhanced_encryption</span>
+<span class="material-symbols-outlined text-[26px]">aspect_ratio</span>
 </div>
-<h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-xs">Hardware Keystore Security</h3>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-xs">1280px Desktop Mode &amp; PDFs</h3>
 <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
-              Protected using Android Hardware Keystore &amp; AES-256-GCM authenticated master keys. Passwords never touch plain memory strings or leave your physical hardware.
+              Unscaled desktop viewport with pinch-to-zoom plus DownloadManager PDF downloads that keep active PHPSESSID cookies and referer headers intact.
 </p>
 </div>
 <div class="mt-space-lg pt-space-md flex items-center gap-2 text-on-surface font-label-sm text-label-sm font-semibold">
 <span class="material-symbols-outlined text-[18px]">lock_clock</span>
-<span>Zero cloud synchronization</span>
+<span>2.5s auto-login • Zero cloud</span>
 </div>
 </div>
 <!-- Feature 6 -->
 <div class="flex flex-col justify-between bg-surface-container-lowest p-space-xl rounded-2xl shadow-sm hover:shadow-md transition-shadow group">
 <div>
 <div class="w-12 h-12 rounded-full bg-primary-fixed text-primary flex items-center justify-center mb-space-lg group-hover:scale-110 transition-transform">
-<span class="material-symbols-outlined text-[26px]">cloud_sync</span>
+<span class="material-symbols-outlined text-[26px]">speed</span>
 </div>
-<h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-xs">OTA Updates with CDN Fallback</h3>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-space-xs">60–144 Hz &amp; Aquamorphic B2 Theme</h3>
 <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
-              In-app update engine queries GitHub releases with automatic jsDelivr CDN fallback mirror to bypass campus WiFi throttling and API rate restrictions.
+              In-app refresh rate selector (Auto / 60 / 90 / 120 / 144 Hz), AMOLED Pure Black, Material You Dynamic Colors, 5 Aurora accents, and serverless OTA notices.
 </p>
 </div>
 <div class="mt-space-lg pt-space-md flex items-center gap-2 text-primary font-label-sm text-label-sm font-semibold">
 <span class="material-symbols-outlined text-[18px]">verified</span>
-<span>Automatic SHA validation</span>
+<span>R8 minified release build</span>
 </div>
 </div>
 </div>
@@ -413,7 +314,7 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"surface-container-high
 </h2>
 </div>
 <div class="font-label-sm text-label-sm text-on-surface-variant">
-          Target Build: Gradle 8.2 • Kotlin 1.9.22 • Jetpack Compose
+          Target Build: Gradle 8.7 • AGP 8.3.0 • Kotlin 1.9.22 • Jetpack Compose
 </div>
 </div>
 <!-- Spec Cards Grid -->
@@ -444,8 +345,8 @@ tailwind.config={darkMode:"class",theme:{extend:{colors:{"surface-container-high
 <div class="flex flex-col">
 <span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-1">Target / Compile SDK</span>
 <div class="flex items-center gap-2">
-<span class="font-headline-sm text-[20px] text-on-surface font-semibold">Android 14 / 15 Ready</span>
-<span class="font-label-sm text-label-sm bg-secondary-fixed/50 text-on-secondary-fixed px-2 py-0.5 rounded-full font-mono font-bold">API 34/35</span>
+<span class="font-headline-sm text-[20px] text-on-surface font-semibold">Android 14 Target</span>
+<span class="font-label-sm text-label-sm bg-secondary-fixed/50 text-on-secondary-fixed px-2 py-0.5 rounded-full font-mono font-bold">API 34</span>
 </div>
 <p class="font-body-sm text-body-sm text-on-surface-variant mt-2">Supports predictive back navigation and Android 14 photo/storage permissions.</p>
 </div>
@@ -627,7 +528,7 @@ No. BMSIT CP operates completely client-side. The app has no backend servers, no
 <span class="material-symbols-outlined text-outline group-open:rotate-180 transition-transform text-[20px]">expand_more</span>
 </summary>
 <div class="mt-space-md font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
-When installing an update (e.g. from v1.2.7 to v1.2.8), simply download and install the new APK over the existing installation without uninstalling. Android will perform an in-place upgrade, preserving your encrypted keystore and saved student profile accounts.
+When installing an update (e.g. from v1.2.50 to v1.2.51), simply download and install the new APK over the existing installation without uninstalling. Android will perform an in-place upgrade, preserving your encrypted keystore and saved student profile accounts.
 </div>
 </details>
 </div>
